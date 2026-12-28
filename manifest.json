@@ -1,8 +1,28 @@
 {
   "format": 1,
-  "manifestVersion": 1798446824,
-  "expiresAt": 1813998824,
+  "manifestVersion": 1798453667,
+  "expiresAt": 1814005667,
   "cosmetics": [
+    {
+      "id": "airplane_emote",
+      "name": {
+        "en_us": "Little plane",
+        "es_es": "Avioncito",
+        "es_mx": "Avioncito"
+      },
+      "category": "EMOTE",
+      "rarity": "RARE",
+      "anchor": "BODY",
+      "minFormat": 4,
+      "model": {
+        "sha256": "66d748fec5dcc4363f330299f16810aa11707ca4de4793554a90ca733eac2766",
+        "size": 50112
+      },
+      "texture": {
+        "sha256": "dd48a76d334e86ad34c0f9c21fc573590c523cee5328526fe0f30d4cc68559af",
+        "size": 590
+      }
+    },
     {
       "id": "allay_hat",
       "name": {
@@ -307,6 +327,26 @@
       }
     },
     {
+      "id": "bee_emote",
+      "name": {
+        "en_us": "Bee",
+        "es_es": "Abeja",
+        "es_mx": "Abeja"
+      },
+      "category": "EMOTE",
+      "rarity": "RARE",
+      "anchor": "BODY",
+      "minFormat": 4,
+      "model": {
+        "sha256": "27cda92e679a12daa8f93fc9c94eefdab8ae80f9eb0c4355dfe5469c1fd8f0a5",
+        "size": 122368
+      },
+      "texture": {
+        "sha256": "a0a041ecea0cdeb165fc015e40c9177c39239c9eced50e4dd3ee4f77b6dfdca2",
+        "size": 1655
+      }
+    },
+    {
       "id": "bee_hat",
       "name": {
         "en_us": "Bee hat",
@@ -344,6 +384,26 @@
       "texture": {
         "sha256": "ba04f531df0c7a12124750d521add77c55b16a6432d653c5559c16680dbd9f50",
         "size": 83
+      }
+    },
+    {
+      "id": "broom_emote",
+      "name": {
+        "en_us": "Flying broom",
+        "es_es": "Escoba voladora",
+        "es_mx": "Escoba voladora"
+      },
+      "category": "EMOTE",
+      "rarity": "EPIC",
+      "anchor": "BODY",
+      "minFormat": 4,
+      "model": {
+        "sha256": "ae0efe94c4c6c216cc7229b3bc5df18bd307b32f2a3d1a362c9ff38513cdc008",
+        "size": 113704
+      },
+      "texture": {
+        "sha256": "a615db6c517353fe80287c92743495cb9479dcd4afa6a03a2d237cde37bc34de",
+        "size": 1456
       }
     },
     {
@@ -413,6 +473,26 @@
       }
     },
     {
+      "id": "cartwheel_emote",
+      "name": {
+        "en_us": "Cartwheel",
+        "es_es": "Rueda de carro",
+        "es_mx": "Rueda de carro"
+      },
+      "category": "EMOTE",
+      "rarity": "RARE",
+      "anchor": "BODY",
+      "minFormat": 4,
+      "model": {
+        "sha256": "1df5235788f6e92742b397f5299230c76e52fdb7bd3b5d137a9eb6c48fcea40f",
+        "size": 23674
+      },
+      "texture": {
+        "sha256": "ba04f531df0c7a12124750d521add77c55b16a6432d653c5559c16680dbd9f50",
+        "size": 83
+      }
+    },
+    {
       "id": "cat_ears",
       "name": {
         "en_us": "Cat ears",
@@ -443,6 +523,26 @@
         ],
         "free": true,
         "glow": true
+      }
+    },
+    {
+      "id": "chicken_emote",
+      "name": {
+        "en_us": "Chicken",
+        "es_es": "Gallina",
+        "es_mx": "Gallina"
+      },
+      "category": "EMOTE",
+      "rarity": "RARE",
+      "anchor": "BODY",
+      "minFormat": 4,
+      "model": {
+        "sha256": "ff3e37388af4aeada0e4f724bbe1e0d65d1fe7b7177d7fa5a59f43f6eebbeb03",
+        "size": 105366
+      },
+      "texture": {
+        "sha256": "a56684058cdb6faff6df035b19d0059949b894a6ec7bbe792cda97773f0d537f",
+        "size": 692
       }
     },
     {
@@ -503,6 +603,26 @@
       "texture": {
         "sha256": "95fa7c3d087c9fe610839744faa403daed0e3ba7893740fe12a21c22e71a0b8e",
         "size": 1987
+      }
+    },
+    {
+      "id": "crab_emote",
+      "name": {
+        "en_us": "Crab",
+        "es_es": "Cangrejo",
+        "es_mx": "Cangrejo"
+      },
+      "category": "EMOTE",
+      "rarity": "RARE",
+      "anchor": "BODY",
+      "minFormat": 4,
+      "model": {
+        "sha256": "4ef7625095210d6823385474c28c9892762760bc4095bf94ed3aa0a5351cb92a",
+        "size": 61719
+      },
+      "texture": {
+        "sha256": "37debb30ee06c2e8297be245d3dbbafdcff52750669271349666c708c493a911",
+        "size": 1927
       }
     },
     {
@@ -1115,6 +1235,26 @@
       }
     },
     {
+      "id": "hamster_ball_emote",
+      "name": {
+        "en_us": "Hamster ball",
+        "es_es": "Bola de h\u00e1mster",
+        "es_mx": "Bola de h\u00e1mster"
+      },
+      "category": "EMOTE",
+      "rarity": "EPIC",
+      "anchor": "BODY",
+      "minFormat": 4,
+      "model": {
+        "sha256": "c35c0a28bfd86cb8af68905abd084a9b7bda6596a4aae4974383946cfb164cb6",
+        "size": 41293
+      },
+      "texture": {
+        "sha256": "3e24d5a266140509fb594d2ba383a77bdb1cf2742699834bde60bcbecde0a03e",
+        "size": 191
+      }
+    },
+    {
       "id": "headphones",
       "name": {
         "en_us": "Gamer headphones",
@@ -1200,6 +1340,46 @@
         "glow": true
       },
       "hideElytra": true
+    },
+    {
+      "id": "hobby_horse_emote",
+      "name": {
+        "en_us": "Hobby horse",
+        "es_es": "Caballito de palo",
+        "es_mx": "Caballito de palo"
+      },
+      "category": "EMOTE",
+      "rarity": "RARE",
+      "anchor": "BODY",
+      "minFormat": 4,
+      "model": {
+        "sha256": "05ee4418f10dc203ccc9f90f234ca0a660612164fa0be5968822f3b564646615",
+        "size": 47370
+      },
+      "texture": {
+        "sha256": "314d7f8b1e809aacf71c51ec3e2440a9971d4523dd994256f91ce06e1427872e",
+        "size": 1575
+      }
+    },
+    {
+      "id": "ice_skating_emote",
+      "name": {
+        "en_us": "Ice skating",
+        "es_es": "Patinaje sobre hielo",
+        "es_mx": "Patinaje sobre hielo"
+      },
+      "category": "EMOTE",
+      "rarity": "EPIC",
+      "anchor": "BODY",
+      "minFormat": 4,
+      "model": {
+        "sha256": "83d61de2867f4f137f1e2668cf3af9f8ffd530f863c9eb11367e523c6ffe2092",
+        "size": 40447
+      },
+      "texture": {
+        "sha256": "ca057c06893514be353b84c7eecbac607f018553a0468c261a97cfbf8413bab6",
+        "size": 356
+      }
     },
     {
       "id": "jetpack",
@@ -1361,6 +1541,26 @@
       }
     },
     {
+      "id": "magic_carpet_emote",
+      "name": {
+        "en_us": "Magic carpet",
+        "es_es": "Alfombra m\u00e1gica",
+        "es_mx": "Alfombra m\u00e1gica"
+      },
+      "category": "EMOTE",
+      "rarity": "LEGENDARY",
+      "anchor": "BODY",
+      "minFormat": 4,
+      "model": {
+        "sha256": "778951860ebefa3c56b76d8dfacfaa4dab6e7ab7ef0752c5bd1deb9f4c01ba6b",
+        "size": 97628
+      },
+      "texture": {
+        "sha256": "5e46eb000aa5dbf79a0dd934c2cdb69ffa66479110ddea8743a3b75386d3be7d",
+        "size": 445
+      }
+    },
+    {
       "id": "meditate_emote",
       "name": {
         "en_us": "Zen levitation",
@@ -1389,6 +1589,46 @@
         "bloom": 0.5,
         "radius": 1.6,
         "pulse": 0.3
+      }
+    },
+    {
+      "id": "moonwalk_emote",
+      "name": {
+        "en_us": "Moonwalk",
+        "es_es": "Paso lunar",
+        "es_mx": "Paso lunar"
+      },
+      "category": "EMOTE",
+      "rarity": "EPIC",
+      "anchor": "BODY",
+      "minFormat": 4,
+      "model": {
+        "sha256": "b8131ec2ec137f15bcbf8b760f8520a5da98efc5bb791f2ce4c842e62488250c",
+        "size": 40463
+      },
+      "texture": {
+        "sha256": "809852c2dc9eae8dfbe8b81612fae16cf99c29afc282a0e218ccf33bc7935ebc",
+        "size": 1328
+      }
+    },
+    {
+      "id": "ninja_emote",
+      "name": {
+        "en_us": "Ninja run",
+        "es_es": "Carrera ninja",
+        "es_mx": "Carrera ninja"
+      },
+      "category": "EMOTE",
+      "rarity": "RARE",
+      "anchor": "BODY",
+      "minFormat": 4,
+      "model": {
+        "sha256": "206f5e1a4f3921f59aa634de726036a17326cf719a7286e62d7ed330fe05a737",
+        "size": 29102
+      },
+      "texture": {
+        "sha256": "99ef15addfe3ffb5ef0d8a217d1ffc1ecad4151d6b17bab518e4e004766c0733",
+        "size": 619
       }
     },
     {
@@ -1524,6 +1764,46 @@
       }
     },
     {
+      "id": "rocket_emote",
+      "name": {
+        "en_us": "Rocket",
+        "es_es": "Cohete",
+        "es_mx": "Cohete"
+      },
+      "category": "EMOTE",
+      "rarity": "EPIC",
+      "anchor": "BODY",
+      "minFormat": 4,
+      "model": {
+        "sha256": "fa91b633a50f0345d41c9e6c8235ee9b88246b6bd47dde125059c2e58d137278",
+        "size": 100115
+      },
+      "texture": {
+        "sha256": "2af8ade6a68296afe0719fead2785a9f42a7a44eb57bf4070e837eb57338507b",
+        "size": 2133
+      }
+    },
+    {
+      "id": "roll_emote",
+      "name": {
+        "en_us": "Rolling",
+        "es_es": "Rodando",
+        "es_mx": "Rodando"
+      },
+      "category": "EMOTE",
+      "rarity": "EPIC",
+      "anchor": "BODY",
+      "minFormat": 4,
+      "model": {
+        "sha256": "fac45a9cba895339550d4ee4ffb607414dbbdddeb7c424d101cc3c7d5544d883",
+        "size": 33118
+      },
+      "texture": {
+        "sha256": "ba04f531df0c7a12124750d521add77c55b16a6432d653c5559c16680dbd9f50",
+        "size": 83
+      }
+    },
+    {
       "id": "royal_crown",
       "name": {
         "en_us": "Royal crown",
@@ -1640,6 +1920,26 @@
       "texture": {
         "sha256": "ba04f531df0c7a12124750d521add77c55b16a6432d653c5559c16680dbd9f50",
         "size": 83
+      }
+    },
+    {
+      "id": "skateboard_emote",
+      "name": {
+        "en_us": "Skateboard",
+        "es_es": "Patineta",
+        "es_mx": "Patineta"
+      },
+      "category": "EMOTE",
+      "rarity": "RARE",
+      "anchor": "BODY",
+      "minFormat": 4,
+      "model": {
+        "sha256": "5855ce70af253a5ab7841f541d9617b2d0be86b988b537def6d0c819d9ce992a",
+        "size": 50773
+      },
+      "texture": {
+        "sha256": "d0c3c1a3f8e1a7d98918297e833286346b9830bcba3eecf70b95167a62c45a7c",
+        "size": 965
       }
     },
     {
@@ -1861,6 +2161,26 @@
       }
     },
     {
+      "id": "superhero_emote",
+      "name": {
+        "en_us": "Superhero",
+        "es_es": "Superh\u00e9roe",
+        "es_mx": "Superh\u00e9roe"
+      },
+      "category": "EMOTE",
+      "rarity": "LEGENDARY",
+      "anchor": "BODY",
+      "minFormat": 4,
+      "model": {
+        "sha256": "8e73c72f172da8f772d335ba6d8fb102340fa4cf3f485ccce6f00d361faa5d33",
+        "size": 58735
+      },
+      "texture": {
+        "sha256": "2b0aaaaf8166451a39ebe6f1654a884ea1041af8883614c1cefccab6f52a7ba5",
+        "size": 1734
+      }
+    },
+    {
       "id": "tank_top",
       "name": {
         "en_us": "Tank top",
@@ -1920,6 +2240,26 @@
       }
     },
     {
+      "id": "tornado_emote",
+      "name": {
+        "en_us": "Tornado",
+        "es_es": "Tornado",
+        "es_mx": "Tornado"
+      },
+      "category": "EMOTE",
+      "rarity": "EPIC",
+      "anchor": "BODY",
+      "minFormat": 4,
+      "model": {
+        "sha256": "1910bf58d7f2ff98d391aee47062e917047011b911d8374a0e09974ae44b1b6c",
+        "size": 88141
+      },
+      "texture": {
+        "sha256": "53eb5a06937c6a1935aab3f7683902976d490b2a8b785a0e14b04f41b4614fe7",
+        "size": 251
+      }
+    },
+    {
       "id": "trench_coat",
       "name": {
         "en_us": "Trench coat",
@@ -1950,6 +2290,26 @@
         ],
         "free": true,
         "glow": true
+      }
+    },
+    {
+      "id": "ufo_emote",
+      "name": {
+        "en_us": "Flying saucer",
+        "es_es": "Platillo volador",
+        "es_mx": "Platillo volador"
+      },
+      "category": "EMOTE",
+      "rarity": "LEGENDARY",
+      "anchor": "BODY",
+      "minFormat": 4,
+      "model": {
+        "sha256": "2ac2ad8f3266d4b3acb08934e848205d7137581bef0c8de5dd9c55870f0dde54",
+        "size": 69375
+      },
+      "texture": {
+        "sha256": "a537ea03bfe92e0bd641d636ec5585ff9bca216fa18cdf4b5f5669ef4c5585ec",
+        "size": 2609
       }
     },
     {
@@ -2069,6 +2429,46 @@
         ],
         "free": true,
         "glow": true
+      }
+    },
+    {
+      "id": "worm_emote",
+      "name": {
+        "en_us": "The worm",
+        "es_es": "Gusano",
+        "es_mx": "Gusano"
+      },
+      "category": "EMOTE",
+      "rarity": "RARE",
+      "anchor": "BODY",
+      "minFormat": 4,
+      "model": {
+        "sha256": "e6f30226127f80f39adb9f710aba6ba40c2883a02803682863e4081b290ae1ff",
+        "size": 37960
+      },
+      "texture": {
+        "sha256": "ba04f531df0c7a12124750d521add77c55b16a6432d653c5559c16680dbd9f50",
+        "size": 83
+      }
+    },
+    {
+      "id": "zombie_emote",
+      "name": {
+        "en_us": "Zombie",
+        "es_es": "Zombi",
+        "es_mx": "Zombi"
+      },
+      "category": "EMOTE",
+      "rarity": "COMMON",
+      "anchor": "BODY",
+      "minFormat": 4,
+      "model": {
+        "sha256": "2062ddfeeaf64567a02d4719e43858854e0580867ee16e022d658921dcdd5c68",
+        "size": 30119
+      },
+      "texture": {
+        "sha256": "ba04f531df0c7a12124750d521add77c55b16a6432d653c5559c16680dbd9f50",
+        "size": 83
       }
     }
   ]
