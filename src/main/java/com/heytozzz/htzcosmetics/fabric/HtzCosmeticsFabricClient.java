@@ -4,14 +4,19 @@ package com.heytozzz.htzcosmetics.fabric;
 import com.heytozzz.htzcosmetics.HtzCosmetics;
 import com.heytozzz.htzcosmetics.client.ClientBootstrap;
 import com.heytozzz.htzcosmetics.client.CosmeticLibrary;
+import com.heytozzz.htzcosmetics.client.Emotes;
+import com.heytozzz.htzcosmetics.client.gui.EmoteWheelScreen;
+import com.heytozzz.htzcosmetics.client.gui.KeyBindings;
 import com.heytozzz.htzcosmetics.client.OwnCosmetics;
 import com.heytozzz.htzcosmetics.client.RemoteSync;
 import com.heytozzz.htzcosmetics.client.gui.CosmeticsScreen;
 import com.heytozzz.htzcosmetics.client.gui.GuiCompat;
+import com.heytozzz.htzcosmetics.client.gui.OutfitsRenderer;
 import com.heytozzz.htzcosmetics.client.gui.PlayerPreviewRenderer;
 import com.heytozzz.htzcosmetics.client.gui.ThumbnailsRenderer;
 import com.heytozzz.htzcosmetics.client.gui.WardrobeButton;
 import com.heytozzz.htzcosmetics.client.render.CosmeticLayer;
+import com.heytozzz.htzcosmetics.client.render.CosmeticRenderUtil;
 import com.heytozzz.htzcosmetics.core.manifest.CosmeticDefinition;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
@@ -28,6 +33,7 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.network.chat.Component;
 
@@ -47,6 +53,20 @@ public final class HtzCosmeticsFabricClient implements ClientModInitializer {
             if (renderer instanceof PlayerRenderer playerRenderer) helper.register(new CosmeticLayer(playerRenderer));
         });
 
+        // Glows in the world are drawn after water, stained glass and other see-through blocks (see GlowQueue).
+        //? if >=26.1 {
+        /*// 26.x: what is sent after see-through blocks is not drawn after them, so glows go with the player.
+        CosmeticRenderUtil.drawGlowsRightAway();
+        *///?} else if >=1.21.11 {
+        /*net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.END_MAIN.register(
+            ctx -> CosmeticRenderUtil.flushGlows(HtzCosmeticsFabricClient::drawNow));
+        *///?} else if >=1.21.9 {
+        /*CosmeticRenderUtil.drawGlowsRightAway(); // this Fabric API has no event after see-through blocks
+        *///?} else {
+        net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_TRANSLUCENT.register(
+            ctx -> CosmeticRenderUtil.flushGlows(HtzCosmeticsFabricClient::drawNow));
+        //?}
+
         // Wardrobe button on the title and pause menus.
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             var buttons = Screens.getButtons(screen);
@@ -58,20 +78,32 @@ public final class HtzCosmeticsFabricClient implements ClientModInitializer {
         //? if >=26.2 {
         /*SpecialGuiElementRegistry.register(ctx -> new ThumbnailsRenderer());
         SpecialGuiElementRegistry.register(ctx -> new PlayerPreviewRenderer());
+        SpecialGuiElementRegistry.register(ctx -> new OutfitsRenderer());
         *///?} else if >=26.1 {
         /*SpecialGuiElementRegistry.register(ctx -> new ThumbnailsRenderer(ctx.bufferSource()));
         SpecialGuiElementRegistry.register(ctx -> new PlayerPreviewRenderer(ctx.bufferSource()));
+        SpecialGuiElementRegistry.register(ctx -> new OutfitsRenderer(ctx.bufferSource()));
         *///?} else {
         SpecialGuiElementRegistry.register(ctx -> new ThumbnailsRenderer(ctx.vertexConsumers()));
         SpecialGuiElementRegistry.register(ctx -> new PlayerPreviewRenderer(ctx.vertexConsumers()));
+        SpecialGuiElementRegistry.register(ctx -> new OutfitsRenderer(ctx.vertexConsumers()));
         //?}
 
         ClientLifecycleEvents.CLIENT_STARTED.register(client -> ClientBootstrap.init());
+        if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("entity_model_features")) {
+            com.heytozzz.htzcosmetics.client.EmfCompat.init(); // Fresh Animations, Touch'n Motion...
+        }
         KeyMapping openKey = KeyBindingHelper.registerKeyBinding(GuiCompat.keyMapping("key.htzcosmetics.open", InputConstants.KEY_J));
+        KeyMapping wheelKey = KeyBindingHelper.registerKeyBinding(GuiCompat.keyMapping("key.htzcosmetics.emotes", InputConstants.KEY_B));
+        KeyBindings.emoteWheelKey = () -> KeyBindingHelper.getBoundKeyOf(wheelKey).getValue();
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             RemoteSync.tick(client);
+            com.heytozzz.htzcosmetics.client.render.AnimatedTextures.tick();
             while (openKey.consumeClick()) {
                 if (client.screen == null) client.setScreen(new CosmeticsScreen(null));
+            }
+            while (wheelKey.consumeClick()) {
+                if (client.screen == null && client.player != null) client.setScreen(new EmoteWheelScreen());
             }
         });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> dispatcher.register(
@@ -92,10 +124,25 @@ public final class HtzCosmeticsFabricClient implements ClientModInitializer {
                 .then(ClientCommandManager.literal("equip")
                     .then(ClientCommandManager.argument("id", StringArgumentType.word())
                         .suggests((ctx, builder) -> {
-                            for (CosmeticDefinition def : CosmeticLibrary.get().available()) builder.suggest(def.id());
+                            for (CosmeticDefinition def : CosmeticLibrary.get().available()) {
+                                if (!def.category().isEmote()) builder.suggest(def.id());
+                            }
                             return builder.buildFuture();
                         })
                         .executes(HtzCosmeticsFabricClient::equip)))
+                .then(ClientCommandManager.literal("emote")
+                    .then(ClientCommandManager.literal("stop").executes(ctx -> {
+                        Emotes.stopOwn();
+                        return 1;
+                    }))
+                    .then(ClientCommandManager.argument("id", StringArgumentType.word())
+                        .suggests((ctx, builder) -> {
+                            for (CosmeticDefinition def : CosmeticLibrary.get().available()) {
+                                if (def.category().isEmote()) builder.suggest(def.id());
+                            }
+                            return builder.buildFuture();
+                        })
+                        .executes(HtzCosmeticsFabricClient::emote)))
                 .then(ClientCommandManager.literal("unequip")
                     .then(ClientCommandManager.argument("id", StringArgumentType.word())
                         .suggests((ctx, builder) -> {
@@ -107,6 +154,17 @@ public final class HtzCosmeticsFabricClient implements ClientModInitializer {
                         })
                         .executes(HtzCosmeticsFabricClient::unequip)))));
     }
+
+    //? if <26.1 {
+    /** Draws right away with Minecraft's shared buffers. */
+    private static void drawNow(com.mojang.blaze3d.vertex.PoseStack pose, RenderType type,
+                                java.util.function.BiConsumer<com.mojang.blaze3d.vertex.PoseStack,
+                                    com.mojang.blaze3d.vertex.VertexConsumer> body) {
+        var buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+        body.accept(pose, buffers.getBuffer(type));
+        buffers.endBatch(type);
+    }
+    //?}
 
     private static String language() {
         return Minecraft.getInstance().getLanguageManager().getSelected();
@@ -135,6 +193,18 @@ public final class HtzCosmeticsFabricClient implements ClientModInitializer {
     private static int equip(CommandContext<FabricClientCommandSource> ctx) {
         String id = StringArgumentType.getString(ctx, "id");
         CosmeticDefinition def = CosmeticLibrary.get().definition(id);
+        if (def != null && def.category().isEmote()) { // emotes go into the wheel, in the first free slot
+            int slot = Emotes.slotOf(id);
+            if (slot < 0) slot = Emotes.wheel().indexOf("");
+            if (slot < 0) {
+                ctx.getSource().sendError(Component.translatable("htzcosmetics.command.wheel_full"));
+                return 0;
+            }
+            Emotes.assign(slot, def);
+            ctx.getSource().sendFeedback(Component.translatable("htzcosmetics.command.emote_slot",
+                Component.literal(def.displayName(language())), Emotes.slotLabel(slot)));
+            return 1;
+        }
         if (def == null) {
             ctx.getSource().sendError(Component.translatable("htzcosmetics.command.unknown", id));
             return 0;
@@ -143,6 +213,16 @@ public final class HtzCosmeticsFabricClient implements ClientModInitializer {
         ctx.getSource().sendFeedback(Component.translatable("htzcosmetics.command.equipped",
             Component.literal(def.displayName(language()))));
         return 1;
+    }
+
+    private static int emote(CommandContext<FabricClientCommandSource> ctx) {
+        String id = StringArgumentType.getString(ctx, "id");
+        CosmeticDefinition def = CosmeticLibrary.get().definition(id);
+        if (def == null || !def.category().isEmote()) {
+            ctx.getSource().sendError(Component.translatable("htzcosmetics.command.not_emote", id));
+            return 0;
+        }
+        return Emotes.play(id) ? 1 : 0;
     }
 
     private static int unequip(CommandContext<FabricClientCommandSource> ctx) {

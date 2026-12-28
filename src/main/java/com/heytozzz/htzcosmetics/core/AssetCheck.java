@@ -2,6 +2,7 @@ package com.heytozzz.htzcosmetics.core;
 
 import com.heytozzz.htzcosmetics.core.crypto.Hashes;
 import com.heytozzz.htzcosmetics.core.manifest.AssetRef;
+import com.heytozzz.htzcosmetics.core.manifest.TextureAnimation;
 import com.heytozzz.htzcosmetics.core.model.CosmeticModel;
 import com.heytozzz.htzcosmetics.core.model.ModelParser;
 import com.heytozzz.htzcosmetics.core.png.DecodedImage;
@@ -21,8 +22,17 @@ public final class AssetCheck {
     }
 
     public static DecodedImage texture(byte[] bytes, AssetRef ref) throws ValidationException {
+        return texture(bytes, ref, null);
+    }
+
+    /** A texture; an animated one may be taller (its frames stacked) and must hold whole frames. */
+    public static DecodedImage texture(byte[] bytes, AssetRef ref, TextureAnimation animation) throws ValidationException {
         checkIntegrity(bytes, ref);
-        return SafePngDecoder.decode(bytes);
+        if (animation == null) return SafePngDecoder.decode(bytes);
+        DecodedImage image = SafePngDecoder.decode(bytes, Limits.MAX_TEXTURE_DIMENSION, Limits.MAX_TEXTURE_SHEET_HEIGHT,
+            Limits.MAX_ANIMATED_TEXTURE_BYTES);
+        animation.check(image.height());
+        return image;
     }
 
     public static void checkIntegrity(byte[] bytes, AssetRef ref) throws ValidationException {

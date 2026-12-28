@@ -43,6 +43,7 @@ stonecutter parameters {
         string(current.parsed >= "26.1") { replace("ClientCommandManager", "ClientCommands") }
         string(current.parsed >= "26.1") { replace("keybinding.v1.KeyBindingHelper", "keymapping.v1.KeyMappingHelper") }
         string(current.parsed >= "26.1") { replace("KeyBindingHelper.registerKeyBinding", "KeyMappingHelper.registerKeyMapping") }
+        string(current.parsed >= "26.1") { replace("KeyBindingHelper.getBoundKeyOf", "KeyMappingHelper.getBoundKeyOf") }
         string(current.parsed >= "26.1") { replace("LivingEntityFeatureRendererRegistrationCallback", "LivingEntityRenderLayerRegistrationCallback") }
         string(current.parsed >= "26.1") { replace("SpecialGuiElementRegistry", "PictureInPictureRendererRegistry") }
         string(current.parsed >= "26.1") { replace("Screens.getButtons(", "Screens.getWidgets(") }
@@ -71,6 +72,11 @@ stonecutter parameters {
         string(current.parsed >= "26.3") { replace("pose.mulPose(Axis.", "pose.rotate(Axis.") }
         string(current.parsed >= "26.2") { replace("mc.screen;", "mc.gui.screen();") }
         string(current.parsed >= "26.2") { replace("mc.getOverlay()", "mc.gui.overlay()") }
+        // 1.21.9+: fixed draw order for emissive cosmetics (see CosmeticRenderUtil.inOrder).
+        string(current.parsed >= "1.21.9") {
+            replace("collector.submitCustomGeometry(p, type,",
+                "com.heytozzz.htzcosmetics.client.render.CosmeticRenderUtil.inOrder(collector, type).submitCustomGeometry(p, type,")
+        }
         // Mojang renamed ResourceLocation -> Identifier in 1.21.11.
         string(current.parsed >= "1.21.11") {
             replace("ResourceLocation", "Identifier")

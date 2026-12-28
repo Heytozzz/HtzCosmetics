@@ -11,8 +11,8 @@ HtzCosmetics talks to two addresses only:
 - `htzcosmetics.htzcosmetics-backend.workers.dev` (Cloudflare Workers): saves which cosmetics you wear and
   tells the mod which cosmetics nearby players wear.
 
-**What we store:** your Minecraft UUID, the ids of the cosmetics you have equipped, and when you last changed
-them. Nothing else: no name, no email, no IP address, no chat, no server address.
+**What we store:** your Minecraft UUID, the ids of the cosmetics you have equipped (with the colours you chose),
+which pieces of your armour you chose to hide, and when you last changed them; while you play an emote, its id and when it started (deleted when it stops, or replaced by your next emote if the game closes first). Nothing else: no name, no email, no IP address, no chat, no server address.
 
 **What is sent but not stored:**
 
@@ -26,7 +26,9 @@ them. Nothing else: no name, no email, no IP address, no chat, no server address
 **Changing your cosmetics** also flips one unused bit of your skin settings so nearby players with the mod
 refresh at once. Servers can see that bit, which tells them you use the mod.
 
-**Deleting your data:** unequipping everything in the wardrobe deletes your entry. You can also ask on the
+Favourite colours and saved sets stay in `config/htzcosmetics.json` on your computer and are never sent.
+
+**Deleting your data:** unequipping everything in the wardrobe (with your armour shown) deletes your entry. You can also ask on the
 [issue tracker](https://github.com/Heytozzz/HtzCosmetics/issues) and we will delete your entry.
 The server also supports deletion directly (`DELETE /v1/me`).
 
@@ -39,8 +41,8 @@ HtzCosmetics solo se conecta a dos direcciones:
 - `htzcosmetics.htzcosmetics-backend.workers.dev` (Cloudflare Workers): guarda qué cosméticos llevas y le dice
   al mod qué llevan los jugadores cercanos.
 
-**Qué guardamos:** tu UUID de Minecraft, los ids de los cosméticos equipados y cuándo los cambiaste por
-última vez. Nada más: ni nombre, ni email, ni IP, ni chat, ni servidor.
+**Qué guardamos:** tu UUID de Minecraft, los ids de los cosméticos equipados (con los colores que elegiste), qué piezas de
+tu armadura decidiste ocultar y cuándo los cambiaste por última vez; mientras haces un emote, su id y cuándo empezó (se borra al terminar, o lo sustituye tu siguiente emote si el juego se cierra antes). Nada más: ni nombre, ni email, ni IP, ni chat, ni servidor.
 
 **Qué se envía pero no se guarda:**
 
@@ -54,6 +56,8 @@ HtzCosmetics solo se conecta a dos direcciones:
 **Al cambiar de cosméticos** se activa un bit sin uso de tus ajustes de skin para que los jugadores cercanos
 con el mod se actualicen al momento. Los servidores pueden ver ese bit y saber que usas el mod.
 
-**Borrar tus datos:** al quitarte todo en el guardarropa se borra tu entrada. También puedes pedirlo en el
+Los colores favoritos y los sets guardados se quedan en `config/htzcosmetics.json` en tu PC y nunca se envían.
+
+**Borrar tus datos:** al quitarte todo en el guardarropa (con la armadura visible) se borra tu entrada. También puedes pedirlo en el
 [gestor de incidencias](https://github.com/Heytozzz/HtzCosmetics/issues) y borraremos tu entrada.
 El servidor también permite borrarlos directamente (`DELETE /v1/me`).

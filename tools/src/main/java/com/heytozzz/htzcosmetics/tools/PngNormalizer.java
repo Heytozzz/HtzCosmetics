@@ -26,6 +26,13 @@ public final class PngNormalizer {
     }
 
     public static byte[] normalize(byte[] anyPng, String label) {
+        return normalize(anyPng, label, false);
+    }
+
+    /** @param sheet an animated texture: its frames stacked top to bottom (taller and bigger files allowed) */
+    public static byte[] normalize(byte[] anyPng, String label, boolean sheet) {
+        int maxHeight = sheet ? Limits.MAX_TEXTURE_SHEET_HEIGHT : Limits.MAX_TEXTURE_DIMENSION;
+        int maxBytes = sheet ? Limits.MAX_ANIMATED_TEXTURE_BYTES : Limits.MAX_TEXTURE_BYTES;
         BufferedImage image;
         try {
             image = ImageIO.read(new ByteArrayInputStream(anyPng));
@@ -35,19 +42,20 @@ public final class PngNormalizer {
         if (image == null) throw new ToolException(label + ": not a readable PNG image");
         int w = image.getWidth();
         int h = image.getHeight();
-        if (w > Limits.MAX_TEXTURE_DIMENSION || h > Limits.MAX_TEXTURE_DIMENSION) {
+        if (w > Limits.MAX_TEXTURE_DIMENSION || h > maxHeight) {
             throw new ToolException(label + ": texture is " + w + "x" + h + ", maximum is "
-                + Limits.MAX_TEXTURE_DIMENSION + "x" + Limits.MAX_TEXTURE_DIMENSION);
+                + Limits.MAX_TEXTURE_DIMENSION + "x" + maxHeight
+                + (sheet ? "" : " (an animated texture may be taller: its frames stacked, with a .mcmeta file)"));
         }
         int[] argb = image.getRGB(0, 0, w, h, null, 0, w);
         byte[] png = encodeRgba(w, h, argb);
-        if (png.length > Limits.MAX_TEXTURE_BYTES) {
+        if (png.length > maxBytes) {
             throw new ToolException(label + ": texture is still " + png.length / 1024 + " KB after compression (max "
-                + Limits.MAX_TEXTURE_BYTES / 1024 + " KB)");
+                + maxBytes / 1024 + " KB)");
         }
         // Prove the mod will accept it, using the mod's own decoder.
         try {
-            DecodedImage check = SafePngDecoder.decode(png);
+            DecodedImage check = SafePngDecoder.decode(png, Limits.MAX_TEXTURE_DIMENSION, maxHeight, maxBytes);
             for (int i = 0; i < argb.length; i++) {
                 if (check.argb()[i] != argb[i]) throw new ToolException(label + ": PNG round-trip mismatch (bug)");
             }

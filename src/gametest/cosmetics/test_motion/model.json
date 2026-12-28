@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "texture": { "width": 32, "height": 32 },
+  "bones": [
+    { "name": "marker", "pivot": [0, -10, 0],
+      "cubes": [ { "origin": [-2, -14, -2], "size": [4, 4, 4], "uv": [0, 0] } ] }
+  ],
+  "animations": [
+    { "trigger": "idle", "length": 2,
+      "bones": { "marker": { "rotation": { "keyframes": [[0, 0, 0, 0], [2, 0, 360, 0]] } } } },
+    { "trigger": "jump", "length": 0.25, "loop": "hold",
+      "bones": { "marker": { "position": { "keyframes": [[0, 0, 0, 0], [0.25, 0, -8, 0]] } } } },
+    { "trigger": "glide", "length": 0.5, "loop": "once",
+      "bones": { "marker": { "scale": { "keyframes": [[0, 1, 1, 1], [0.5, 3, 3, 3]] } } } }
+  ]
+}

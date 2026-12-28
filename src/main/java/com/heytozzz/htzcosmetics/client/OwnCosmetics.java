@@ -1,9 +1,14 @@
 package com.heytozzz.htzcosmetics.client;
 
 import com.heytozzz.htzcosmetics.HtzCosmetics;
+import com.heytozzz.htzcosmetics.core.config.ArmorPieces;
+import com.heytozzz.htzcosmetics.core.config.Outfit;
+import com.heytozzz.htzcosmetics.core.config.RandomOutfit;
+
 import com.heytozzz.htzcosmetics.core.manifest.CosmeticDefinition;
 import com.heytozzz.htzcosmetics.core.net.AuthClient;
 import com.heytozzz.htzcosmetics.core.net.BackendClient;
+import com.heytozzz.htzcosmetics.core.net.EquippedEntry;
 import com.heytozzz.htzcosmetics.core.net.SecureHttp;
 import net.minecraft.client.Minecraft;
 import com.heytozzz.htzcosmetics.mixin.UserApiAccessor;
@@ -37,6 +42,13 @@ public final class OwnCosmetics {
     private static boolean dirty;
     private static long saveAt;
     private static boolean saving;
+    /** What was worn before each of the last changes, newest last. */
+    private static final java.util.ArrayDeque<List<String>> undo = new java.util.ArrayDeque<>();
+    private static final int MAX_UNDO = 30;
+    /** Colour changes of one cosmetic closer together than this are one change (dragging on the colour wheel). */
+    private static final long SAME_CHANGE_MS = 1_500;
+    private static String lastColored;
+    private static long lastColoredAt;
     // Network thread only.
     private static AuthClient.Session session;
     private static AuthClient auth;
@@ -55,11 +67,14 @@ public final class OwnCosmetics {
         EquippedCosmetics.set(self, ClientState.config().equipped);
         ClientState.NETWORK.execute(() -> {
             try {
-                List<String> saved = backend.fetchEquipped(List.of(self)).getOrDefault(self, List.of());
+                BackendClient.Batch batch = backend.fetchBatch(List.of(self));
+                List<String> saved = batch.players().getOrDefault(self, List.of());
                 Minecraft.getInstance().execute(() -> {
                     if (dirty || saving) return; // the player already changed something: keep that
                     EquippedCosmetics.set(self, saved);
                     ClientState.config().equipped = new ArrayList<>(saved);
+                    // An older backend knows nothing about armour: keep the local choice then.
+                    if (batch.armorKnown()) ClientState.config().hiddenArmor = batch.hideArmor().getOrDefault(self, 0);
                     ClientState.saveConfig();
                 });
             } catch (Exception e) {
@@ -69,13 +84,60 @@ public final class OwnCosmetics {
     }
 
     public static void equip(CosmeticDefinition def) {
+        List<String> before = entries();
         EquippedCosmetics.equip(ClientState.self(), def, null);
-        markDirty(SAVE_DELAY_MS);
+        changed(before);
     }
 
     /** Changes the colour of a worn cosmetic (null = its default colour). */
     public static void setColor(String id, Integer color) {
-        if (EquippedCosmetics.setColor(ClientState.self(), id, color)) markDirty(SAVE_DELAY_MS);
+        List<String> before = entries();
+        if (!EquippedCosmetics.setColor(ClientState.self(), id, color)) return;
+        long now = System.currentTimeMillis();
+        if (id.equals(lastColored) && now - lastColoredAt < SAME_CHANGE_MS) markDirty(SAVE_DELAY_MS);
+        else changed(before);
+        lastColored = id;
+        lastColoredAt = now;
+    }
+
+    private static List<String> entries() {
+        return EquippedCosmetics.entries(ClientState.self());
+    }
+
+    /** What is worn changed from {@code before}: remembers that for {@link #undo} and saves. */
+    private static void changed(List<String> before) {
+        lastColored = null;
+        if (!before.equals(entries())) {
+            undo.addLast(before);
+            if (undo.size() > MAX_UNDO) undo.removeFirst();
+        }
+        markDirty(SAVE_DELAY_MS);
+    }
+
+    public static boolean canUndo() {
+        return !undo.isEmpty();
+    }
+
+    /** Wears again what was worn before the last change (cosmetics or colours). */
+    public static void undo() {
+        List<String> before = undo.pollLast();
+        if (before == null) return;
+        lastColored = null;
+        EquippedCosmetics.set(ClientState.self(), before);
+        markDirty(SAVE_DELAY_MS);
+    }
+
+    /** Wears a random outfit, keeping the worn cosmetics in {@code locked}. */
+    public static void wearRandom(java.util.Set<String> locked) {
+        List<String> before = entries();
+        List<String> kept = new ArrayList<>();
+        for (String text : before) {
+            EquippedEntry e = EquippedEntry.parse(text);
+            if (e != null && locked.contains(e.id())) kept.add(text);
+        }
+        EquippedCosmetics.set(ClientState.self(), RandomOutfit.pick(CosmeticLibrary.get().available(), kept,
+            java.util.concurrent.ThreadLocalRandom.current()));
+        changed(before);
     }
 
     /** The colour chosen for a worn cosmetic, or null for its default. */
@@ -83,15 +145,69 @@ public final class OwnCosmetics {
         return EquippedCosmetics.color(ClientState.self(), id);
     }
 
+    /**
+     * Wears a whole saved set at once (one save to the backend, not one per cosmetic): cosmetics that are no longer
+     * published are skipped, one per category, colours only where allowed.
+     *
+     * @return how many of the set's cosmetics were left out
+     */
+    public static int wear(Outfit outfit) {
+        List<String> before = entries();
+        List<String> entries = outfit.resolve(CosmeticLibrary.get()::definition);
+        EquippedCosmetics.set(ClientState.self(), entries);
+        changed(before);
+        return outfit.items().size() - entries.size();
+    }
+
+    /**
+     * Gives {@code rgb} to each of {@code ids} that is worn and allows that colour (one save for all of them).
+     *
+     * @return how many cosmetics changed colour
+     */
+    public static int applyColor(List<String> ids, int rgb) {
+        List<String> before = entries();
+        int applied = 0;
+        for (String id : ids) {
+            CosmeticDefinition def = CosmeticLibrary.get().definition(id);
+            if (def == null || def.tint() == null || !def.tint().allows(rgb) || !isEquipped(id)) continue;
+            if (EquippedCosmetics.setColor(ClientState.self(), id, rgb)) applied++;
+        }
+        if (applied > 0) changed(before);
+        return applied;
+    }
+
+    /**
+     * Which pieces of your own armour are hidden ({@link ArmorPieces} mask), for you and for other players with the
+     * mod (saved like your cosmetics).
+     */
+    public static void setHiddenArmor(int mask) {
+        int clean = mask & ArmorPieces.ALL;
+        if (ClientState.config().hiddenArmor == clean) return;
+        ClientState.config().hiddenArmor = clean;
+        ClientState.saveConfig();
+        markDirty(SAVE_DELAY_MS);
+    }
+
+    /** Hides or shows one piece ({@link ArmorPieces#HEAD} etc.). */
+    public static void toggleArmorPiece(int piece) {
+        setHiddenArmor(hiddenArmor() ^ piece);
+    }
+
+    public static int hiddenArmor() {
+        return ClientState.config().hiddenArmor;
+    }
+
     public static boolean unequip(String id) {
+        List<String> before = entries();
         boolean removed = EquippedCosmetics.unequip(ClientState.self(), id);
-        if (removed) markDirty(SAVE_DELAY_MS);
+        if (removed) changed(before);
         return removed;
     }
 
     public static void unequipAll() {
+        List<String> before = entries();
         EquippedCosmetics.clear(ClientState.self());
-        markDirty(SAVE_DELAY_MS);
+        changed(before);
     }
 
     public static boolean isEquipped(String id) {
@@ -113,10 +229,11 @@ public final class OwnCosmetics {
         List<String> ids = List.copyOf(EquippedCosmetics.entries(ClientState.self())); // "id" or "id:rrggbb"
         ClientState.config().equipped = new ArrayList<>(ids);
         ClientState.saveConfig();
+        int hideArmor = ClientState.config().hiddenArmor;
         UUID self = ClientState.self();
         BackendClient backend = ClientBootstrap.backend();
         ClientState.NETWORK.execute(() -> {
-            Status result = save(backend, self, ids);
+            Status result = save(backend, self, ids, hideArmor);
             Minecraft.getInstance().execute(() -> {
                 saving = false;
                 if (dirty) return; // changed again meanwhile: the next save covers it
@@ -132,8 +249,35 @@ public final class OwnCosmetics {
         });
     }
 
+    /**
+     * Client thread: tells the backend which emote you play now (null = none), then nearby players with the change
+     * signal. Accounts without a certificate keep their emotes on their own screen.
+     *
+     * @param tell false when nearby players notice by themselves (an emote that ended because you moved)
+     */
+    public static void sendEmote(String id, boolean tell) {
+        BackendClient backend = ClientBootstrap.backend();
+        if (backend == null || auth == null || status == Status.LOCAL_ONLY) return;
+        UUID self = ClientState.self();
+        ClientState.NETWORK.execute(() -> {
+            if (send(self, token -> backend.putEmote(token, id)) == Status.SAVED && tell) {
+                Minecraft.getInstance().execute(ChangeSignal::send);
+            }
+        });
+    }
+
     /** Network thread. */
-    private static Status save(BackendClient backend, UUID self, List<String> ids) {
+    private static Status save(BackendClient backend, UUID self, List<String> ids, int hideArmor) {
+        return send(self, token -> backend.putEquipped(token, ids, hideArmor));
+    }
+
+    @FunctionalInterface
+    private interface Call {
+        void run(String token) throws Exception;
+    }
+
+    /** Network thread: runs {@code call} with a login token, logging in first (or again) when needed. */
+    private static Status send(UUID self, Call call) {
         for (int attempt = 0; attempt < 2; attempt++) {
             try {
                 if (session == null || !session.validFor(System.currentTimeMillis(), 60_000)) {
@@ -141,7 +285,7 @@ public final class OwnCosmetics {
                     if (cert.isEmpty()) return Status.LOCAL_ONLY;
                     session = auth.login(self, cert.get());
                 }
-                backend.putEquipped(session.token(), ids);
+                call.run(session.token());
                 return Status.SAVED;
             } catch (SecureHttp.HttpStatusException e) {
                 if (e.status() == 401) {

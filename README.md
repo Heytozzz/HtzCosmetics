@@ -23,6 +23,7 @@ has the mod. It works on any server, including vanilla ones: the server does not
 | 26.1 – 26.1.2 | 0.18.4+ | 0.144.0+ |
 | 26.2 | 0.18.4+ | 0.152.1+ |
 | 26.3 | 0.19.3+ | 0.160.5+ |
+| 26.4, 26.4.1 | 0.20.0+ | 0.169.2+ |
 
 Forge and NeoForge (1.20.1 – 1.21.1) are planned.
 

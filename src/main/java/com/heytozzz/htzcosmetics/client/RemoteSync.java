@@ -47,6 +47,7 @@ public final class RemoteSync {
     public static void tick(Minecraft mc) {
         long now = System.currentTimeMillis();
         OwnCosmetics.tick();
+        Emotes.tick(mc);
         if (now >= nextManifestRefresh) {
             nextManifestRefresh = now + MANIFEST_REFRESH_MS;
             ClientBootstrap.loadCosmetics(false);
@@ -54,6 +55,8 @@ public final class RemoteSync {
         if (mc.level == null || mc.player == null) {
             if (wasInWorld) { // left the world/server: forget everyone else
                 EquippedCosmetics.clearAllExcept(ClientState.self());
+                Emotes.clearAllExcept(ClientState.self());
+                ArmorVisibility.clearAllExcept(ClientState.self());
                 for (UUID id : lastSeen.keySet()) SIGNALS.forget(id);
                 lastFetched.clear();
                 lastSeen.clear();
@@ -96,6 +99,8 @@ public final class RemoteSync {
                 lastFetched.remove(e.getKey());
                 SIGNALS.forget(e.getKey());
                 EquippedCosmetics.clear(e.getKey());
+                Emotes.forget(e.getKey());
+                ArmorVisibility.forget(e.getKey());
             }
             return gone;
         });
@@ -104,8 +109,11 @@ public final class RemoteSync {
         for (UUID id : due) lastFetched.put(id, now);
         ClientState.NETWORK.execute(() -> {
             try {
-                Map<UUID, List<String>> result = backend.fetchEquipped(due);
-                for (UUID id : due) EquippedCosmetics.set(id, result.getOrDefault(id, List.of()));
+                BackendClient.Batch result = backend.fetchBatch(due);
+                for (UUID id : due) {
+                    EquippedCosmetics.set(id, result.players().getOrDefault(id, List.of()));
+                    ArmorVisibility.setRemote(id, result.hideArmor().getOrDefault(id, 0));
+                }
             } catch (Exception e) {
                 backoffUntil = System.currentTimeMillis() + ERROR_BACKOFF_MS;
                 HtzCosmetics.LOGGER.debug("Could not fetch equipped cosmetics: {}", e.toString());
@@ -120,7 +128,10 @@ public final class RemoteSync {
         lastFetched.put(player, System.currentTimeMillis());
         ClientState.NETWORK.execute(() -> {
             try {
-                EquippedCosmetics.set(player, backend.fetchEquippedFresh(player));
+                BackendClient.Fresh fresh = backend.fetchEquippedFresh(player);
+                EquippedCosmetics.set(player, fresh.ids());
+                ArmorVisibility.setRemote(player, fresh.hideArmor());
+                Minecraft.getInstance().execute(() -> Emotes.remote(player, fresh.emote(), fresh.emoteAgoMs()));
             } catch (Exception e) {
                 HtzCosmetics.LOGGER.debug("Could not refresh a player's cosmetics: {}", e.toString());
             }

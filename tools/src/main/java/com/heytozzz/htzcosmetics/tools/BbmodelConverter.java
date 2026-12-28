@@ -25,12 +25,24 @@ import java.util.Set;
  *
  * <p>Converted: groups (bones), box-UV cubes, pivots, rotations, inflate, mirror, and animations named
  * idle / walk / sneak as plain keyframes (see {@link BbAnimationConverter}; Molang expressions are rejected).
- * Meshes and per-face UV are rejected with a clear message.
+ * Cubes may use box UV or per-face UV (each face its own rectangle, with its rotation; faces without a texture
+ * are not drawn). Meshes are rejected with a clear message.
  *
  * <p><b>Clothing (several body parts):</b> name a top-level group after a body part ({@code head}, {@code body},
  * {@code left_arm}, {@code right_arm}, {@code left_leg}, {@code right_leg}; Spanish names such as
  * {@code brazo_izquierdo} also work) and everything inside it follows that part, e.g. the sleeves of a shirt move
  * with the arms. Only parts the category allows are used this way; other groups follow the cosmetic's anchor.
+ *
+ * <p><b>Fixed:</b> a top-level group named {@code fixed} / {@code fijo} follows only the player as a whole (where it
+ * stands and which way it faces), not its head, body or limbs: crouching or walking do not move it. Marking the
+ * whole cosmetic "fixed" in the HtzCosmetics plugin ({@code "htzcosmetics": {"fixed": true}} in the .bbmodel) does
+ * the same for every group.
+ *
+ * <p><b>Moving the player:</b> groups named {@code player} (the whole player, pivot at the feet) and
+ * {@code player_head}, {@code player_body}, {@code player_right_arm}... stand for the player's own body. They are
+ * not part of the cosmetic: their animation keyframes move the player (emotes, or a hand reaching for a sword), and
+ * anything put inside {@code player_right_arm} follows the right arm. Cubes directly inside them are ignored (the
+ * HtzCosmetics plugin uses these groups to show the player's skin).
  *
  * <p>Coordinate conversion (same as Blockbench's own Java entity export): Blockbench uses Y up and the
  * opposite X direction, so x and y are negated, z is kept; rotations around X and Y are negated.
@@ -39,7 +51,7 @@ public final class BbmodelConverter {
     /** Pivot of each anchor body part, in Blockbench coordinates of a standard player model. */
     static double[] anchorPivot(Anchor anchor) {
         return switch (anchor) {
-            case HEAD, BODY -> new double[]{0, 24, 0};
+            case HEAD, BODY, ROOT -> new double[]{0, 24, 0};
             case RIGHT_ARM -> new double[]{5, 22, 0};
             case LEFT_ARM -> new double[]{-5, 22, 0};
             case RIGHT_LEG -> new double[]{1.9, 12, 0};
@@ -47,19 +59,35 @@ public final class BbmodelConverter {
         };
     }
 
-    /** Result of a conversion. {@code embeddedTexture} is the first texture stored inside the .bbmodel, or null. */
-    public record Result(byte[] modelJson, byte[] embeddedTexture, List<String> warnings) {
+    /**
+     * Result of a conversion. {@code embeddedTexture} is the first texture stored inside the .bbmodel, or null;
+     * {@code textureSettings} that texture's Blockbench settings (animation: frame_time, frame_order_type...), or
+     * null; {@code anchor} the anchor used ({@link Anchor#ROOT} if the model was marked "fixed" in Blockbench).
+     */
+    public record Result(byte[] modelJson, byte[] embeddedTexture, List<String> warnings,
+                         Map<String, Object> textureSettings, Anchor anchor) {
+        public Result(byte[] modelJson, byte[] embeddedTexture, List<String> warnings) {
+            this(modelJson, embeddedTexture, warnings, null, null);
+        }
     }
 
     private final String label;
-    private final Anchor anchor;
+    private Anchor anchor;
     private final Category category;
-    private final double[] anchorPivot;
+    private double[] anchorPivot;
     private boolean usesBoneAnchors;
+    private boolean usesPerFace;
+    /** Per-face UVs are written in the texture's own UV size; this scales them to the project resolution. */
+    private double uvScaleX = 1;
+    private double uvScaleY = 1;
     private final Map<String, Map<String, Object>> elementsByUuid = new HashMap<>();
     private final Map<String, Map<String, Object>> groupsByUuid = new HashMap<>();
     /** Blockbench group uuid -> our bone name (animations target groups by uuid). */
     private final Map<String, String> boneByGroupUuid = new HashMap<>();
+    /** Blockbench group uuid -> part of the player it stands for ("root", "right_arm"...). */
+    private final Map<String, String> playerPartByGroupUuid = new HashMap<>();
+    /** The model's "playerRig": each player part's pivot and the part carrying it. */
+    private final Map<String, Object> playerRig = new LinkedHashMap<>();
     private final List<Map<String, Object>> bones = new ArrayList<>();
     private final Set<String> usedNames = new HashSet<>();
     private final List<String> warnings = new ArrayList<>();
@@ -95,6 +123,12 @@ public final class BbmodelConverter {
         Map<String, Object> root = Json.asObject(StrictJsonParser.parse(bbmodel, 64 << 20,
             256, 64 << 20, 1_000_000, 5_000_000), "bbmodel");
 
+        // "Fixed" (ticked in the HtzCosmetics plugin): the whole cosmetic follows only the player, not its parts.
+        if (Json.has(root, "htzcosmetics")
+            && Json.boolOr(Json.object(root, "htzcosmetics"), "fixed", false)) {
+            anchor = Anchor.ROOT;
+            anchorPivot = anchorPivot(Anchor.ROOT);
+        }
         Map<String, Object> meta = Json.has(root, "meta") ? Json.object(root, "meta") : Map.of();
         defaultBoxUv = Json.boolOr(meta, "box_uv", true);
 
@@ -105,6 +139,14 @@ public final class BbmodelConverter {
         } else {
             texWidth = 64;
             texHeight = 64;
+        }
+        if (Json.has(root, "textures")) {
+            List<Object> textures = Json.asArray(root.get("textures"), "textures");
+            if (!textures.isEmpty()) {
+                Map<String, Object> tex = Json.asObject(textures.get(0), "texture");
+                if (Json.has(tex, "uv_width")) uvScaleX = texWidth / Json.number(tex, "uv_width", 1, 100_000);
+                if (Json.has(tex, "uv_height")) uvScaleY = texHeight / Json.number(tex, "uv_height", 1, 100_000);
+            }
         }
 
 
@@ -129,7 +171,7 @@ public final class BbmodelConverter {
                 if (el != null) looseCubes.add(el);
             } else {
                 Map<String, Object> group = Json.asObject(node, "outliner node");
-                convertGroup(group, null, null, partFor(group));
+                if (!convertPlayerGroup(group)) convertGroup(group, null, null, partFor(group));
             }
         }
         if (!looseCubes.isEmpty()) {
@@ -138,18 +180,25 @@ public final class BbmodelConverter {
             for (Map<String, Object> el : looseCubes) addElement(bone, "root", el, anchorPivot);
         }
         bones.removeIf(b -> ((List<?>) b.get("cubes")).isEmpty() && !hasChildren(b));
-        if (bones.isEmpty()) throw new ToolException(label + ": the model has no visible cubes");
+        List<Object> animations = BbAnimationConverter.convert(root, boneByGroupUuid, playerPartByGroupUuid,
+            category != null && category.isEmote(), label, warnings);
+        boolean movesPlayer = animations.stream().anyMatch(a -> ((Map<?, ?>) a).containsKey("player"));
+        if (bones.isEmpty() && !movesPlayer) {
+            throw new ToolException(label + ": the model has no visible cubes"
+                + (category != null && category.isEmote() ? " and its animation does not move the player" : ""));
+        }
 
         Map<String, Object> model = new LinkedHashMap<>();
-        model.put("format", usesBoneAnchors ? 2 : 1); // format 1 when possible: readable by older mod builds
+        // The lowest format that holds the model, so older mod builds can read it when possible.
+        model.put("format", usesPerFace ? 3 : usesBoneAnchors ? 2 : 1);
         Map<String, Object> texture = new LinkedHashMap<>();
         texture.put("width", texWidth);
         texture.put("height", texHeight);
         model.put("texture", texture);
         model.put("bones", bones);
-        List<Object> animations = BbAnimationConverter.convert(root, boneByGroupUuid, label, warnings);
+        if (!playerRig.isEmpty()) model.put("playerRig", playerRig); // older mod builds ignore it
         if (!animations.isEmpty()) model.put("animations", animations);
-        return new Result(JsonWriter.toBytes(model), embeddedTexture(root), warnings);
+        return new Result(JsonWriter.toBytes(model), embeddedTexture(root), warnings, textureSettings(root), anchor);
     }
 
     /**
@@ -157,12 +206,88 @@ public final class BbmodelConverter {
      * cosmetic's own anchor; otherwise null (the group follows the cosmetic's anchor).
      */
     private Anchor partFor(Map<String, Object> node) throws ValidationException {
-        if (category == null) return null;
+        if (category == null || anchor == Anchor.ROOT) return null; // fixed: every group follows the player only
         Map<String, Object> group = node;
         if (!Json.has(node, "name") && Json.has(node, "uuid")) group = groupsByUuid.get(Json.asString(node.get("uuid"), "uuid", 64));
         if (group == null || !Json.has(group, "name")) return null;
         Anchor named = bodyPartNamed(Json.asString(group.get("name"), "name", 256));
         return named != null && named != anchor && category.allows(named) ? named : null;
+    }
+
+    /** The player part a group named "player" / "player_right_arm" / "jugador_cabeza"... stands for, or null. */
+    static String playerPartNamed(String name) {
+        String n = name.toLowerCase(Locale.ROOT).replaceAll("[^a-z]", "");
+        String rest = n.startsWith("player") ? n.substring(6) : n.startsWith("jugador") ? n.substring(7) : null;
+        if (rest == null) return null;
+        if (rest.isEmpty()) return "root";
+        Anchor part = bodyPartNamed(rest);
+        return part == null ? null : part.name().toLowerCase(Locale.ROOT);
+    }
+
+    /**
+     * Handles a top-level group that stands for the player ("player" holding "player_head"... or a "player_..."
+     * group on its own). @return false if it is an ordinary group
+     */
+    private boolean convertPlayerGroup(Map<String, Object> node) throws ValidationException {
+        return convertPlayerGroup(node, null);
+    }
+
+    /** @param carrier the player part this group is inside ("body"...), or null (top level or inside "player") */
+    private boolean convertPlayerGroup(Map<String, Object> node, String carrier) throws ValidationException {
+        Map<String, Object> group = resolve(node);
+        if (group == null || !Json.has(group, "name")) return false;
+        String part = playerPartNamed(Json.asString(group.get("name"), "name", 256));
+        if (part == null) return false;
+        if (part.equals("root") && carrier != null) {
+            throw new ToolException(label + ": the 'player' group must hold the body parts, not be inside one");
+        }
+        if (playerRig.containsKey(part)) {
+            throw new ToolException(label + ": two groups stand for the player's " + part.replace('_', ' '));
+        }
+        String uuid = uuidOf(node, group);
+        if (uuid != null) playerPartByGroupUuid.put(uuid, part);
+        // Where it turns (Blockbench pivot -> Minecraft model space: the neck at 0, the feet at 24) and what carries it.
+        double[] origin = vec(group, "origin");
+        Map<String, Object> joint = new LinkedHashMap<>();
+        joint.put("pivot", new double[]{-origin[0], 24 - origin[1], origin[2]});
+        if (carrier != null) joint.put("parent", carrier);
+        playerRig.put(part, joint);
+        Anchor follows = part.equals("root") ? null : Anchor.valueOf(part.toUpperCase(Locale.ROOT));
+        List<Object> children = Json.has(node, "children") ? Json.asArray(node.get("children"), "children") : List.of();
+        for (Object child : children) {
+            if (child instanceof String) continue; // the plugin's skin cubes, or stray cubes: not part of the cosmetic
+            Map<String, Object> childGroup = Json.asObject(child, "group");
+            if (follows == null) { // inside "player": the body parts, or ordinary groups
+                if (!convertPlayerGroup(childGroup)) convertGroup(childGroup, null, null, partFor(childGroup));
+                continue;
+            }
+            // Another body part inside this one (e.g. the head inside the body): it is carried along.
+            if (convertPlayerGroup(childGroup, part)) continue;
+            // Inside a body part: the group follows that part.
+            if (category != null && !category.allows(follows)) {
+                throw new ToolException(label + ": group '" + groupName(childGroup) + "' is inside '"
+                    + Json.asString(group.get("name"), "name", 256) + "', but " + category
+                    + " cosmetics cannot follow that body part");
+            }
+            convertGroup(childGroup, null, null, follows == anchor ? null : follows);
+            if (follows != anchor) usesBoneAnchors = true;
+        }
+        return true;
+    }
+
+    private Map<String, Object> resolve(Map<String, Object> node) throws ValidationException {
+        if (!Json.has(node, "name") && Json.has(node, "uuid")) return groupsByUuid.get(Json.asString(node.get("uuid"), "uuid", 64));
+        return node;
+    }
+
+    private static String uuidOf(Map<String, Object> node, Map<String, Object> group) throws ValidationException {
+        if (Json.has(node, "uuid")) return Json.asString(node.get("uuid"), "uuid", 64);
+        return Json.has(group, "uuid") ? Json.asString(group.get("uuid"), "uuid", 64) : null;
+    }
+
+    private String groupName(Map<String, Object> node) throws ValidationException {
+        Map<String, Object> group = resolve(node);
+        return group != null && Json.has(group, "name") ? Json.asString(group.get("name"), "name", 256) : "?";
     }
 
     /** "left_arm", "LeftArm", "brazo izquierdo"... -> LEFT_ARM; null if the name is not a body part. */
@@ -175,6 +300,7 @@ public final class BbmodelConverter {
             case "rightarm", "brazoderecho", "brazoder" -> Anchor.RIGHT_ARM;
             case "leftleg", "piernaizquierda", "piernaizq" -> Anchor.LEFT_LEG;
             case "rightleg", "piernaderecha", "piernader" -> Anchor.RIGHT_LEG;
+            case "fixed", "fijo", "root", "raiz" -> Anchor.ROOT;
             default -> null;
         };
     }
@@ -211,7 +337,7 @@ public final class BbmodelConverter {
             : (Json.has(group, "uuid") ? Json.asString(group.get("uuid"), "uuid", 64) : null);
         if (groupUuid != null) boneByGroupUuid.put(groupUuid, name);
         Map<String, Object> bone = newBone(name, parentName, toJava(relative), toJavaRotation(rotation));
-        if (part != null) {
+        if (part != null && part != anchor) {
             bone.put("anchor", part.name());
             usesBoneAnchors = true;
         }
@@ -244,10 +370,6 @@ public final class BbmodelConverter {
             return;
         }
         boolean boxUv = Json.boolOr(el, "box_uv", defaultBoxUv);
-        if (!boxUv) {
-            throw new ToolException(label + ": cube '" + elName + "' uses per-face UV. "
-                + "Use Box UV (File > Project > Box UV) for every cube.");
-        }
 
         double[] from = vec(el, "from");
         double[] to = vec(el, "to");
@@ -263,20 +385,72 @@ public final class BbmodelConverter {
             localOrigin = cubeOrigin;
         }
 
-        double[] uv = Json.has(el, "uv_offset") ? Json.numbers(el, "uv_offset", 2, 0, 4096, null) : new double[2];
-        if (uv[0] != Math.rint(uv[0]) || uv[1] != Math.rint(uv[1])) {
-            throw new ToolException(label + ": cube '" + elName + "' has a non-integer UV offset");
-        }
-
         Map<String, Object> cube = new LinkedHashMap<>();
         // Java origin = (-(to.x - o.x), -(to.y - o.y), from.z - o.z)
         cube.put("origin", new double[]{-(to[0] - localOrigin[0]), -(to[1] - localOrigin[1]), from[2] - localOrigin[2]});
         cube.put("size", new double[]{to[0] - from[0], to[1] - from[1], to[2] - from[2]});
-        cube.put("uv", List.of((int) uv[0], (int) uv[1]));
+        if (boxUv) {
+            double[] uv = Json.has(el, "uv_offset") ? Json.numbers(el, "uv_offset", 2, 0, 4096, null) : new double[2];
+            if (uv[0] != Math.rint(uv[0]) || uv[1] != Math.rint(uv[1])) {
+                throw new ToolException(label + ": cube '" + elName + "' has a non-integer UV offset");
+            }
+            cube.put("uv", List.of((int) uv[0], (int) uv[1]));
+        } else {
+            Map<String, Object> faces = perFaceUv(el, elName);
+            if (faces.isEmpty()) {
+                warnings.add("skipped cube '" + elName + "': none of its faces has a texture");
+                return;
+            }
+            cube.put("faces", faces);
+            usesPerFace = true;
+        }
         double inflate = Json.numberOr(el, "inflate", -1000, 1000, 0);
         if (inflate != 0) cube.put("inflate", inflate);
-        if (Json.boolOr(el, "mirror_uv", false)) cube.put("mirror", true);
+        if (boxUv && Json.boolOr(el, "mirror_uv", false)) cube.put("mirror", true);
         ((List<Object>) target.get("cubes")).add(cube);
+    }
+
+    /**
+     * The faces of a per-face UV cube, with Blockbench's own names and numbers: {u1, v1, u2, v2} plus the rotation
+     * when it is not 0. Faces without a texture are hidden in Blockbench and left out.
+     */
+    private Map<String, Object> perFaceUv(Map<String, Object> el, String elName) throws ValidationException {
+        Map<String, Object> out = new LinkedHashMap<>();
+        if (!Json.has(el, "faces")) return out;
+        Map<String, Object> faces = Json.object(el, "faces");
+        boolean otherTexture = false;
+        for (String name : com.heytozzz.htzcosmetics.core.model.Cube.FACE_NAMES) {
+            if (!Json.has(faces, name)) continue;
+            Map<String, Object> face = Json.object(faces, name);
+            Object texture = face.get("texture");
+            if (texture == StrictJsonParser.NULL) continue; // texture null: Blockbench does not draw the face
+            if (texture instanceof Double d && d != 0) otherTexture = true;
+            double[] uv = Json.numbers(face, "uv", 4, -100_000, 100_000, null);
+            uv[0] *= uvScaleX;
+            uv[2] *= uvScaleX;
+            uv[1] *= uvScaleY;
+            uv[3] *= uvScaleY;
+            for (int i = 0; i < 4; i++) {
+                double limit = i % 2 == 0 ? texWidth : texHeight;
+                if (uv[i] < -1e-6 || uv[i] > limit + 1e-6) {
+                    throw new ToolException(label + ": cube '" + elName + "', face " + name
+                        + ": its UV goes outside the texture (" + texWidth + "x" + texHeight + ")");
+                }
+                uv[i] = Math.max(0, Math.min(limit, uv[i]));
+            }
+            double rotation = Json.numberOr(face, "rotation", -100_000, 100_000, 0);
+            rotation = ((rotation % 360) + 360) % 360;
+            if (rotation % 90 != 0) {
+                throw new ToolException(label + ": cube '" + elName + "', face " + name + ": rotation must be 0, 90, 180 or 270");
+            }
+            List<Object> values = new ArrayList<>(List.of(uv[0], uv[1], uv[2], uv[3]));
+            if (rotation != 0) values.add(rotation);
+            out.put(name, values);
+        }
+        if (otherTexture) {
+            warnings.add("cube '" + elName + "' uses a second texture on some faces; only the first texture is used");
+        }
+        return out;
     }
 
     private Map<String, Object> newBone(String name, String parent, double[] pivot, double[] rotation) {
@@ -298,6 +472,16 @@ public final class BbmodelConverter {
         for (int i = 2; usedNames.contains(name); i++) name = base + "_" + i;
         usedNames.add(name);
         return name;
+    }
+
+    /** The first texture's settings without its pixels, or null. */
+    private static Map<String, Object> textureSettings(Map<String, Object> root) throws ValidationException {
+        if (!Json.has(root, "textures")) return null;
+        List<Object> textures = Json.asArray(root.get("textures"), "textures");
+        if (textures.isEmpty()) return null;
+        Map<String, Object> out = new LinkedHashMap<>(Json.asObject(textures.get(0), "texture"));
+        out.remove("source");
+        return out;
     }
 
     private byte[] embeddedTexture(Map<String, Object> root) throws ValidationException {

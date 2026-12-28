@@ -60,9 +60,21 @@ public final class ClientState {
         n.showOthers = c.showOthers;
         n.showOwn = c.showOwn;
         n.showOwnFirstPerson = c.showOwnFirstPerson;
+        n.hideElytra = c.hideElytra;
+        n.hideChoices = new java.util.LinkedHashMap<>(c.hideChoices);
         n.sendChangeSignal = c.sendChangeSignal;
         n.receiveChangeSignal = c.receiveChangeSignal;
         n.equipped = new ArrayList<>(List.copyOf(c.equipped));
+        n.emoteWheel = new ArrayList<>(List.copyOf(c.emoteWheel));
+        n.emoteThirdPerson = c.emoteThirdPerson;
+        n.showEmotes = c.showEmotes;
+        n.showEmoteProps = c.showEmoteProps;
+        n.favoriteColors = new ArrayList<>(List.copyOf(c.favoriteColors));
+        n.favoriteCosmetics = new ArrayList<>(List.copyOf(c.favoriteCosmetics));
+        n.cardSize = c.cardSize;
+        n.outfits = new ArrayList<>(List.copyOf(c.outfits)); // Outfit is immutable
+        n.hiddenArmor = c.hiddenArmor;
+        n.alwaysShowArmor = c.alwaysShowArmor;
         return n;
     }
 }

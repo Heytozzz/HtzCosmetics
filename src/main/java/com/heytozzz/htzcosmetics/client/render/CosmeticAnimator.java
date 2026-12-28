@@ -2,43 +2,46 @@ package com.heytozzz.htzcosmetics.client.render;
 
 import com.heytozzz.htzcosmetics.core.model.AnimationClip;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.entity.state.PlayerRenderState;
 
 import java.util.List;
 
 /**
  * Poses a cosmetic's bones for the current frame from its keyframe clips. Pure arithmetic, no allocation.
  *
- * <p>Clip choice: SNEAK while crouching, WALK while moving, otherwise IDLE (falling back to IDLE, then rest pose).
- * Time comes from the player's age, so every player's cosmetic runs on its own clock and stays smooth.
+ * <p>Clip choice: the clip for what the player is doing, else its fallback (sprint uses walk), else IDLE, else the
+ * rest pose. Each clip's time comes from {@link AnimationTracker} (in the world) or the menu clock (menus, where every
+ * clip loops so it can be seen).
  *
  * <p>Baked parts are shared by every player wearing the cosmetic, so the pose is set right before each draw
  * (render thread only, one draw at a time).
  */
 final class CosmeticAnimator {
-    private static final float WALK_THRESHOLD = 0.1F;
     private static final float[] VALUE = new float[3];
 
     private CosmeticAnimator() {
     }
 
-    /** Which clip fits the player's current situation. */
-    static AnimationClip.Trigger trigger(PlayerRenderState state) {
-        return state.isCrouching ? AnimationClip.Trigger.SNEAK
-            : state.walkAnimationSpeed > WALK_THRESHOLD ? AnimationClip.Trigger.WALK
-            : AnimationClip.Trigger.IDLE;
+    /** The clip to play for {@code wanted}, following the fallbacks; null when there is none (rest pose). */
+    static AnimationClip choose(BakedCosmetic cosmetic, AnimationClip.Trigger wanted) {
+        List<AnimationClip> clips = cosmetic.animations();
+        if (clips.isEmpty()) return null;
+        for (AnimationClip.Trigger t = wanted; t != null; t = t.fallback()) {
+            for (AnimationClip c : clips) {
+                if (c.trigger() == t) return c;
+            }
+        }
+        return null;
     }
 
-    /** Poses the cosmetic at {@code seconds} for the given situation (also used by menu thumbnails). */
-    static void poseAt(BakedCosmetic cosmetic, float seconds, AnimationClip.Trigger wanted) {
-        List<AnimationClip> clips = cosmetic.animations();
-        if (clips.isEmpty()) return;
+    /**
+     * Poses the cosmetic with {@code clip} at {@code time} seconds into it; a null clip or a negative time (a "once"
+     * clip that has ended) leaves the rest pose.
+     */
+    static void pose(BakedCosmetic cosmetic, AnimationClip clip, float time) {
+        if (cosmetic.animations().isEmpty()) return;
         ModelPart[] bones = cosmetic.bones();
         for (ModelPart bone : bones) bone.resetPose();
-
-        AnimationClip clip = choose(clips, wanted);
-        if (clip == null) return;
-        float time = seconds % clip.length();
+        if (clip == null || time < 0) return;
 
         for (AnimationClip.BoneTrack track : clip.tracks()) {
             ModelPart part = bones[track.boneIndex()];
@@ -63,29 +66,4 @@ final class CosmeticAnimator {
         }
     }
 
-    /** Gives the bloom copy {@code to} the current pose of the model's bones {@code from} (same bone order). */
-    static void copyPose(ModelPart[] from, ModelPart[] to) {
-        for (int i = 0; i < from.length; i++) {
-            ModelPart a = from[i];
-            ModelPart b = to[i];
-            b.x = a.x;
-            b.y = a.y;
-            b.z = a.z;
-            b.xRot = a.xRot;
-            b.yRot = a.yRot;
-            b.zRot = a.zRot;
-            b.xScale = a.xScale;
-            b.yScale = a.yScale;
-            b.zScale = a.zScale;
-        }
-    }
-
-    private static AnimationClip choose(List<AnimationClip> clips, AnimationClip.Trigger wanted) {
-        AnimationClip idle = null;
-        for (AnimationClip c : clips) {
-            if (c.trigger() == wanted) return c;
-            if (c.trigger() == AnimationClip.Trigger.IDLE) idle = c;
-        }
-        return idle;
-    }
 }

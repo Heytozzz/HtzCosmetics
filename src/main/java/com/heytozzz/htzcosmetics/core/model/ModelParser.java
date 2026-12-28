@@ -30,11 +30,17 @@ import java.util.regex.Pattern;
  * Format 2: a root bone may name the body part it follows with {@code "anchor": "LEFT_ARM"} (HEAD, BODY, LEFT_ARM,
  * RIGHT_ARM, LEFT_LEG, RIGHT_LEG); its pivot is then relative to that part. Whether a cosmetic may use a part is
  * decided by its category ({@link com.heytozzz.htzcosmetics.core.manifest.Category#allows}).
- * An optional "animations" block holds declarative keyframes (see {@link AnimationParser}). Unknown keys are ignored.
+ * Format 3: a cube may have "faces" instead of "uv" (Blockbench per-face UV), see {@link #parseFaces}.
+ * An optional "animations" block holds declarative keyframes (see {@link AnimationParser}), and an optional
+ * "tintMask" the pixels that take the player's colour (see {@link TintMask}), and an optional "playerRig" (see
+ * {@link PlayerRig}). Unknown keys are ignored.
  */
 public final class ModelParser {
-    /** 2 added the optional "anchor" of root bones (multi-part cosmetics such as clothing). */
-    public static final int SUPPORTED_FORMAT = 2;
+    /**
+     * 2 added the optional "anchor" of root bones (multi-part cosmetics such as clothing); 3 added per-face UV
+     * ("faces" in cubes).
+     */
+    public static final int SUPPORTED_FORMAT = 3;
     private static final Pattern BONE_NAME = Pattern.compile("[A-Za-z0-9_]{1,32}");
 
     private ModelParser() {
@@ -51,7 +57,6 @@ public final class ModelParser {
         int texHeight = (int) Json.integer(texture, "height", 1, Limits.MAX_TEXTURE_DIMENSION);
 
         List<Object> boneList = Json.array(root, "bones", Limits.MAX_BONES);
-        if (boneList.isEmpty()) throw new ValidationException("model has no bones");
 
         List<Bone> bones = new ArrayList<>();
         Map<String, Integer> indexByName = new HashMap<>();
@@ -92,17 +97,22 @@ public final class ModelParser {
             if (Json.has(b, "cubes")) {
                 for (Object cubeValue : Json.array(b, "cubes", Limits.MAX_CUBES)) {
                     if (++totalCubes > Limits.MAX_CUBES) throw new ValidationException("too many cubes");
-                    cubes.add(parseCube(Json.asObject(cubeValue, "cube"), texWidth, texHeight));
+                    cubes.add(parseCube(Json.asObject(cubeValue, "cube"), texWidth, texHeight, format));
                 }
             }
 
             indexByName.put(name, bones.size());
             bones.add(new Bone(name, parentIndex, pivot, rotation, Collections.unmodifiableList(cubes), anchor));
         }
-        if (totalCubes == 0) throw new ValidationException("model has no cubes");
-
         List<Bone> boneList2 = Collections.unmodifiableList(bones);
-        return new CosmeticModel(format, texWidth, texHeight, boneList2, totalCubes, AnimationParser.parse(root, boneList2));
+        PlayerRig rig = Json.has(root, "playerRig") ? PlayerRig.parse(Json.object(root, "playerRig")) : null;
+        List<AnimationClip> clips = AnimationParser.parse(root, boneList2, rig);
+        // Only a model that moves the player (an emote) may have nothing to draw.
+        if (totalCubes == 0 && clips.stream().allMatch(c -> c.player().isEmpty())) {
+            throw new ValidationException(bones.isEmpty() ? "model has no bones" : "model has no cubes");
+        }
+        TintMask mask = Json.has(root, "tintMask") ? TintMask.parse(Json.object(root, "tintMask")) : null;
+        return new CosmeticModel(format, texWidth, texHeight, boneList2, totalCubes, clips, mask);
     }
 
     /**
@@ -118,12 +128,18 @@ public final class ModelParser {
         }
     }
 
-    private static Cube parseCube(Map<String, Object> c, int texWidth, int texHeight) throws ValidationException {
+    private static Cube parseCube(Map<String, Object> c, int texWidth, int texHeight, int format)
+        throws ValidationException {
         double max = Limits.MAX_COORDINATE;
         double[] origin = Json.numbers(c, "origin", 3, -max, max, null);
         double[] size = Json.numbers(c, "size", 3, 0, Limits.MAX_CUBE_SIZE, null);
         for (int i = 0; i < 3; i++) {
             if (origin[i] + size[i] > max) throw new ValidationException("cube exceeds the allowed volume");
+        }
+        double inflate = Json.numberOr(c, "inflate", -Limits.MAX_INFLATE, Limits.MAX_INFLATE, 0);
+        if (Json.has(c, "faces")) {
+            if (format < 3) throw new ValidationException("per-face UV needs model format 3");
+            return new Cube(origin, size, 0, 0, inflate, false, parseFaces(Json.object(c, "faces"), texWidth, texHeight));
         }
 
         double[] uv = Json.numbers(c, "uv", 2, 0, Limits.MAX_TEXTURE_DIMENSION, null);
@@ -131,16 +147,51 @@ public final class ModelParser {
         int u = (int) uv[0];
         int v = (int) uv[1];
 
-        // Box UV footprint: (2*depth + 2*width) x (depth + height) pixels must fit inside the texture.
-        double w = size[0];
-        double h = size[1];
-        double d = size[2];
-        if (u + Math.ceil(2 * (w + d)) > texWidth || v + Math.ceil(d + h) > texHeight) {
+        // Box UV footprint: (2*depth + 2*width) x (depth + height) pixels must fit inside the texture
+        // (sides rounded down, see Cube#uvSpan).
+        int w = Cube.uvSpan(size[0]);
+        int h = Cube.uvSpan(size[1]);
+        int d = Cube.uvSpan(size[2]);
+        if (u + 2 * (w + d) > texWidth || v + d + h > texHeight) {
             throw new ValidationException("cube UV is outside the texture");
         }
 
-        double inflate = Json.numberOr(c, "inflate", -Limits.MAX_INFLATE, Limits.MAX_INFLATE, 0);
         boolean mirror = Json.boolOr(c, "mirror", false);
         return new Cube(origin, size, u, v, inflate, mirror);
+    }
+
+    /**
+     * Per-face UV, as Blockbench stores it: {@code "faces": {"north": [u1, v1, u2, v2], "up": [u1, v1, u2, v2, 90]}}.
+     * Keys are Blockbench's face names ({@link Cube#FACE_NAMES}); a missing face is not drawn. Coordinates are texture
+     * pixels inside the texture (decimals allowed; u1 > u2 flips the face); the optional fifth number turns the
+     * texture by 0, 90, 180 or 270 degrees.
+     */
+    static double[][] parseFaces(Map<String, Object> obj, int texWidth, int texHeight) throws ValidationException {
+        double[][] faces = new double[Cube.FACE_NAMES.length][];
+        int count = 0;
+        for (String key : obj.keySet()) {
+            int index = -1;
+            for (int i = 0; i < Cube.FACE_NAMES.length; i++) {
+                if (Cube.FACE_NAMES[i].equals(key)) index = i;
+            }
+            if (index < 0) throw new ValidationException("unknown cube face");
+            List<Object> values = Json.array(obj, key, 5);
+            if (values.size() < 4) throw new ValidationException("a face needs u1, v1, u2, v2");
+            double[] f = new double[5];
+            for (int i = 0; i < values.size(); i++) {
+                f[i] = Json.asNumber(values.get(i), "face value", -1e6, 1e6);
+            }
+            for (int i = 0; i < 4; i++) {
+                double limit = i % 2 == 0 ? texWidth : texHeight;
+                if (f[i] < 0 || f[i] > limit) throw new ValidationException("cube face UV is outside the texture");
+            }
+            if (f[4] != 0 && f[4] != 90 && f[4] != 180 && f[4] != 270) {
+                throw new ValidationException("face rotation must be 0, 90, 180 or 270");
+            }
+            faces[index] = f;
+            count++;
+        }
+        if (count == 0) throw new ValidationException("cube has no faces");
+        return faces;
     }
 }

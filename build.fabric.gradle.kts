@@ -19,6 +19,11 @@ val requiredJava: JavaVersion = when {
 
 repositories {
     mavenCentral()
+    // Entity Model Features (optional compatibility, compile only): Modrinth's Maven.
+    exclusiveContent {
+        forRepository { maven("https://api.modrinth.com/maven") { name = "Modrinth" } }
+        filter { includeGroup("maven.modrinth") }
+    }
 }
 
 // In-game automated test (gradlew :1.21.8-fabric:runClientGameTest): opens a world, equips a cosmetic and
@@ -53,6 +58,19 @@ dependencies {
     // Some Fabric API modules were renamed over time.
     val keyModule = if (sc.current.parsed >= "26.1") "fabric-key-mapping-api-v1" else "fabric-key-binding-api-v1"
     val resourceModule = if (sc.current.parsed >= "1.21.11") "fabric-resource-loader-v1" else "fabric-resource-loader-v0"
+    // Optional: Entity Model Features' animation API (Fresh Animations, Touch'n Motion...). Compile only: never
+    // bundled or required; the code using it only runs when EMF is installed (see client/EmfCompat).
+    val emfSuffix = when {
+        sc.current.parsed >= "1.21.11" -> sc.current.version
+        sc.current.parsed >= "1.21.9" -> "1.21.9"
+        else -> "1.21.6"
+    }
+    // The first builds for 26.4 are newer than the ones used for the other versions.
+    val emfVersion = if (sc.current.parsed >= "26.4") "3.3.17" else "3.3.12"
+    val etfVersion = if (sc.current.parsed >= "26.4") "7.2.11" else "7.2.7"
+    modCompileOnly("maven.modrinth:entity-model-features:$emfVersion-fabric-$emfSuffix")
+    modCompileOnly("maven.modrinth:entitytexturefeatures:$etfVersion-fabric-$emfSuffix")
+
     fapi("fabric-api-base", "fabric-command-api-v2", "fabric-lifecycle-events-v1", resourceModule,
         "fabric-rendering-v1", "fabric-screen-api-v1", keyModule)
 
@@ -93,6 +111,9 @@ loom {
         @Suppress("DEPRECATION")
         property("htzcosmetics.devSite",
             providers.gradleProperty("htzTestSite").map { rootProject.file(it).absolutePath }.getOrElse(""))
+        // -PhtzShot=<cosmetic id>: extra close screenshots of that cosmetic (htz_shot_<id>_front / _side).
+        @Suppress("DEPRECATION")
+        property("htzcosmetics.test.shot", providers.gradleProperty("htzShot").getOrElse(""))
         if (providers.gradleProperty("htzCompat").isPresent) {
             // Resource packs to enable during the compatibility test (e.g. Fresh Animations).
             @Suppress("DEPRECATION")

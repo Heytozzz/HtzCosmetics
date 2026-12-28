@@ -41,6 +41,7 @@ stonecutter {
         match("26.1", "fabric")   // also runs on 26.1.1 and 26.1.2
         match("26.2", "fabric")
         match("26.3", "fabric")
+        match("26.4", "fabric")   // also runs on 26.4.1
 
         // The version whose code is "plain" (uncommented) in src/ when committed to git.
         vcsVersion = "1.21.8-fabric"

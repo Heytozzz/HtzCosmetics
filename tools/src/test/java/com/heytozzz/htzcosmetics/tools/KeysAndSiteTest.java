@@ -191,4 +191,87 @@ class KeysAndSiteTest {
         assertThrows(ToolException.class, () -> SiteBuilder.checkCosmetic("Bad-Name", hat));
         assertFalse(Files.exists(tmp.resolve("site")), "checking never writes a site");
     }
+
+    @Test
+    void tintMaskGoesIntoTheModel() throws Exception {
+        Path hat = cosmetics("top_hat");
+        Files.writeString(hat.resolve("cosmetic.json"), "{\"name\":{\"en_us\":\"Hat\"},\"category\":\"HEAD\","
+            + "\"rarity\":\"RARE\",\"tint\":{\"default\":\"#3070FF\"}}");
+        BufferedImage mask = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
+        for (int x = 2; x < 6; x++) mask.setRGB(x, 1, 0xFFFFFFFF);
+        mask.setRGB(0, 3, 0xFFFFFFFF);
+        javax.imageio.ImageIO.write(mask, "png", hat.resolve(SiteBuilder.TINT_MASK).toFile());
+        SigningKey key = SigningKey.generate();
+        SiteBuilder.build(options(key, List.of(key.publicBase64()), NOW));
+        Manifest m = ManifestParser.parseUnverified(Files.readAllBytes(tmp.resolve("site/manifest.json")));
+        byte[] model = Files.readAllBytes(tmp.resolve("site/a").resolve(m.cosmetics().get(0).model().sha256()));
+        var parsed = com.heytozzz.htzcosmetics.core.model.ModelParser.parse(model);
+        assertEquals(List.of(66, 4, 192, 1), parsed.tintMask().runs());
+        assertTrue(parsed.tintMask().marked(3, 1));
+        assertFalse(parsed.tintMask().marked(1, 1));
+
+        // A mask of another size than the texture is refused with a clear message.
+        javax.imageio.ImageIO.write(new BufferedImage(32, 32, BufferedImage.TYPE_INT_ARGB), "png",
+            hat.resolve(SiteBuilder.TINT_MASK).toFile());
+        ToolException e = assertThrows(ToolException.class, () -> SiteBuilder.checkCosmetic("top_hat", hat));
+        assertTrue(e.getMessage().contains("tint_mask.png is 32x32"), e.getMessage());
+    }
+
+    @Test
+    void animatedTextureWithMcmeta() throws Exception {
+        Path hat = cosmetics("top_hat");
+        Files.write(hat.resolve("texture.png"), PngAndJsonTest.imageIoPng(64, 192, BufferedImage.TYPE_INT_ARGB));
+        // Without a .mcmeta: every frame once, 1 tick each (and a warning).
+        SigningKey key = SigningKey.generate();
+        SiteBuilder.build(options(key, List.of(key.publicBase64()), NOW));
+        Manifest m = ManifestParser.parseUnverified(Files.readAllBytes(tmp.resolve("site/manifest.json")));
+        var def = m.cosmetics().get(0);
+        assertEquals(5, def.minFormat());
+        assertEquals(64, def.textureAnimation().frameHeight());
+        assertEquals(3, def.textureAnimation().length());
+
+        Files.writeString(hat.resolve("texture.png.mcmeta"),
+            "{\"animation\":{\"frametime\":7,\"interpolate\":true,\"frames\":[2,{\"index\":0,\"time\":3}]}}");
+        SiteBuilder.build(options(key, List.of(key.publicBase64()), NOW + 10));
+        m = ManifestParser.parseUnverified(Files.readAllBytes(tmp.resolve("site/manifest.json")));
+        var a = m.cosmetics().get(0).textureAnimation();
+        assertEquals(10, a.length());
+        assertTrue(a.interpolate());
+        assertEquals(2, a.frames()[0]);
+        assertEquals(3, a.ticks()[1]);
+
+        // A tint mask may be one frame big.
+        Files.writeString(hat.resolve("cosmetic.json"), "{\"name\":{\"en_us\":\"Hat\"},\"category\":\"HEAD\","
+            + "\"rarity\":\"RARE\",\"tint\":{\"default\":\"#3070FF\"}}");
+        javax.imageio.ImageIO.write(new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB), "png",
+            hat.resolve(SiteBuilder.TINT_MASK).toFile());
+        assertTrue(SiteBuilder.checkCosmetic("top_hat", hat).stream().noneMatch(w -> w.contains("mask")));
+
+        // Frames that are not whole, or a .mcmeta naming a frame that does not exist, are refused.
+        Files.writeString(hat.resolve("texture.png.mcmeta"), "{\"animation\":{\"frames\":[5]}}");
+        assertThrows(ToolException.class, () -> SiteBuilder.checkCosmetic("top_hat", hat));
+        Files.delete(hat.resolve("texture.png.mcmeta"));
+        Files.write(hat.resolve("texture.png"), PngAndJsonTest.imageIoPng(64, 160, BufferedImage.TYPE_INT_ARGB));
+        assertThrows(ToolException.class, () -> SiteBuilder.checkCosmetic("top_hat", hat));
+    }
+
+    @Test
+    void fixedCosmeticsFollowOnlyThePlayer() throws Exception {
+        Path hat = cosmetics("top_hat");
+        Files.writeString(hat.resolve("cosmetic.json"),
+            "{\"name\":{\"en_us\":\"Hat\"},\"category\":\"HEAD\",\"rarity\":\"RARE\",\"fixed\":true}");
+        SigningKey key = SigningKey.generate();
+        SiteBuilder.build(options(key, List.of(key.publicBase64()), NOW));
+        Manifest m = ManifestParser.parseUnverified(Files.readAllBytes(tmp.resolve("site/manifest.json")));
+        assertEquals("ROOT", m.cosmetics().get(0).anchor().name());
+        assertEquals(5, m.cosmetics().get(0).minFormat());
+
+        // Marked "fixed" in Blockbench instead (saved inside the .bbmodel by the plugin).
+        Files.writeString(hat.resolve("cosmetic.json"), "{\"name\":{\"en_us\":\"Hat\"},\"category\":\"HEAD\",\"rarity\":\"RARE\"}");
+        String bb = Files.readString(hat.resolve("model.bbmodel"));
+        Files.writeString(hat.resolve("model.bbmodel"), "{\"htzcosmetics\":{\"category\":\"HEAD\",\"fixed\":true}," + bb.substring(1));
+        SiteBuilder.build(options(key, List.of(key.publicBase64()), NOW + 10));
+        m = ManifestParser.parseUnverified(Files.readAllBytes(tmp.resolve("site/manifest.json")));
+        assertEquals("ROOT", m.cosmetics().get(0).anchor().name());
+    }
 }

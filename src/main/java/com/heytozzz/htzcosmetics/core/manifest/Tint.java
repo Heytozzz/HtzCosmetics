@@ -71,6 +71,19 @@ public record Tint(int defaultColor, int[] palette, boolean free, boolean glow) 
     /** Tints one pixel: grey pixels become {@code rgb} times their brightness; others are unchanged. */
     public static int apply(int argb, int rgb) {
         if (!tintable(argb)) return argb;
+        return colour(argb, rgb);
+    }
+
+    /**
+     * Tints one pixel of a texture with a hand-made mask ({@link com.heytozzz.htzcosmetics.core.model.TintMask}):
+     * marked visible pixels become {@code rgb} times their brightness, whatever their colour; others stay.
+     */
+    public static int apply(int argb, int rgb, boolean marked) {
+        if (!marked || argb >>> 24 == 0) return argb;
+        return colour(argb, rgb);
+    }
+
+    private static int colour(int argb, int rgb) {
         int grey = ((argb >> 16 & 255) + (argb >> 8 & 255) + (argb & 255)) / 3;
         int r = (rgb >> 16 & 255) * grey / 255;
         int g = (rgb >> 8 & 255) * grey / 255;

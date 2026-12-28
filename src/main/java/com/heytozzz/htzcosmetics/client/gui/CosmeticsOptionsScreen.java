@@ -16,6 +16,7 @@ import java.util.function.Function;
 public final class CosmeticsOptionsScreen extends Screen {
     private final Screen parent;
     private int nextY;
+    private int count;
 
     public CosmeticsOptionsScreen(Screen parent) {
         super(Component.translatable("htzcosmetics.options.title"));
@@ -24,31 +25,46 @@ public final class CosmeticsOptionsScreen extends Screen {
 
     @Override
     protected void init() {
-        nextY = 40;
+        nextY = 32;
+        count = 0;
         toggle("show_others", c -> c.showOthers, (c, v) -> c.showOthers = v);
         toggle("show_own", c -> c.showOwn, (c, v) -> c.showOwn = v);
         toggle("show_own_first_person", c -> c.showOwnFirstPerson, (c, v) -> c.showOwnFirstPerson = v);
+        toggle("hide_elytra", c -> c.hideElytra, (c, v) -> c.hideElytra = v);
+        toggle("show_emotes", c -> c.showEmotes, (c, v) -> c.showEmotes = v);
+        toggle("show_emote_props", c -> c.showEmoteProps, (c, v) -> c.showEmoteProps = v);
+        toggle("emote_third_person", c -> c.emoteThirdPerson, (c, v) -> c.emoteThirdPerson = v);
         toggle("send_signal", c -> c.sendChangeSignal, (c, v) -> c.sendChangeSignal = v);
         toggle("receive_signal", c -> c.receiveChangeSignal, (c, v) -> c.receiveChangeSignal = v);
+        toggle("always_show_armor", c -> c.alwaysShowArmor, (c, v) -> c.alwaysShowArmor = v);
         addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose())
-            .bounds(width / 2 - 100, nextY + 12, 200, 20).build());
+            .bounds(width / 2 - 100, nextY + 28, 200, 20).build());
     }
 
+    /** Adds an on/off button; two per row, so all of them fit on small screens. */
     private void toggle(String key, Function<ClientConfig, Boolean> getter, BiConsumer<ClientConfig, Boolean> setter) {
+        int w = Math.min(210, width / 2 - 12);
+        int x = count % 2 == 0 ? width / 2 - w - 3 : width / 2 + 3;
+        if (count > 0 && count % 2 == 0) nextY += 24;
+        count++;
         CycleButton<Boolean> button = CycleButton.onOffBuilder(getter.apply(ClientState.config()))
-            .create(width / 2 - 155, nextY, 310, 20, Component.translatable("htzcosmetics.options." + key),
+            .create(x, nextY, w, 20, Component.translatable("htzcosmetics.options." + key),
                 (b, value) -> {
                     setter.accept(ClientState.config(), value);
                     ClientState.saveConfig();
                 });
         button.setTooltip(Tooltip.create(Component.translatable("htzcosmetics.options." + key + ".tooltip")));
         addRenderableWidget(button);
-        nextY += 24;
     }
 
     @Override
+    //? if >=26.4 {
+    /*public void extractRenderState(GuiGraphicsExtractor g) {
+        super.extractRenderState(g);
+    *///?} else {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
+    //?}
         g.drawCenteredString(font, title, width / 2, 15, 0xFFFFFFFF);
     }
 

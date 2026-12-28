@@ -2,11 +2,11 @@ package com.heytozzz.htzcosmetics.client.render;
 
 import com.heytozzz.htzcosmetics.HtzCosmetics;
 import com.heytozzz.htzcosmetics.core.manifest.Glow;
+import com.heytozzz.htzcosmetics.core.manifest.TextureAnimation;
 import com.heytozzz.htzcosmetics.core.manifest.Tint;
+import com.heytozzz.htzcosmetics.core.model.TintMask;
 import com.heytozzz.htzcosmetics.core.png.DecodedImage;
 import com.mojang.blaze3d.platform.NativeImage;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.HashMap;
@@ -18,7 +18,8 @@ import java.util.Map;
  * Coloured copies of cosmetic textures, made on demand the first time a colour is needed and kept for reuse
  * (at most {@link #MAX_TEXTURES}; the least recently used is released). Render thread only.
  *
- * <p>Built from the already validated pixels: grey parts take the colour ({@link Tint#apply}), others stay.
+ * <p>Built from the already validated pixels: the pixels of the model's tint mask, or else the grey ones, take the
+ * colour ({@link Tint#apply}); others stay.
  */
 public final class TintCache {
     private static final int MAX_TEXTURES = 64;
@@ -39,18 +40,38 @@ public final class TintCache {
         ResourceLocation cached = TEXTURES.get(key);
         if (cached != null) return cached;
         try {
-            NativeImage image = new NativeImage(source.width(), source.height(), false);
+            TextureAnimation animation = c.definition().textureAnimation();
+            // A mask may cover the whole sheet, or one frame (then it is used for every frame).
+            int frameHeight = animation != null ? animation.frameHeight() : source.height();
+            TintMask mask = c.tintMask() == null ? null
+                : c.tintMask().fits(source.width(), source.height()) ? c.tintMask()
+                : c.tintMask().fits(source.width(), frameHeight) ? c.tintMask() : null;
+            int maskRows = mask == null ? 1 : mask.height();
+            int[] tinted = new int[source.width() * source.height()];
             for (int y = 0; y < source.height(); y++) {
-                for (int x = 0; x < source.width(); x++) image.setPixel(x, y, Tint.apply(source.pixel(x, y), rgb));
+                for (int x = 0; x < source.width(); x++) {
+                    int px = source.pixel(x, y);
+                    tinted[y * source.width() + x] = mask != null ? Tint.apply(px, rgb, mask.marked(x, y % maskRows))
+                        : Tint.apply(px, rgb);
+                }
             }
             ResourceLocation location = ResourceLocation.fromNamespaceAndPath(HtzCosmetics.MOD_ID,
                 "tinted/" + (counter++) + "_" + String.format(Locale.ROOT, "%06x", rgb));
             String label = "htzcosmetics:" + c.definition().id() + " tinted";
-            Minecraft.getInstance().getTextureManager().register(location, new DynamicTexture(() -> label, image));
+            if (animation != null) {
+                AnimatedTextures.register(location, label, tinted, source.width(), animation);
+            } else {
+                NativeImage image = new NativeImage(source.width(), source.height(), false);
+                for (int y = 0; y < source.height(); y++) {
+                    for (int x = 0; x < source.width(); x++) image.setPixel(x, y, tinted[y * source.width() + x]);
+                }
+                new PixelTexture(label, image).register(location);
+            }
             TEXTURES.put(key, location);
             if (TEXTURES.size() > MAX_TEXTURES) {
                 var eldest = TEXTURES.entrySet().iterator().next();
-                Minecraft.getInstance().getTextureManager().release(eldest.getValue());
+                PixelTexture.release(eldest.getValue());
+                AnimatedTextures.forget(eldest.getValue());
                 TEXTURES.remove(eldest.getKey());
             }
             return location;
@@ -80,7 +101,10 @@ public final class TintCache {
 
     /** Releases every coloured texture (cosmetics were reloaded). */
     public static void clear() {
-        for (ResourceLocation location : TEXTURES.values()) Minecraft.getInstance().getTextureManager().release(location);
+        for (ResourceLocation location : TEXTURES.values()) {
+            PixelTexture.release(location);
+            AnimatedTextures.forget(location);
+        }
         TEXTURES.clear();
         GLOWS.clear();
     }

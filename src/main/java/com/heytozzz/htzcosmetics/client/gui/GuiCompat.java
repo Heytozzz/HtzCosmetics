@@ -26,7 +26,11 @@ public final class GuiCompat {
         //? if >=26.1 {
         /*g.outline(x, y, w, h, color);
         *///?} else if >=1.21.9 && <1.21.11 {
-        /*g.submitOutline(x, y, w, h, color);
+        /*// submitOutline is painted after everything else, on top of any window opened over it.
+        g.fill(x, y, x + w, y + 1, color);
+        g.fill(x, y + h - 1, x + w, y + h, color);
+        g.fill(x, y + 1, x + 1, y + h - 1, color);
+        g.fill(x + w - 1, y + 1, x + w, y + h - 1, color);
         *///?} else {
         g.renderOutline(x, y, w, h, color);
         //?}
@@ -49,11 +53,16 @@ public final class GuiCompat {
         //?}
     }
 
-    /** Creates the "open wardrobe" key mapping in our own controls category. */
+    //? if >=1.21.9 {
+    /*private static KeyMapping.Category category; // registered once, shared by all our keys
+    *///?}
+
+    /** Creates a key mapping in our own controls category. */
     public static KeyMapping keyMapping(String name, int defaultKey) {
         //? if >=1.21.9 {
-        /*KeyMapping.Category category = KeyMapping.Category.register(
-            ResourceLocation.fromNamespaceAndPath(HtzCosmetics.MOD_ID, "main"));
+        /*if (category == null) {
+            category = KeyMapping.Category.register(ResourceLocation.fromNamespaceAndPath(HtzCosmetics.MOD_ID, "main"));
+        }
         return new KeyMapping(name, defaultKey, category);
         *///?} else {
         return new KeyMapping(name, defaultKey, "key.categories." + HtzCosmetics.MOD_ID);

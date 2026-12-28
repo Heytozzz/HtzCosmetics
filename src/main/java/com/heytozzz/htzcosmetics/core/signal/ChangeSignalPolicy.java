@@ -26,7 +26,8 @@ import java.util.UUID;
 public final class ChangeSignalPolicy {
     public static final int SIGNAL_BIT = 0x80;
     public static final long SEND_COOLDOWN_MS = 5_000;
-    public static final long PER_PLAYER_COOLDOWN_MS = 10_000;
+    /** Same as the sender's cooldown, so emotes (one signal each) are seen without delay. */
+    public static final long PER_PLAYER_COOLDOWN_MS = 5_000;
     public static final int MAX_FRESH_PER_MINUTE = 12;
 
     private ChangeSignalPolicy() {

@@ -2,6 +2,7 @@ package com.heytozzz.htzcosmetics.client.gui;
 
 import com.heytozzz.htzcosmetics.client.render.BakedCosmetic;
 import com.heytozzz.htzcosmetics.client.render.CosmeticRenderUtil;
+import com.heytozzz.htzcosmetics.core.manifest.Category;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -51,10 +52,26 @@ public final class ThumbnailsRenderer extends HtzPipRenderer<ThumbnailsRenderSta
             // Model space has +Y down like this texture. No negative scale: that would mirror the model.
             pose.scale(pixelsPerModelPixel * 16.0F, pixelsPerModelPixel * 16.0F, pixelsPerModelPixel * 16.0F);
             pose.mulPose(Axis.XP.rotationDegrees(TILT_DEGREES));
-            pose.mulPose(Axis.YP.rotationDegrees(180.0F + thumb.yawDegrees()));
+            // Yaw 0 shows the front, as for the player. Wings, capes and backpacks are seen from behind: that is
+            // their good side.
+            float facing = c.definition().category() == Category.BACK ? 180.0F : 0.0F;
+            pose.mulPose(Axis.YP.rotationDegrees(facing + thumb.yawDegrees()));
             pose.translate(-c.center()[0] / 16.0F, -c.center()[1] / 16.0F, -c.center()[2] / 16.0F);
             CosmeticRenderUtil.drawIdle(c, thumb.color(), pose, drawer::draw, state.seconds(), LightTexture.FULL_BRIGHT,
                 OverlayTexture.NO_OVERLAY);
+            pose.popPose();
+        }
+        for (ThumbnailsRenderState.PlayerThumb thumb : state.players()) {
+            // A player is about 32 model pixels tall, from the top of the head (-8) to the feet (24).
+            float pixelsPerModelPixel = thumb.size() * 0.8F / 34.0F;
+            pose.pushPose();
+            pose.translate(thumb.cx() - midX, thumb.cy() - midY, 0.0F);
+            pose.scale(pixelsPerModelPixel * 16.0F, pixelsPerModelPixel * 16.0F, pixelsPerModelPixel * 16.0F);
+            pose.mulPose(Axis.XP.rotationDegrees(-10.0F));
+            pose.mulPose(Axis.YP.rotationDegrees(thumb.yawDegrees()));
+            pose.translate(0.0F, -8.0F / 16.0F, 0.0F);
+            PlayerPreviewRenderer.drawPlayer(thumb.model(), thumb.skin(),
+                (thumb.emote() == null ? java.util.List.<CosmeticRenderUtil.Worn>of() : java.util.List.of(new CosmeticRenderUtil.Worn(thumb.emote(), null, null, 0))), state.seconds(), pose, drawer);
             pose.popPose();
         }
     }

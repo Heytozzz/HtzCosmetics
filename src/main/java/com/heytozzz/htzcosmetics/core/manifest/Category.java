@@ -21,7 +21,12 @@ public enum Category {
     PANTS(Anchor.BODY, Anchor.LEFT_LEG, Anchor.RIGHT_LEG),
     SHOES(Anchor.RIGHT_LEG, Anchor.LEFT_LEG),
     /** Glow, outline and bloom around the whole body; no model needed. */
-    AURA(Anchor.BODY);
+    AURA(Anchor.BODY),
+    /**
+     * A player animation played from the emote wheel (content format 4). Not worn: emotes go into wheel slots. Its
+     * model may hold props, on any body part.
+     */
+    EMOTE(Anchor.BODY, Anchor.HEAD, Anchor.LEFT_ARM, Anchor.RIGHT_ARM, Anchor.LEFT_LEG, Anchor.RIGHT_LEG);
 
     /** Categories understood by mod builds that only know content format 1. */
     private static final Set<Category> FORMAT_1 = EnumSet.of(HEAD, BACK, SHOULDER, WAIST);
@@ -34,8 +39,9 @@ public enum Category {
         this.allowedAnchors = EnumSet.of(defaultAnchor, more);
     }
 
+    /** True if pieces may follow {@code anchor}. Any category may be {@link Anchor#ROOT fixed}. */
     public boolean allows(Anchor anchor) {
-        return allowedAnchors.contains(anchor);
+        return anchor == Anchor.ROOT || allowedAnchors.contains(anchor);
     }
 
     /** Body part used when the cosmetic (or one of its groups) names none. */
@@ -51,5 +57,10 @@ public enum Category {
     /** True if the cosmetic is an effect around the body and needs no model or texture. */
     public boolean isAura() {
         return this == AURA;
+    }
+
+    /** True for emotes: played from the wheel, never worn. */
+    public boolean isEmote() {
+        return this == EMOTE;
     }
 }

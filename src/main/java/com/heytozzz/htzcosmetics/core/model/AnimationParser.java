@@ -17,7 +17,7 @@ import java.util.Map;
  *
  * <pre>{@code
  * "animations": [
- *   { "trigger": "idle", "length": 4,
+ *   { "trigger": "idle", "length": 4, "loop": "loop",
  *     "bones": {
  *       "halo": {
  *         "rotation": { "interpolation": "linear", "keyframes": [[0, 0,0,0], [4, 0,360,0]] },
@@ -25,14 +25,26 @@ import java.util.Map;
  *       } } }
  * ]
  * }</pre>
+ * Triggers: idle, walk, sneak, sprint, jump, glide, swim, fly, ride. {@code "loop"} is "loop" (default), "once" (then
+ * the rest pose) or "hold" (stays on the last frame); older builds ignore it and loop.
  * Keyframe = {@code [time, x, y, z]}. Unknown triggers and channels are ignored (for future versions);
  * everything else that is wrong rejects the model.
+ *
+ * <p>A clip may also move the player's own body: {@code "player": {"right_arm": {"rotation": ...}}} with the parts of
+ * {@link PlayerPart} (root = the whole player, around the feet). Older builds ignore this block. The "emote" trigger
+ * is the main clip of an emote; clips for other situations make the emote go on while the player moves. An emote's
+ * clip may have {@code "react": "lean" | "aim" | "turn"}: how the player turns with the direction they move in.
  */
 final class AnimationParser {
     private AnimationParser() {
     }
 
     static List<AnimationClip> parse(Map<String, Object> root, List<Bone> bones) throws ValidationException {
+        return parse(root, bones, null);
+    }
+
+    /** @param rig the model's "playerRig" (null = Minecraft's), kept with clips that move the player */
+    static List<AnimationClip> parse(Map<String, Object> root, List<Bone> bones, PlayerRig rig) throws ValidationException {
         if (!Json.has(root, "animations")) return List.of();
         List<Object> list = Json.array(root, "animations", Limits.MAX_ANIMATIONS);
         List<AnimationClip> clips = new ArrayList<>();
@@ -45,9 +57,20 @@ final class AnimationParser {
             if (trigger == null) continue; // a trigger from a newer format version: ignored
             if (!seen.add(trigger)) throw new ValidationException("duplicate animation trigger " + trigger);
             float length = (float) Json.number(clip, "length", Limits.MIN_ANIMATION_LENGTH, Limits.MAX_ANIMATION_LENGTH);
+            AnimationClip.Loop loop = AnimationClip.Loop.LOOP;
+            if (Json.has(clip, "loop")) {
+                loop = switch (Json.string(clip, "loop", 16)) {
+                    case "loop" -> AnimationClip.Loop.LOOP;
+                    case "once" -> AnimationClip.Loop.ONCE;
+                    case "hold" -> AnimationClip.Loop.HOLD;
+                    default -> throw new ValidationException("unknown loop mode");
+                };
+            }
 
             List<AnimationClip.BoneTrack> tracks = new ArrayList<>();
-            for (Map.Entry<String, Object> e : Json.object(clip, "bones").entrySet()) {
+            Map<String, Object> boneTracks = Json.has(clip, "bones") || !Json.has(clip, "player")
+                ? Json.object(clip, "bones") : Map.of();
+            for (Map.Entry<String, Object> e : boneTracks.entrySet()) {
                 int boneIndex = indexOf(bones, e.getKey());
                 if (boneIndex < 0) throw new ValidationException("animation refers to unknown bone");
                 Map<String, Object> channels = Json.asObject(e.getValue(), "bone animation");
@@ -58,9 +81,33 @@ final class AnimationParser {
                     tracks.add(new AnimationClip.BoneTrack(boneIndex, rotation, position, scale));
                 }
             }
-            clips.add(new AnimationClip(trigger, length, Collections.unmodifiableList(tracks)));
+            List<AnimationClip.PlayerTrack> player = new ArrayList<>();
+            if (Json.has(clip, "player")) {
+                for (Map.Entry<String, Object> e : Json.object(clip, "player").entrySet()) {
+                    PlayerPart part = PlayerPart.byKey(e.getKey());
+                    if (part == null) continue; // a body part from a newer format version: ignored
+                    Map<String, Object> channels = Json.asObject(e.getValue(), "player animation");
+                    Channel rotation = channel(channels, "rotation", length, Limits.MAX_ANIMATION_ROTATION, -Limits.MAX_ANIMATION_ROTATION, totalKeyframes);
+                    Channel position = channel(channels, "position", length, Limits.MAX_ANIMATION_OFFSET, -Limits.MAX_ANIMATION_OFFSET, totalKeyframes);
+                    Channel scale = channel(channels, "scale", length, Limits.MAX_ANIMATION_SCALE, 0, totalKeyframes);
+                    if (rotation != null || position != null || scale != null) {
+                        player.add(new AnimationClip.PlayerTrack(part, rotation, position, scale));
+                    }
+                }
+            }
+            clips.add(new AnimationClip(trigger, length, loop, Collections.unmodifiableList(tracks),
+                Collections.unmodifiableList(player), player.isEmpty() ? null : rig, react(clip)));
         }
         return Collections.unmodifiableList(clips);
+    }
+
+    private static AnimationClip.React react(Map<String, Object> clip) throws ValidationException {
+        if (!Json.has(clip, "react")) return AnimationClip.React.NONE;
+        String name = Json.string(clip, "react", 32);
+        for (AnimationClip.React r : AnimationClip.React.values()) {
+            if (r.name().toLowerCase(Locale.ROOT).equals(name)) return r;
+        }
+        return AnimationClip.React.NONE; // a reaction from a newer format version: ignored
     }
 
     private static AnimationClip.Trigger trigger(String name) {

@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "texture": { "width": 32, "height": 32 },
+  "bones": [
+    { "name": "pad", "pivot": [0, 0, 0],
+      "cubes": [ { "origin": [-5, -1, -3], "size": [3, 2, 6], "uv": [0, 0] } ] }
+  ],
+  "animations": [
+    { "trigger": "idle", "length": 1,
+      "bones": {},
+      "player": { "left_arm": { "rotation": { "keyframes": [[0, 0, 0, -70], [1, 0, 0, -70]] } } } },
+    { "trigger": "sneak", "length": 0.5, "loop": "hold",
+      "bones": { "pad": { "position": { "keyframes": [[0, 0, 0, 0], [0.5, 0, -6, 0]] } } },
+      "player": { "right_arm": { "rotation": { "keyframes": [[0, 0, 0, 0], [0.5, -100, 0, 0]] } } } }
+  ]
+}

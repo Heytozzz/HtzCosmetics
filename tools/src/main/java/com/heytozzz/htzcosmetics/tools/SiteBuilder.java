@@ -6,15 +6,18 @@ import com.heytozzz.htzcosmetics.core.crypto.Hashes;
 import com.heytozzz.htzcosmetics.core.json.Json;
 import com.heytozzz.htzcosmetics.core.json.StrictJsonParser;
 import com.heytozzz.htzcosmetics.core.manifest.Anchor;
+import com.heytozzz.htzcosmetics.core.manifest.TextureAnimation;
 import com.heytozzz.htzcosmetics.core.manifest.Aura;
 import com.heytozzz.htzcosmetics.core.manifest.Glow;
 import com.heytozzz.htzcosmetics.core.manifest.Tint;
 import com.heytozzz.htzcosmetics.core.manifest.Category;
+import com.heytozzz.htzcosmetics.core.manifest.CosmeticDefinition;
 import com.heytozzz.htzcosmetics.core.manifest.Manifest;
 import com.heytozzz.htzcosmetics.core.manifest.ManifestParser;
 import com.heytozzz.htzcosmetics.core.manifest.Rarity;
 import com.heytozzz.htzcosmetics.core.model.CosmeticModel;
 import com.heytozzz.htzcosmetics.core.model.ModelParser;
+import com.heytozzz.htzcosmetics.core.model.TintMask;
 import com.heytozzz.htzcosmetics.core.png.DecodedImage;
 import com.heytozzz.htzcosmetics.core.png.SafePngDecoder;
 
@@ -34,9 +37,11 @@ import java.util.stream.Stream;
 /**
  * Turns the owner's {@code cosmetics/} folder into a signed, static {@code site/} folder ready for GitHub Pages:
  * <pre>
- * cosmetics/top_hat/cosmetic.json   names, category, rarity, (anchor), (glow), (aura)
+ * cosmetics/top_hat/cosmetic.json   names, category, rarity, (anchor), (glow), (aura), (tint), (hideElytra), (hideCape)
  * cosmetics/top_hat/model.bbmodel   Blockbench model (or model.json already in htzmodel format)
  * cosmetics/top_hat/texture.png     optional if the texture is embedded in the .bbmodel
+ * cosmetics/top_hat/tint_mask.png   optional: pixels that take the player's colour (any visible pixel = yes)
+ * cosmetics/top_hat/texture.png.mcmeta  optional: animated texture (frames stacked top to bottom), as in Minecraft
  *   →
  * site/manifest.json, site/manifest.json.sig, site/a/&lt;sha256&gt;
  * </pre>
@@ -44,6 +49,8 @@ import java.util.stream.Stream;
  */
 public final class SiteBuilder {
     private static final Pattern ID = Pattern.compile("[a-z0-9_]{1,32}");
+    /** Optional mask of the texture pixels that take the player's colour (made with HtzCosmetics Studio). */
+    public static final String TINT_MASK = "tint_mask.png";
 
     public record Options(Path cosmeticsDir, Path siteDir, SigningKey key, List<String> trustedKeys,
                           long nowEpochSeconds, int validDays) {
@@ -160,12 +167,14 @@ public final class SiteBuilder {
         Glow glow = null;
         Aura aura = null;
         Tint tint = null;
+        boolean hideElytra;
+        boolean hideCape;
         try {
             info = Json.asObject(StrictJsonParser.parse(Files.readAllBytes(infoFile), 64 * 1024), "cosmetic.json");
             category = parseEnum(Category.values(), Json.string(info, "category", 32), label, "category");
             rarity = parseEnum(Rarity.values(), Json.string(info, "rarity", 32), label, "rarity");
-            anchor = Json.has(info, "anchor")
-                ? parseEnum(Anchor.values(), Json.string(info, "anchor", 32), label, "anchor")
+            anchor = Json.boolOr(info, "fixed", false) ? Anchor.ROOT
+                : Json.has(info, "anchor") ? parseEnum(Anchor.values(), Json.string(info, "anchor", 32), label, "anchor")
                 : category.defaultAnchor();
             names = Json.object(info, "name");
             if (Json.has(info, "glow")) {
@@ -176,6 +185,8 @@ public final class SiteBuilder {
                 aura = Aura.parse(Json.object(info, "aura"));
             }
             if (Json.has(info, "tint")) tint = Tint.parse(Json.object(info, "tint"));
+            hideElytra = Json.boolOr(info, "hideElytra", false);
+            hideCape = Json.boolOr(info, "hideCape", CosmeticDefinition.defaultHideCape(category, hideElytra));
             if (category.isAura() && glow == null) {
                 throw new ValidationException("AURA cosmetics need a \"glow\" block (its colours colour the aura)");
             }
@@ -204,10 +215,18 @@ public final class SiteBuilder {
         entry.put("rarity", rarity.name());
         entry.put("anchor", anchor.name());
         boolean newFormat = !category.inFormat1() || glow != null || aura != null || tint != null;
-        if (withModel) newFormat |= addModel(label, folder, category, anchor, entry, assets, warnings);
-        entry.put("minFormat", newFormat ? 2 : 1); // 2 = older mod builds skip it instead of misreading it
+        int modelFormat = 1;
+        if (withModel) modelFormat = addModel(label, folder, category, anchor, tint != null, entry, assets, warnings);
+        else if (Files.exists(folder.resolve(TINT_MASK))) warnings.add(label + ": " + TINT_MASK + " ignored (no model)");
+        // Older mod builds skip entries newer than they understand instead of misreading them.
+        boolean format5 = "ROOT".equals(entry.get("anchor")) || entry.containsKey("textureAnimation");
+        entry.put("minFormat", format5 ? ManifestParser.ANIMATED_TEXTURE_FORMAT
+            : category.isEmote() ? ManifestParser.EMOTE_FORMAT
+            : modelFormat >= 3 ? 3 : newFormat || modelFormat >= 2 ? 2 : 1);
         if (glow != null) entry.put("glow", glowJson(glow));
         if (tint != null) entry.put("tint", tintJson(tint));
+        if (hideElytra) entry.put("hideElytra", true);
+        if (hideCape != CosmeticDefinition.defaultHideCape(category, hideElytra)) entry.put("hideCape", hideCape);
         if (category.isAura()) {
             Aura a = aura != null ? aura : Aura.DEFAULT;
             Map<String, Object> auraJson = new LinkedHashMap<>();
@@ -218,7 +237,7 @@ public final class SiteBuilder {
         }
         // Keep a stable key order: id, name, category, rarity, anchor, minFormat, model, texture, glow, aura.
         Map<String, Object> ordered = new LinkedHashMap<>();
-        for (String k : List.of("id", "name", "category", "rarity", "anchor", "minFormat", "model", "texture", "glow", "aura", "tint")) {
+        for (String k : List.of("id", "name", "category", "rarity", "anchor", "minFormat", "model", "texture", "textureAnimation", "glow", "aura", "tint", "hideElytra", "hideCape")) {
             if (entry.containsKey(k)) ordered.put(k, entry.get(k));
         }
         entry = ordered;
@@ -243,19 +262,22 @@ public final class SiteBuilder {
     /**
      * Converts and checks the model and texture and adds them to {@code entry}.
      *
-     * @return true if the model needs content format 2 (groups following several body parts)
+     * @return the model format (2: groups following several body parts, 3: per-face UV)
      */
-    private static boolean addModel(String label, Path folder, Category category, Anchor anchor,
+    private static int addModel(String label, Path folder, Category category, Anchor anchor, boolean tinted,
                                     Map<String, Object> entry, Map<String, Asset> assets, List<String> warnings)
         throws IOException {
         Path bbmodel = folder.resolve("model.bbmodel");
         Path htzmodel = folder.resolve("model.json");
         byte[] modelBytes;
         byte[] embeddedTexture = null;
+        Map<String, Object> textureSettings = null;
         if (Files.exists(bbmodel)) {
             BbmodelConverter.Result r = BbmodelConverter.convert(Files.readAllBytes(bbmodel), category, anchor, label);
             modelBytes = r.modelJson();
             embeddedTexture = r.embeddedTexture();
+            textureSettings = r.textureSettings();
+            if (r.anchor() != null && r.anchor() != anchor) entry.put("anchor", r.anchor().name()); // fixed in Blockbench
             for (String w : r.warnings()) warnings.add(label + ": " + w);
         } else {
             modelBytes = Files.readAllBytes(htzmodel);
@@ -270,26 +292,118 @@ public final class SiteBuilder {
                 + (int) Limits.MAX_COORDINATE + " pixels of their group pivot)");
         }
 
+        if (category.isEmote() && model.animations().stream().noneMatch(
+            c -> c.trigger() == com.heytozzz.htzcosmetics.core.model.AnimationClip.Trigger.EMOTE)) {
+            throw new ToolException(label + ": an emote needs an animation (Animate tab in Blockbench)");
+        }
+
         // --- Texture ---
         Path textureFile = folder.resolve("texture.png");
         byte[] rawTexture = Files.exists(textureFile) ? Files.readAllBytes(textureFile) : embeddedTexture;
+        if (rawTexture == null && model.cubeCount() == 0) {
+            rawTexture = blankPng(model.textureWidth(), model.textureHeight()); // nothing is drawn with it
+        }
         if (rawTexture == null) throw new ToolException(label + ": no texture.png and no texture embedded in the model");
-        byte[] texture = PngNormalizer.normalize(rawTexture, label + " texture");
+        byte[] texture = PngNormalizer.normalize(rawTexture, label + " texture", true);
         DecodedImage image;
         try {
-            image = SafePngDecoder.decode(texture);
+            image = SafePngDecoder.decode(texture, Limits.MAX_TEXTURE_DIMENSION, Limits.MAX_TEXTURE_SHEET_HEIGHT,
+                Limits.MAX_ANIMATED_TEXTURE_BYTES);
         } catch (ValidationException e) {
             throw new ToolException(label + ": texture rejected: " + e.getMessage());
         }
-        if (image.width() % model.textureWidth() != 0 || image.height() % model.textureHeight() != 0
-            || image.width() / model.textureWidth() != image.height() / model.textureHeight()) {
+        if (image.width() % model.textureWidth() != 0) {
             throw new ToolException(label + ": texture is " + image.width() + "x" + image.height()
                 + " but the model expects " + model.textureWidth() + "x" + model.textureHeight() + " (or an exact multiple)");
+        }
+        int frameHeight = image.width() / model.textureWidth() * model.textureHeight();
+        TextureAnimation animation = null;
+        if (image.height() != frameHeight) {
+            if (image.height() % frameHeight != 0) {
+                throw new ToolException(label + ": texture is " + image.width() + "x" + image.height()
+                    + " but the model expects " + model.textureWidth() + "x" + model.textureHeight()
+                    + " (or an exact multiple), or for an animated texture frames of " + image.width() + "x"
+                    + frameHeight + " stacked top to bottom");
+            }
+            animation = TextureFrames.animation(label, folder, Files.exists(textureFile), textureSettings,
+                image.width(), image.height(), frameHeight, warnings);
+        } else if (texture.length > Limits.MAX_TEXTURE_BYTES) {
+            throw new ToolException(label + ": texture is still " + texture.length / 1024
+                + " KB after compression (max " + Limits.MAX_TEXTURE_BYTES / 1024 + " KB)");
+        }
+
+        Path maskFile = folder.resolve(TINT_MASK);
+        if (Files.exists(maskFile)) {
+            if (!tinted) {
+                warnings.add(label + ": " + TINT_MASK + " ignored: cosmetic.json has no \"tint\" block");
+            } else {
+                modelBytes = withTintMask(label, modelBytes, readTintMask(label, maskFile, image, frameHeight));
+            }
         }
 
         entry.put("model", assetRef(modelBytes, assets));
         entry.put("texture", assetRef(texture, assets));
-        return model.format() >= 2;
+        if (animation != null) entry.put("textureAnimation", TextureFrames.json(animation));
+        return model.format();
+    }
+
+    /** A fully transparent PNG, for emotes without props. */
+    private static byte[] blankPng(int width, int height) throws IOException {
+        java.awt.image.BufferedImage image = new java.awt.image.BufferedImage(width, height,
+            java.awt.image.BufferedImage.TYPE_INT_ARGB);
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(image, "png", out);
+        return out.toByteArray();
+    }
+
+    static TintMask readTintMask(String label, Path file, DecodedImage texture) throws IOException {
+        return readTintMask(label, file, texture, texture.height());
+    }
+
+    /**
+     * Reads {@code tint_mask.png}: same size as the texture (or, for an animated one, as one frame: used for every
+     * frame); every visible pixel marks a pixel that takes the colour.
+     */
+    static TintMask readTintMask(String label, Path file, DecodedImage texture, int frameHeight) throws IOException {
+        DecodedImage mask;
+        try {
+            mask = SafePngDecoder.decode(PngNormalizer.normalize(Files.readAllBytes(file), label + " " + TINT_MASK));
+        } catch (ValidationException e) {
+            throw new ToolException(label + ": " + TINT_MASK + " rejected: " + e.getMessage());
+        }
+        if (mask.width() != texture.width() || (mask.height() != texture.height() && mask.height() != frameHeight)) {
+            throw new ToolException(label + ": " + TINT_MASK + " is " + mask.width() + "x" + mask.height()
+                + " but the texture is " + texture.width() + "x" + texture.height()
+                + ". Paint the mask again in HtzCosmetics Studio.");
+        }
+        boolean[] marked = new boolean[mask.width() * mask.height()];
+        for (int y = 0; y < mask.height(); y++) {
+            for (int x = 0; x < mask.width(); x++) marked[y * mask.width() + x] = mask.pixel(x, y) >>> 24 >= 128;
+        }
+        TintMask result = TintMask.of(mask.width(), mask.height(), marked);
+        if (result.runs().size() > TintMask.MAX_RUNS * 2) {
+            throw new ToolException(label + ": " + TINT_MASK + " is too scattered (max " + TintMask.MAX_RUNS
+                + " separate strips of pixels). Mark bigger areas.");
+        }
+        return result;
+    }
+
+    /** Adds the mask to the model JSON (and checks the result with the mod's parser). */
+    private static byte[] withTintMask(String label, byte[] modelBytes, TintMask mask) {
+        try {
+            Map<String, Object> model = Json.asObject(StrictJsonParser.parse(modelBytes, Limits.MAX_MODEL_BYTES), "model");
+            Map<String, Object> json = new LinkedHashMap<>();
+            json.put("width", mask.width());
+            json.put("height", mask.height());
+            json.put("runs", mask.runs());
+            model.put("tintMask", json);
+            byte[] out = JsonWriter.toBytes(model);
+            if (out.length > Limits.MAX_MODEL_BYTES) throw new ToolException(label + ": model too large with the tint mask");
+            ModelParser.parse(out);
+            return out;
+        } catch (ValidationException e) {
+            throw new ToolException(label + ": " + TINT_MASK + " rejected by the mod rules: " + e.getMessage());
+        }
     }
 
     private static Map<String, Object> tintJson(Tint t) {

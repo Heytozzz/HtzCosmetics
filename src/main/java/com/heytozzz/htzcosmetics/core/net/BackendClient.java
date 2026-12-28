@@ -20,6 +20,7 @@ public final class BackendClient {
     public static final int MAX_BATCH = 100;
     public static final int MAX_EQUIPPED = 10; // one per category (keep equal to the backend)
     private static final int MAX_RESPONSE_BYTES = 128 * 1024;
+    private static final java.util.regex.Pattern EMOTE_ID = java.util.regex.Pattern.compile("[a-z0-9_]{1,32}");
 
     private final SecureHttp http;
     private final URI base;
@@ -37,27 +38,75 @@ public final class BackendClient {
      * @return cosmetic ids per player; players with nothing equipped are absent
      */
     public Map<UUID, List<String>> fetchEquipped(Collection<UUID> players) throws IOException, ValidationException {
-        return fetch(players, false);
+        return fetchBatch(players).players();
+    }
+
+    /**
+     * A batch lookup: what each player wears, and who hides their armour.
+     *
+     * @param hideArmor  hidden armour pieces ({@link com.heytozzz.htzcosmetics.core.config.ArmorPieces} mask) of the
+     *                   players who hide any
+     * @param armorKnown false when the backend is older than armour hiding (then {@code hideArmor} is always empty and
+     *                   says nothing about anyone)
+     */
+    public record Batch(Map<UUID, List<String>> players, Map<UUID, Integer> hideArmor, boolean armorKnown) {
+    }
+
+    public Batch fetchBatch(Collection<UUID> players) throws IOException, ValidationException {
+        return fetch(players, false, null);
+    }
+
+    /**
+     * What one player wears and the emote they play, if any.
+     *
+     * @param emote      the emote id, or null
+     * @param emoteAgoMs how long ago the emote started
+     */
+    public record Fresh(List<String> ids, String emote, long emoteAgoMs, int hideArmor, boolean armorKnown) {
     }
 
     /** Bypasses the backend's 60 s cache for one player (used after a change signal; rate-limited by the backend). */
-    public List<String> fetchEquippedFresh(UUID player) throws IOException, ValidationException {
-        return fetch(List.of(player), true).getOrDefault(player, List.of());
+    public Fresh fetchEquippedFresh(UUID player) throws IOException, ValidationException {
+        Fresh[] emote = {null};
+        Batch batch = fetch(List.of(player), true, emote);
+        Fresh e = emote[0];
+        return new Fresh(batch.players().getOrDefault(player, List.of()), e == null ? null : e.emote(),
+            e == null ? 0 : e.emoteAgoMs(), batch.hideArmor().getOrDefault(player, 0), batch.armorKnown());
     }
 
-    /** Saves the caller's own selection (needs a login token). */
+    /** Says which emote the caller plays now ({@code null} = none; needs a login token). */
+    public void putEmote(String token, String id) throws IOException {
+        if (id != null && !EMOTE_ID.matcher(id).matches()) throw new IllegalArgumentException("bad emote id");
+        String body = id == null ? "{\"id\":null}" : "{\"id\":\"" + id + "\"}";
+        http.send("PUT", base.resolve("v1/me/emote"), body.getBytes(StandardCharsets.US_ASCII), token, 4096);
+    }
+
+    /** Saves the caller's own selection, with armour shown (needs a login token). */
     public void putEquipped(String token, List<String> ids) throws IOException {
+        putEquipped(token, ids, 0);
+    }
+
+    /**
+     * Saves the caller's own selection and whether their armour is hidden (needs a login token). Backends older than
+     * armour hiding ignore {@code hideArmor}.
+     */
+    public void putEquipped(String token, List<String> ids, int hideArmor) throws IOException {
+        if (!com.heytozzz.htzcosmetics.core.config.ArmorPieces.valid(hideArmor)) {
+            throw new IllegalArgumentException("bad armour mask");
+        }
         if (ids.size() > MAX_EQUIPPED) throw new IllegalArgumentException("too many ids");
         StringBuilder body = new StringBuilder("{\"ids\":[");
         for (int i = 0; i < ids.size(); i++) {
             if (EquippedEntry.parse(ids.get(i)) == null) throw new IllegalArgumentException("bad id");
             body.append(i == 0 ? "" : ",").append('"').append(ids.get(i)).append('"');
         }
-        body.append("]}");
+        body.append("],\"hideArmor\":").append(hideArmor).append('}');
         http.send("PUT", base.resolve("v1/me/equipped"), body.toString().getBytes(StandardCharsets.US_ASCII), token, 4096);
     }
 
-    private Map<UUID, List<String>> fetch(Collection<UUID> players, boolean fresh) throws IOException, ValidationException {
+    /** @param emoteOut if not null, receives the emote of the (single) requested player from a fresh lookup */
+    private Batch fetch(Collection<UUID> players, boolean fresh, Fresh[] emoteOut)
+        throws IOException, ValidationException {
         if (players.isEmpty() || players.size() > MAX_BATCH) throw new IllegalArgumentException("1.." + MAX_BATCH + " players");
         // Sorted so identical lookups share the backend's edge cache.
         Map<String, UUID> requested = new TreeMap<>();
@@ -81,6 +130,29 @@ public final class BackendClient {
             }
             result.put(uuid, List.copyOf(ids));
         }
-        return result;
+        // Newer backends list the armour pieces players hide: {"hideArmor": {"<uuid>": 1..15}}.
+        Map<UUID, Integer> hideArmor = new HashMap<>();
+        boolean armorKnown = Json.has(root, "hideArmor");
+        if (armorKnown) {
+            for (Map.Entry<String, Object> e : Json.object(root, "hideArmor").entrySet()) {
+                UUID uuid = requested.get(e.getKey());
+                int mask = (int) Json.asInteger(e.getValue(), "armour pieces", 0,
+                    com.heytozzz.htzcosmetics.core.config.ArmorPieces.ALL);
+                if (uuid != null && mask != 0) hideArmor.put(uuid, mask); // only players we asked about
+            }
+        }
+        // Newer backends add the emote each player plays: {"emotes": {"<uuid>": {"id": "wave", "ago": 1200}}}.
+        if (emoteOut != null && Json.has(root, "emotes")) {
+            for (Map.Entry<String, Object> e : Json.object(root, "emotes").entrySet()) {
+                if (!requested.containsKey(e.getKey())) continue;
+                Map<String, Object> emote = Json.asObject(e.getValue(), "emote");
+                String id = Json.string(emote, "id", 32);
+                if (!EMOTE_ID.matcher(id).matches()) continue;
+                long ago = Json.integer(emote, "ago", 0, 24L * 3600 * 1000);
+                emoteOut[0] = new Fresh(List.of(), id, ago, 0, false);
+
+            }
+        }
+        return new Batch(result, Map.copyOf(hideArmor), armorKnown);
     }
 }
