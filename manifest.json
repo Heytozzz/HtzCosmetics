@@ -1,8 +1,28 @@
 {
   "format": 1,
-  "manifestVersion": 1795124769,
-  "expiresAt": 1810676769,
+  "manifestVersion": 1798442103,
+  "expiresAt": 1813994103,
   "cosmetics": [
+    {
+      "id": "allay_hat",
+      "name": {
+        "en_us": "Allay hat",
+        "es_es": "Gorro de allay",
+        "es_mx": "Gorro de allay"
+      },
+      "category": "HEAD",
+      "rarity": "EPIC",
+      "anchor": "HEAD",
+      "minFormat": 1,
+      "model": {
+        "sha256": "514d25d7326cd9199dbaba06eae277f39bdfa7325e2d4eaecb798e8616ff8211",
+        "size": 10151
+      },
+      "texture": {
+        "sha256": "c99eddceab8e013a55313ffeeb7b0cc9606e43b40ff22ccfe1c5a3b9d5ed0fc1",
+        "size": 1800
+      }
+    },
     {
       "id": "angel_halo",
       "name": {
@@ -31,6 +51,592 @@
         "bloom": 0.67,
         "radius": 1,
         "pulse": 2
+      }
+    },
+    {
+      "id": "angel_wings",
+      "name": {
+        "en_us": "Angel wings",
+        "es_es": "Alas de \u00e1ngel",
+        "es_mx": "Alas de \u00e1ngel"
+      },
+      "category": "BACK",
+      "rarity": "LEGENDARY",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "9b2e14f8c0cb281630682ecc6d565df629883072b786a27ea8bca80e1dae27e6",
+        "size": 10322
+      },
+      "texture": {
+        "sha256": "c691642e75eebe69a29df7846dfe6a72ee4a7f22d8f59fa99b3c085266ae9f34",
+        "size": 1247
+      },
+      "tint": {
+        "default": "#FFFFFF",
+        "palette": [
+          "#FFFFFF",
+          "#2B2B33",
+          "#F7B7D2",
+          "#9CCBF5",
+          "#FFD978",
+          "#B79CF0"
+        ],
+        "free": true,
+        "glow": true
+      },
+      "hideElytra": true
+    },
+    {
+      "id": "antlers",
+      "name": {
+        "en_us": "Forest antlers",
+        "es_es": "Astas de ciervo",
+        "es_mx": "Astas de ciervo"
+      },
+      "category": "HEAD",
+      "rarity": "RARE",
+      "anchor": "HEAD",
+      "minFormat": 2,
+      "model": {
+        "sha256": "cbeb7933657bf62e44826fae6280566408df2a7ad77664d3ca6bf7bb75f786e2",
+        "size": 6890
+      },
+      "texture": {
+        "sha256": "e11a00e542ab59af914c1dbdda5aeff37087093469635cbc358fcdd374129f7d",
+        "size": 866
+      },
+      "tint": {
+        "default": "#8A5E3A",
+        "palette": [
+          "#8A5E3A",
+          "#E6D8BE",
+          "#4A3B35",
+          "#7FD1C4",
+          "#D98AB0",
+          "#F2F2F2"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "axolotl_hat",
+      "name": {
+        "en_us": "Axolotl hat",
+        "es_es": "Gorro de ajolote",
+        "es_mx": "Gorro de ajolote"
+      },
+      "category": "HEAD",
+      "rarity": "EPIC",
+      "anchor": "HEAD",
+      "minFormat": 2,
+      "model": {
+        "sha256": "13787eb18a8416812e9aa30b9e8f85e739bdde87b75ae2c58b632dbf0ddb6f9b",
+        "size": 12658
+      },
+      "texture": {
+        "sha256": "837c65b6aaa78fa8f091fc5233f457713caf6e7aeaa39f091d02d74fdc1159c2",
+        "size": 1731
+      },
+      "tint": {
+        "default": "#FFB3D1",
+        "palette": [
+          "#FFB3D1",
+          "#F7D14A",
+          "#8E6A52",
+          "#7FD6F0",
+          "#6F7BE8",
+          "#F4F4F4"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "backpack",
+      "name": {
+        "en_us": "Explorer's backpack",
+        "es_es": "Mochila de explorador",
+        "es_mx": "Mochila de explorador"
+      },
+      "category": "BACK",
+      "rarity": "UNCOMMON",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "47b0e99cc86c8a65639086d627f57db4dc6d8b0cd95b0c13669a1ea01a2b5b91",
+        "size": 3584
+      },
+      "texture": {
+        "sha256": "294c4558c924d843b0491946211c81b997393e4c02f7a13fe92c2f1d1f3ca68a",
+        "size": 1841
+      },
+      "tint": {
+        "default": "#5E8C4A",
+        "palette": [
+          "#5E8C4A",
+          "#B5573A",
+          "#4A6FA8",
+          "#D9A441",
+          "#7A5AA6",
+          "#4A4A52"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "bee_hat",
+      "name": {
+        "en_us": "Bee hat",
+        "es_es": "Gorro de abeja",
+        "es_mx": "Gorro de abeja"
+      },
+      "category": "HEAD",
+      "rarity": "RARE",
+      "anchor": "HEAD",
+      "minFormat": 1,
+      "model": {
+        "sha256": "5fdc9a72a699836788a17d57f41356533583864696d0c9b800c4e4764243f1ac",
+        "size": 11265
+      },
+      "texture": {
+        "sha256": "a418bfaa45174d075c804387cc3088c36dfb091c3912f78822a321f335c0ce27",
+        "size": 1776
+      }
+    },
+    {
+      "id": "cat_ears",
+      "name": {
+        "en_us": "Cat ears",
+        "es_es": "Orejas de gato",
+        "es_mx": "Orejas de gato"
+      },
+      "category": "HEAD",
+      "rarity": "RARE",
+      "anchor": "HEAD",
+      "minFormat": 2,
+      "model": {
+        "sha256": "041a3a58a0391e12f638fc3f9b1c0a5a3c15db16a5ab29f34b551fa67b65ab35",
+        "size": 3294
+      },
+      "texture": {
+        "sha256": "0a69f976b35865849b1a7d1c745ec078fb7d2aca48461aecce88009d9745fea6",
+        "size": 524
+      },
+      "tint": {
+        "default": "#5A5468",
+        "palette": [
+          "#5A5468",
+          "#F2F2F2",
+          "#E8893A",
+          "#8A5A3A",
+          "#F49AC1",
+          "#7FB4F0"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "chicken_hat",
+      "name": {
+        "en_us": "Chicken hat",
+        "es_es": "Gorro de gallina",
+        "es_mx": "Gorro de gallina"
+      },
+      "category": "HEAD",
+      "rarity": "UNCOMMON",
+      "anchor": "HEAD",
+      "minFormat": 1,
+      "model": {
+        "sha256": "cedde85667a76840c17d55c3443a2c604cf4a88f5b61441b8c004e66c67f3ebc",
+        "size": 11863
+      },
+      "texture": {
+        "sha256": "bb2ff076c75f64a1ac402b4347042d80934cc56ff02e2b9f054bd4c3c85fa619",
+        "size": 2075
+      }
+    },
+    {
+      "id": "cow_hat",
+      "name": {
+        "en_us": "Cow hat",
+        "es_es": "Gorro de vaca",
+        "es_mx": "Gorro de vaca"
+      },
+      "category": "HEAD",
+      "rarity": "UNCOMMON",
+      "anchor": "HEAD",
+      "minFormat": 1,
+      "model": {
+        "sha256": "730a0de8865cfa885a525714e7ce0b33a57572ef21211d78dfd035e0f2a6acbf",
+        "size": 7852
+      },
+      "texture": {
+        "sha256": "95fa7c3d087c9fe610839744faa403daed0e3ba7893740fe12a21c22e71a0b8e",
+        "size": 1987
+      }
+    },
+    {
+      "id": "creeper_hat",
+      "name": {
+        "en_us": "Creeper hat",
+        "es_es": "Gorro de creeper",
+        "es_mx": "Gorro de creeper"
+      },
+      "category": "HEAD",
+      "rarity": "RARE",
+      "anchor": "HEAD",
+      "minFormat": 1,
+      "model": {
+        "sha256": "c9eed06de891b3790057c41355a146cb4ca637766d918043dce6113ae3032892",
+        "size": 4454
+      },
+      "texture": {
+        "sha256": "fb07e8d9789a62de75d89addc40233882a011d331a54f5164d53e421fc3f69f0",
+        "size": 1509
+      }
+    },
+    {
+      "id": "demon_goat_horns",
+      "name": {
+        "en_us": "Demon goat horns",
+        "es_es": "Cuernos de cabra demoniaca",
+        "es_mx": "Cuernos de cabra demoniaca"
+      },
+      "category": "HEAD",
+      "rarity": "LEGENDARY",
+      "anchor": "HEAD",
+      "minFormat": 2,
+      "model": {
+        "sha256": "3935bccca01198a946d1dcba951e2d57f82e9e79fdbc01dd40da00cca6f4586d",
+        "size": 9558
+      },
+      "texture": {
+        "sha256": "e426931332e58f2522fefeb326af0d172e860b17d682eeee2ebd5345d0b1c50a",
+        "size": 1103
+      },
+      "tint": {
+        "default": "#3A2A34",
+        "palette": [
+          "#3A2A34",
+          "#6B1420",
+          "#2A2A2E",
+          "#4B2A6B",
+          "#D9CDB8",
+          "#1F4A4A"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "devil_horns",
+      "name": {
+        "en_us": "Little devil horns",
+        "es_es": "Cuernitos de diablo",
+        "es_mx": "Cuernitos de diablo"
+      },
+      "category": "HEAD",
+      "rarity": "UNCOMMON",
+      "anchor": "HEAD",
+      "minFormat": 2,
+      "model": {
+        "sha256": "44e4b4bd820ab02e79f819de5b0e9fe99bc104ec1731aed32a202579cd216d7c",
+        "size": 2619
+      },
+      "texture": {
+        "sha256": "683d7e1b9ee665c5b69c6bed4fc67d12ea18d7334b21307137de8f55ec20af02",
+        "size": 431
+      },
+      "tint": {
+        "default": "#D8202E",
+        "palette": [
+          "#D8202E",
+          "#7A1FD0",
+          "#2B2B33",
+          "#F27CB0",
+          "#F2A92B",
+          "#2F9FE0"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "dragon_wings",
+      "name": {
+        "en_us": "Dragon wings",
+        "es_es": "Alas de drag\u00f3n",
+        "es_mx": "Alas de drag\u00f3n"
+      },
+      "category": "BACK",
+      "rarity": "LEGENDARY",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "10c4ed55b2da1d59d72cd7c024e86162ff1b6c0e2b7d64e247cb7216274feb39",
+        "size": 11814
+      },
+      "texture": {
+        "sha256": "fb9a760bd80d6d1887772dae3aec7ae34fd33a22b007e4a162b7cf28a80b93ff",
+        "size": 1866
+      },
+      "tint": {
+        "default": "#B3122A",
+        "palette": [
+          "#B3122A",
+          "#6A1FB0",
+          "#1F6FD0",
+          "#1E9E5A",
+          "#E08A1E",
+          "#3A3A46"
+        ],
+        "free": true,
+        "glow": true
+      },
+      "hideElytra": true
+    },
+    {
+      "id": "elf_ears",
+      "name": {
+        "en_us": "Elf ears",
+        "es_es": "Orejas de elfo",
+        "es_mx": "Orejas de elfo"
+      },
+      "category": "HEAD",
+      "rarity": "RARE",
+      "anchor": "HEAD",
+      "minFormat": 2,
+      "model": {
+        "sha256": "3d7e076f28cc0a408bf66fc28887a18099286b3facc051ac89cd66268ab11136",
+        "size": 3267
+      },
+      "texture": {
+        "sha256": "ca71498aaf472a8b59aeb622d155f389c1d332d2dc14c68b8f58b6218d070a89",
+        "size": 316
+      },
+      "tint": {
+        "default": "#E9B994",
+        "palette": [
+          "#F6D3B5",
+          "#E9B994",
+          "#C68A5E",
+          "#8D5A3A",
+          "#5A3826",
+          "#8FCB7A",
+          "#9FB8F0"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "ender_dragon_hat",
+      "name": {
+        "en_us": "Ender dragon hat",
+        "es_es": "Gorro de ender dragon",
+        "es_mx": "Gorro de ender dragon"
+      },
+      "category": "HEAD",
+      "rarity": "LEGENDARY",
+      "anchor": "HEAD",
+      "minFormat": 1,
+      "model": {
+        "sha256": "16c08b7c64bec84bf692d6b9fb9545d8527fef4f1cbe1bc90a9bcf086af38592",
+        "size": 17781
+      },
+      "texture": {
+        "sha256": "1914d4ce1cefd6386d03422fb0e5653692d20fb1bd1249221ece9764d22bc8ba",
+        "size": 2389
+      }
+    },
+    {
+      "id": "fairy_wings",
+      "name": {
+        "en_us": "Fairy wings",
+        "es_es": "Alas de hada",
+        "es_mx": "Alas de hada"
+      },
+      "category": "BACK",
+      "rarity": "EPIC",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "62faa8456f01084b524d4c2bcbf5fc55e5fe0d79fa88bb8436f94a95cb628f34",
+        "size": 12804
+      },
+      "texture": {
+        "sha256": "5d74cca3ae23a1bdff6bea5211adaabec263e2fc42d469ab546ef083cf9cfc0f",
+        "size": 609
+      },
+      "glow": {
+        "colors": [
+          "#C8F5FF"
+        ],
+        "cycle": 4,
+        "emissive": true,
+        "bloom": 0,
+        "radius": 1,
+        "pulse": 0
+      },
+      "tint": {
+        "default": "#9BE8FF",
+        "palette": [
+          "#9BE8FF",
+          "#FFB0E0",
+          "#C9FF9B",
+          "#D7B0FF",
+          "#FFE58A",
+          "#FFFFFF"
+        ],
+        "free": true,
+        "glow": true
+      },
+      "hideElytra": true
+    },
+    {
+      "id": "fox_tail",
+      "name": {
+        "en_us": "Fox tail",
+        "es_es": "Cola de zorro",
+        "es_mx": "Cola de zorro"
+      },
+      "category": "WAIST",
+      "rarity": "RARE",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "c3d4686f4136bf7c3e22a86f64158d0888be670b926a4418663cbcaffa3189dc",
+        "size": 7332
+      },
+      "texture": {
+        "sha256": "b24f7590e55c707123f5096819b14820842168e9649c3f587a2ace9859e97fbe",
+        "size": 1347
+      },
+      "tint": {
+        "default": "#F07A24",
+        "palette": [
+          "#F07A24",
+          "#F4F4F4",
+          "#8C8FA3",
+          "#4A3B35",
+          "#F28CB8",
+          "#58A6E8"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "frog_hat",
+      "name": {
+        "en_us": "Frog hat",
+        "es_es": "Gorro de rana",
+        "es_mx": "Gorro de rana"
+      },
+      "category": "HEAD",
+      "rarity": "RARE",
+      "anchor": "HEAD",
+      "minFormat": 2,
+      "model": {
+        "sha256": "a47d7e78d57fe9066fbb405805092562c0a49bea03a68d93ea127b504fbf4d8d",
+        "size": 6136
+      },
+      "texture": {
+        "sha256": "622065d4c0cc211bd8f005669781b07d558d5fd8ea2d2689f7225b1ed9d30f84",
+        "size": 1643
+      },
+      "tint": {
+        "default": "#7DBB4B",
+        "palette": [
+          "#7DBB4B",
+          "#E08A3C",
+          "#E9E2D0",
+          "#4FA8C9",
+          "#B07AE0",
+          "#F2C230"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "ghost_buddy",
+      "name": {
+        "en_us": "Ghost buddy",
+        "es_es": "Fantasmita",
+        "es_mx": "Fantasmita"
+      },
+      "category": "SHOULDER",
+      "rarity": "EPIC",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "17a67aff86213a304b3aeeee04beacf84877991ee0d10e6ea9aa882654bbebcd",
+        "size": 4046
+      },
+      "texture": {
+        "sha256": "026c78f5fad3052cc7a661e6cfa24236e797bb9446bd40a91c0f662a54b3554d",
+        "size": 727
+      },
+      "glow": {
+        "colors": [
+          "#BFE6FF"
+        ],
+        "cycle": 4,
+        "emissive": true,
+        "bloom": 0.45,
+        "radius": 1,
+        "pulse": 3
+      },
+      "tint": {
+        "default": "#D8F1FF",
+        "palette": [
+          "#D8F1FF",
+          "#FFC4DC",
+          "#C9FFCB",
+          "#E2CCFF",
+          "#FFE9A6",
+          "#FF8A7A"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "giant_sunglasses",
+      "name": {
+        "en_us": "Giant sunglasses",
+        "es_es": "Lentes de sol gigantes",
+        "es_mx": "Lentes de sol gigantes"
+      },
+      "category": "HEAD",
+      "rarity": "RARE",
+      "anchor": "HEAD",
+      "minFormat": 2,
+      "model": {
+        "sha256": "d3f512f8c5c669973f512e4dbf458930b3699101ef4f4831ba8942dcab841d55",
+        "size": 2009
+      },
+      "texture": {
+        "sha256": "af08cf43360957e601ef62f0c4ba8e751b3d5d1418bc60f55d6aecb5d0b98338",
+        "size": 543
+      },
+      "tint": {
+        "default": "#FF3FA0",
+        "palette": [
+          "#FF3FA0",
+          "#2B2B33",
+          "#FFC928",
+          "#2FC4F0",
+          "#F2F2F2",
+          "#6BD84A"
+        ],
+        "free": true,
+        "glow": true
       }
     },
     {
@@ -94,6 +700,107 @@
       }
     },
     {
+      "id": "headphones",
+      "name": {
+        "en_us": "Gamer headphones",
+        "es_es": "Auriculares gamer",
+        "es_mx": "Auriculares gamer"
+      },
+      "category": "HEAD",
+      "rarity": "RARE",
+      "anchor": "HEAD",
+      "minFormat": 2,
+      "model": {
+        "sha256": "eafdc72866312ffa9bd64a258aee0950e3de0d9a762f78ed0bf3364045e1f5f6",
+        "size": 3143
+      },
+      "texture": {
+        "sha256": "e26089a8fbdbce05ee1524b3c1f6c095abc346bbb529d6c76c4923520f6fb2e4",
+        "size": 927
+      },
+      "tint": {
+        "default": "#22C7E8",
+        "palette": [
+          "#22C7E8",
+          "#FF3B5C",
+          "#7CFF4A",
+          "#B04BFF",
+          "#FF9A2E",
+          "#F2F2F2"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "hero_cape",
+      "name": {
+        "en_us": "Hero's cape",
+        "es_es": "Capa de h\u00e9roe",
+        "es_mx": "Capa de h\u00e9roe"
+      },
+      "category": "BACK",
+      "rarity": "EPIC",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "389115ab3d0e2baec4c45e9455064d884bbb76d41abbaff7f736cde4f1b1755a",
+        "size": 10680
+      },
+      "texture": {
+        "sha256": "4a7363ce8247f74d96317fbb70d36eac4361d31986d87994686c5fa750f1f261",
+        "size": 1201
+      },
+      "tint": {
+        "default": "#C81E2E",
+        "palette": [
+          "#C81E2E",
+          "#2448C0",
+          "#5B2A9D",
+          "#1C7F4B",
+          "#26262E",
+          "#F2F2F2"
+        ],
+        "free": true,
+        "glow": true
+      },
+      "hideElytra": true
+    },
+    {
+      "id": "jetpack",
+      "name": {
+        "en_us": "Jetpack",
+        "es_es": "Mochila propulsora",
+        "es_mx": "Mochila propulsora"
+      },
+      "category": "BACK",
+      "rarity": "EPIC",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "05e73b83fd6432d1f59c150f1f5665c73096cc586d1dac64f5fb7ebd3f976bbb",
+        "size": 8330
+      },
+      "texture": {
+        "sha256": "c7b01b00cf63c405dd8317917682dda3bfb6734afc0b98f13a5d4b2972c89646",
+        "size": 1450
+      },
+      "tint": {
+        "default": "#E8493A",
+        "palette": [
+          "#E8493A",
+          "#3D7BE0",
+          "#F2F2F2",
+          "#3BAA5C",
+          "#F2B632",
+          "#3A3A46"
+        ],
+        "free": true,
+        "glow": true
+      },
+      "hideElytra": true
+    },
+    {
       "id": "katana",
       "name": {
         "en_us": "Katana",
@@ -115,6 +822,184 @@
       "tint": {
         "default": "#660000",
         "palette": [],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "ki_aura",
+      "name": {
+        "en_us": "Ki aura",
+        "es_es": "Aura de ki",
+        "es_mx": "Aura de ki"
+      },
+      "category": "AURA",
+      "rarity": "LEGENDARY",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "c067c3dffde25d0df373b49a9346fbd99a52e11b9d008962aa5dbe90c1c3b38b",
+        "size": 14977
+      },
+      "texture": {
+        "sha256": "494d2f93c1fcfc21d70010d92066edeb5bc232614b40a11a0ceecbdc4e7790e9",
+        "size": 4252
+      },
+      "glow": {
+        "colors": [
+          "#FFD93B"
+        ],
+        "cycle": 4,
+        "emissive": true,
+        "bloom": 0,
+        "radius": 1,
+        "pulse": 0
+      },
+      "aura": {
+        "outline": 2,
+        "outlineStrength": 0.38,
+        "fill": 0.05
+      },
+      "tint": {
+        "default": "#FFD93B",
+        "palette": [
+          "#FFD93B",
+          "#FFFFFF",
+          "#6FD6FF"
+        ],
+        "free": false,
+        "glow": true
+      },
+      "hideElytra": true
+    },
+    {
+      "id": "ram_horns",
+      "name": {
+        "en_us": "Ram horns",
+        "es_es": "Cuernos de carnero",
+        "es_mx": "Cuernos de carnero"
+      },
+      "category": "HEAD",
+      "rarity": "EPIC",
+      "anchor": "HEAD",
+      "minFormat": 2,
+      "model": {
+        "sha256": "525f348264838e966b86d6f2edde5336b01977b3191baa21f488d6c943306162",
+        "size": 5701
+      },
+      "texture": {
+        "sha256": "31205945883b9f3e1702038f46cee6964f0952de298efa8a1b5621a39d6f15e0",
+        "size": 1103
+      },
+      "tint": {
+        "default": "#C9A877",
+        "palette": [
+          "#C9A877",
+          "#EFE6D2",
+          "#6B4A32",
+          "#3A3A42",
+          "#B8322E",
+          "#6FA8C9"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "royal_crown",
+      "name": {
+        "en_us": "Royal crown",
+        "es_es": "Corona real",
+        "es_mx": "Corona real"
+      },
+      "category": "HEAD",
+      "rarity": "LEGENDARY",
+      "anchor": "HEAD",
+      "minFormat": 2,
+      "model": {
+        "sha256": "f13fbd15d7183030b955fd8eaa9c879dd1fe62570a80ba89cf677b4a339082a0",
+        "size": 1697
+      },
+      "texture": {
+        "sha256": "973c505e052c1b48f2b5bd943c886e507757a136eb248d4442016c7055414e4a",
+        "size": 1387
+      },
+      "tint": {
+        "default": "#D61F45",
+        "palette": [
+          "#D61F45",
+          "#2F6FE0",
+          "#22A85A",
+          "#8A3FD1",
+          "#F28CB8",
+          "#3FD0D8"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "scarf",
+      "name": {
+        "en_us": "Knitted scarf",
+        "es_es": "Bufanda de punto",
+        "es_mx": "Bufanda tejida"
+      },
+      "category": "NECKLACE",
+      "rarity": "UNCOMMON",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "1e43ce01b20b578830a44fe7872e9a98efc19fade716243ceb0f3e94417f185c",
+        "size": 5685
+      },
+      "texture": {
+        "sha256": "019fa4e0c6a34c3445780e0e9a77af8260207bd29ee5e34fc0094c9b570413f2",
+        "size": 1695
+      },
+      "tint": {
+        "default": "#D2323C",
+        "palette": [
+          "#D2323C",
+          "#2F6FD6",
+          "#2FA35A",
+          "#F0B429",
+          "#8A4FD0",
+          "#4A4A55"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "slime_buddy",
+      "name": {
+        "en_us": "Slime buddy",
+        "es_es": "Slime de hombro",
+        "es_mx": "Slime de hombro"
+      },
+      "category": "SHOULDER",
+      "rarity": "EPIC",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "f86381c899b518928be4f0050a29074cf69e960670c3e34f9e5139e896ac37ad",
+        "size": 3176
+      },
+      "texture": {
+        "sha256": "606ef51193b796e42244e4db38d7f8ae5fb08e7ea1ae7afa1b931d74df059186",
+        "size": 662
+      },
+      "tint": {
+        "default": "#5FD35F",
+        "palette": [
+          "#5FD35F",
+          "#4FB7F0",
+          "#F58AC0",
+          "#FFC93C",
+          "#A56BEB",
+          "#FF6B4A"
+        ],
         "free": true,
         "glow": true
       }
@@ -146,6 +1031,39 @@
       }
     },
     {
+      "id": "unicorn_horn",
+      "name": {
+        "en_us": "Unicorn horn",
+        "es_es": "Cuerno de unicornio",
+        "es_mx": "Cuerno de unicornio"
+      },
+      "category": "HEAD",
+      "rarity": "EPIC",
+      "anchor": "HEAD",
+      "minFormat": 2,
+      "model": {
+        "sha256": "12d98b1db6f88ecf405e616df90eeedac8446f96e0863efe9ffd4fe4597c236e",
+        "size": 3426
+      },
+      "texture": {
+        "sha256": "a1365eaded1cb9e1de3e9d05d2e578bde60a881154d81837b91233c6b9b062b1",
+        "size": 295
+      },
+      "tint": {
+        "default": "#FFFFFF",
+        "palette": [
+          "#FFFFFF",
+          "#FFB6DA",
+          "#B9D8FF",
+          "#D3B8FF",
+          "#B8F5D0",
+          "#3A3A46"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
       "id": "wave_emote",
       "name": {
         "en_us": "Wave",
@@ -163,6 +1081,72 @@
       "texture": {
         "sha256": "ee5f4ae0aae66a3d9ad8166933132bf2fad25da6220d8f02127f69546b5a4795",
         "size": 96
+      }
+    },
+    {
+      "id": "winged_boots",
+      "name": {
+        "en_us": "Winged boots",
+        "es_es": "Botas aladas",
+        "es_mx": "Botas aladas"
+      },
+      "category": "SHOES",
+      "rarity": "EPIC",
+      "anchor": "RIGHT_LEG",
+      "minFormat": 2,
+      "model": {
+        "sha256": "ab2149e041cae3050a5edf3fd1b289df4b7853886e56d0deaabfec27a6a8b4d8",
+        "size": 9568
+      },
+      "texture": {
+        "sha256": "c8affb1e1162fe886949102d73236c97a405360653e2c894444477bfeb36d6ad",
+        "size": 924
+      },
+      "tint": {
+        "default": "#FFFFFF",
+        "palette": [
+          "#FFFFFF",
+          "#7FD1FF",
+          "#FF9EC4",
+          "#FFD75E",
+          "#B08CFF",
+          "#3A3A46"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "wizard_hat",
+      "name": {
+        "en_us": "Wizard hat",
+        "es_es": "Sombrero de mago",
+        "es_mx": "Sombrero de mago"
+      },
+      "category": "HEAD",
+      "rarity": "EPIC",
+      "anchor": "HEAD",
+      "minFormat": 2,
+      "model": {
+        "sha256": "b637e33e1580fe06d29edf76294919b0d224ad5d5552ad588ef2deea970a442b",
+        "size": 4929
+      },
+      "texture": {
+        "sha256": "7be8acd406f313edee786e9896b325573d582f622f997616bdbbe98b5044ee6f",
+        "size": 3011
+      },
+      "tint": {
+        "default": "#6B35C9",
+        "palette": [
+          "#6B35C9",
+          "#2B55C8",
+          "#B3243A",
+          "#1F8A57",
+          "#3A3A46",
+          "#E9E9F2"
+        ],
+        "free": true,
+        "glow": true
       }
     }
   ]

@@ -1,0 +1,148 @@
+{
+  "format": 1,
+  "texture": {
+    "width": 32,
+    "height": 64
+  },
+  "bones": [
+    {
+      "name": "band",
+      "pivot": [0, -4, 0],
+      "rotation": [0, 0, 0],
+      "cubes": [
+        {
+          "origin": [-5, -5.8, -1],
+          "size": [10, 1, 2],
+          "uv": [0, 16],
+          "inflate": 0.1
+        },
+        {
+          "origin": [-3, -6.4, -1],
+          "size": [6, 1, 2],
+          "uv": [0, 19],
+          "inflate": 0.05
+        },
+        {
+          "origin": [-5.6, -5, -1],
+          "size": [1, 4, 2],
+          "uv": [20, 0]
+        },
+        {
+          "origin": [4.6, -5, -1],
+          "size": [1, 4, 2],
+          "uv": [20, 0],
+          "mirror": true
+        }
+      ]
+    },
+    {
+      "name": "cup_right",
+      "parent": "band",
+      "pivot": [-4.6, 0.5, 0],
+      "rotation": [0, 0, 0],
+      "cubes": [
+        {
+          "origin": [-0.8, -2, -2],
+          "size": [1, 4, 4],
+          "uv": [0, 0],
+          "inflate": 0.15
+        },
+        {
+          "origin": [-2.7, -2.5, -1.5],
+          "size": [2, 5, 3],
+          "uv": [10, 0]
+        },
+        {
+          "origin": [-2.7, -1.5, -2.5],
+          "size": [2, 3, 5],
+          "uv": [0, 8],
+          "inflate": -0.03
+        }
+      ]
+    },
+    {
+      "name": "cup_left",
+      "parent": "band",
+      "pivot": [4.6, 0.5, 0],
+      "rotation": [0, 0, 0],
+      "cubes": [
+        {
+          "origin": [-0.2, -2, -2],
+          "size": [1, 4, 4],
+          "uv": [0, 0],
+          "inflate": 0.15,
+          "mirror": true
+        },
+        {
+          "origin": [0.7, -2.5, -1.5],
+          "size": [2, 5, 3],
+          "uv": [10, 0],
+          "mirror": true
+        },
+        {
+          "origin": [0.7, -1.5, -2.5],
+          "size": [2, 3, 5],
+          "uv": [0, 8],
+          "inflate": -0.03,
+          "mirror": true
+        }
+      ]
+    },
+    {
+      "name": "mic",
+      "parent": "cup_left",
+      "pivot": [1.4, 1.5, -1],
+      "rotation": [0, 12, 0],
+      "cubes": [
+        {
+          "origin": [-0.6, 0, -5],
+          "size": [1, 1, 5],
+          "uv": [14, 8],
+          "inflate": -0.2
+        },
+        {
+          "origin": [-0.4, 0.3, -6.4],
+          "size": [1, 1, 2],
+          "uv": [26, 0],
+          "inflate": 0.2
+        }
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "trigger": "idle",
+      "length": 1,
+      "bones": {
+        "cup_right": {
+          "scale": {
+            "interpolation": "linear",
+            "keyframes": [
+              [0, 1, 1, 1],
+              [0.08, 1.14, 1.14, 1.14],
+              [0.3, 1, 1, 1],
+              [0.5, 1, 1, 1],
+              [0.58, 1.08, 1.08, 1.08],
+              [0.8, 1, 1, 1],
+              [1, 1, 1, 1]
+            ]
+          }
+        },
+        "cup_left": {
+          "scale": {
+            "interpolation": "linear",
+            "keyframes": [
+              [0, 1, 1, 1],
+              [0.08, 1.14, 1.14, 1.14],
+              [0.3, 1, 1, 1],
+              [0.5, 1, 1, 1],
+              [0.58, 1.08, 1.08, 1.08],
+              [0.8, 1, 1, 1],
+              [1, 1, 1, 1]
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
