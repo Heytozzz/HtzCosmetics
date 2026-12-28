@@ -1,0 +1,121 @@
+{
+ "meta": {
+  "format_version": "4.10",
+  "model_format": "modded_entity",
+  "box_uv": true
+ },
+ "name": "basketball_jersey",
+ "resolution": {
+  "width": 64,
+  "height": 64
+ },
+ "elements": [
+  {
+   "name": "torso",
+   "type": "cube",
+   "box_uv": true,
+   "from": [
+    -4,
+    11,
+    -2
+   ],
+   "to": [
+    4,
+    24,
+    2
+   ],
+   "origin": [
+    0,
+    24,
+    0
+   ],
+   "uuid": "b2990fc4-3b8d-5e60-9ea6-8ad4e24a0fcc",
+   "inflate": 0.52,
+   "uv_offset": [
+    0,
+    0
+   ]
+  },
+  {
+   "name": "strap_r",
+   "type": "cube",
+   "box_uv": true,
+   "from": [
+    1,
+    23,
+    -2
+   ],
+   "to": [
+    3,
+    24,
+    2
+   ],
+   "origin": [
+    0,
+    24,
+    0
+   ],
+   "uuid": "e1c528e7-dfe6-559f-8b32-1926fd445b0f",
+   "inflate": 0.52,
+   "uv_offset": [
+    24,
+    0
+   ]
+  },
+  {
+   "name": "strap_l",
+   "type": "cube",
+   "box_uv": true,
+   "from": [
+    -3,
+    23,
+    -2
+   ],
+   "to": [
+    -1,
+    24,
+    2
+   ],
+   "origin": [
+    0,
+    24,
+    0
+   ],
+   "uuid": "dda4a0d9-972d-5ef4-99b0-e217cc7b2c98",
+   "inflate": 0.52,
+   "uv_offset": [
+    24,
+    0
+   ]
+  }
+ ],
+ "outliner": [
+  {
+   "name": "body",
+   "origin": [
+    0,
+    24,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "uuid": "878c631e-6a31-511f-8cdf-2bb35feb3d10",
+   "children": [
+    "b2990fc4-3b8d-5e60-9ea6-8ad4e24a0fcc",
+    "e1c528e7-dfe6-559f-8b32-1926fd445b0f",
+    "dda4a0d9-972d-5ef4-99b0-e217cc7b2c98"
+   ]
+  }
+ ],
+ "textures": [
+  {
+   "name": "texture.png",
+   "id": "0",
+   "uuid": "3e6af25a-4a7d-5402-915b-26dd1be3bc29",
+   "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADDklEQVR4nO3XbVPbOBAH8L/WejAMk2sDVwID93H4yHydFqjTcNekTC44sh7vhRsR7oCSdgLczP7eOZE83tXKWgts6Pz8PANAzhlaa+SckVJCCAFaa5ydnYmn5t/c3GQiwmAweHLcS6FNJ9R1XQKvqgpAnwylVLl+ivcezrnNn3RL5KYTrLUQQsAYA+89cs4Qol/MnPMP53vvN3/KLdo4AdPpFEopOOcQYwQRIcYIYwyIflxQTdNAKfVTD7sND+7D2WyW93QLvXciAMAtPueF28VwOHxw/Hw+zzXN740PNMTu7q6YTCY5xgilFLquw+npqQCA8XicpZRl2+zv77/KO+HBCui6Ds5JuMXnDADTvysQPV66bdviWxfL+K9zgpQLAMBoNHowsOPj4zfxEnw0AQBw7SsQEUJwT+5vIQSklJjMIlJKqKrqze31x/xnFS4uLrIQogRc13VJCBHh5OTk3pymafLvv90lZ7aQGO4FAH3lHB0dvYmVfoy8vLzMo2H/8mr+8jDGlAAAYLbIWP0/mSVcXV3lw/d9TF+mEUBf8kRU5l1/yzh8LxBjfMlYfoqUUgJIAPpjrG1bpFQDAA4GCW3bwjmJ0bAPsj/y+hUPIUAIgZQSjg9kuccqQf8HZK0tF1praK1hrcXBoE+KUqpUgHMOIdxVhzEGOWdIKTH+2v8eY8TlpL/nc47F10brATnnsFwukVIqAXnv8efN2oS1oEIIqKoKH96hVIC1Fn+M+gq6vb3degC/Sq43JSklEBFOD035TQiBD+/u/l/XdR1SSri6zuXbwBiDT+P22Y3Ra5Pr/buUEjFGfGxuoZSCEAJd1+Fj0/fuOzs737dAnzStNVJKEEJ8Py4DYozl5Ph3wt4iWj/fvfelv3fOgYhgjIFSClprhBDurSoRIaUE7z2EEFgdn6t7aq1fPKBN0XrDEmPfyNR1jZQSrLWw1sI5V66Xy2UZ33UdqqqCMab0CkC/VWKMz/o4em1i1b5uy+r7gDHGGGOMMcYYY4wxxhhjjDHGGGOMMcYYY4wxxhhjL+YfYOaOV8lk6c8AAAAASUVORK5CYII="
+  }
+ ]
+}

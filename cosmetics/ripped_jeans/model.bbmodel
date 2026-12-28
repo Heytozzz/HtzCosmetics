@@ -1,0 +1,209 @@
+{
+ "meta": {
+  "format_version": "4.10",
+  "model_format": "modded_entity",
+  "box_uv": true
+ },
+ "name": "ripped_jeans",
+ "resolution": {
+  "width": 64,
+  "height": 64
+ },
+ "elements": [
+  {
+   "name": "hips",
+   "type": "cube",
+   "box_uv": true,
+   "from": [
+    -4,
+    12,
+    -2
+   ],
+   "to": [
+    4,
+    14,
+    2
+   ],
+   "origin": [
+    0,
+    24,
+    0
+   ],
+   "uuid": "e505e149-18c1-5023-9d51-f12c669f2e90",
+   "inflate": 0.36,
+   "uv_offset": [
+    16,
+    0
+   ]
+  },
+  {
+   "name": "leg",
+   "type": "cube",
+   "box_uv": true,
+   "from": [
+    -0.1,
+    2,
+    -2
+   ],
+   "to": [
+    3.9,
+    12,
+    2
+   ],
+   "origin": [
+    1.9,
+    12,
+    0
+   ],
+   "uuid": "5428ea62-7d3b-5348-b277-62d9f1cfe6ad",
+   "inflate": 0.36,
+   "uv_offset": [
+    0,
+    0
+   ]
+  },
+  {
+   "name": "leg",
+   "type": "cube",
+   "box_uv": true,
+   "from": [
+    -3.9,
+    2,
+    -2
+   ],
+   "to": [
+    0.1,
+    12,
+    2
+   ],
+   "origin": [
+    -1.9,
+    12,
+    0
+   ],
+   "uuid": "012f06b0-98c5-56ab-92a9-8d8d3f420417",
+   "inflate": 0.345,
+   "mirror_uv": true,
+   "uv_offset": [
+    0,
+    0
+   ]
+  },
+  {
+   "name": "cuff",
+   "type": "cube",
+   "box_uv": true,
+   "from": [
+    -0.1,
+    1,
+    -2
+   ],
+   "to": [
+    3.9,
+    2,
+    2
+   ],
+   "origin": [
+    1.9,
+    12,
+    0
+   ],
+   "uuid": "4fa039b2-58c1-5c7c-9325-0fc23318cd1c",
+   "inflate": 0.55,
+   "uv_offset": [
+    40,
+    0
+   ]
+  },
+  {
+   "name": "cuff",
+   "type": "cube",
+   "box_uv": true,
+   "from": [
+    -3.9,
+    1,
+    -2
+   ],
+   "to": [
+    0.1,
+    2,
+    2
+   ],
+   "origin": [
+    -1.9,
+    12,
+    0
+   ],
+   "uuid": "eff1aacc-31ef-5d50-8095-a820fabd521d",
+   "inflate": 0.535,
+   "mirror_uv": true,
+   "uv_offset": [
+    40,
+    0
+   ]
+  }
+ ],
+ "outliner": [
+  {
+   "name": "body",
+   "origin": [
+    0,
+    24,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "uuid": "03947767-046d-5c41-8c3a-653a5d7a37f2",
+   "children": [
+    "e505e149-18c1-5023-9d51-f12c669f2e90"
+   ]
+  },
+  {
+   "name": "right_leg",
+   "origin": [
+    1.9,
+    12,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "uuid": "7eb027bd-eb31-5ac3-9fd2-e87be043f6db",
+   "children": [
+    "5428ea62-7d3b-5348-b277-62d9f1cfe6ad",
+    "4fa039b2-58c1-5c7c-9325-0fc23318cd1c"
+   ]
+  },
+  {
+   "name": "left_leg",
+   "origin": [
+    -1.9,
+    12,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "uuid": "1c7feb4c-7e71-5658-9f3c-9eabfabcfd4c",
+   "children": [
+    "012f06b0-98c5-56ab-92a9-8d8d3f420417",
+    "eff1aacc-31ef-5d50-8095-a820fabd521d"
+   ]
+  }
+ ],
+ "textures": [
+  {
+   "name": "texture.png",
+   "id": "0",
+   "uuid": "8fe74dde-30a0-57db-a8ef-26468ddad70c",
+   "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADZElEQVR4nO3WS0vsSBTA8b9JOu9++ERxBEc3s1ARhMbNLJzNwKzme/oRZq3cjbhwQAUf44OGto3pvLrSiTGzGHTAC3fTXmSG89scqCpOnapUUoF3Li8v636/X5+enta9Xq9+3//Z4jiu67quX+Ok+Yz3DePxmDRNcRyHXq83af4P5/s+cRy/xUlp7xvSNMU0TaIownGciSf4aGEY0mg0SJIEy7ImzvfVCVBK8fj4iOM4DAaDiSf4aE9PT0RRxMzMDEmSTJzPODs7q33f5/j4mO3tbdI0xfd9oiii1+txcXFRm6bJyckJOzs7HB4eMjs7y2g0YmNjg4ODA3RdRylFp9MhjmNc1yXPc3776QsAf1z+TFVVGIZBlmV4nkdRFPi+T5qmuK5LmqbYtk1RFLiuy2g0wnVd9vb2cF2XKIqYnp4mSRJWVlbIsowgCIiiqLYsizzP8TyPw8NDut0ucRwzNzeHrutT39yAsiwJgoCXlxf6/T7T09Pkec78/DwnJyesr68TBAHPz8/c3d29jWs2mwRBwNraGlVVYZom4/GYxcVFqqpC13WOoyVmZmaYm3vCtm3yPGd1dZXxeIzjOAyHQxYWFqjrmqWlpbdNVEph2zZhGNJut7+5gIlPQFVVOI5DURR0Oh2iKGJ5eZk4jjEMgyRJ0HWdqqrwfZ/RaMTOzg5pmqJpGt1u97sW+L1p8M97ZRgGw+EQz/O4ublBKUVRFG9PttFokGXZ2/F0HIc8zz+7/olpRVFg2zZKKQzDYL6t0+12p7a2tqaW5jyUUliWhVKKRqNBHMc0m03G4zGtVuuz65+Y9rp4y7Ioy5K/ev/erb/8+vvUa/9r9H2fMAyxbZvhcPh5lX8QQylFu93m/v4eTdOoqoqjo6O6LEtub29J05Rms8nV1RWtVgulFK1WiyzLPuQe/myapmkMBgMsyyJJEkzTpCxLfN8nSRJc12UwGGAYBnEcv43TNO3/8Q14fn6m3W6Tpime55FlGbu7u1MbGxtTP/4wSxAEeJ5HWZY0Gg3yPMc0TfI8xzC++o/6zzEeHh6o65owDLm+vqbZbLK/v19blsWXoz/Z3NwkDEPiOObq6oooijg/P6fT6fDw8PDZ9QshhBBCCCGEEEIIIYQQQgghhBBCCCGEEEIIIYQQQgjxzt8x87FEXpAMHwAAAABJRU5ErkJggg=="
+  }
+ ]
+}
