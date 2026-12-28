@@ -1,8 +1,41 @@
 {
   "format": 1,
-  "manifestVersion": 1798453667,
-  "expiresAt": 1814005667,
+  "manifestVersion": 1798495915,
+  "expiresAt": 1814047915,
   "cosmetics": [
+    {
+      "id": "adventurer_belt",
+      "name": {
+        "en_us": "Adventurer belt",
+        "es_es": "Cintur\u00f3n de aventurero",
+        "es_mx": "Cintur\u00f3n de aventurero"
+      },
+      "category": "WAIST",
+      "rarity": "RARE",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "6aaa4092520ed119b700916eb62bbafcf3207f1193ff2938e58d01ead5a6c96e",
+        "size": 17269
+      },
+      "texture": {
+        "sha256": "773770f74cedefbdad94b2e74d903c2c30e987a4f9ac63ae768dfc08c3e2c288",
+        "size": 1130
+      },
+      "tint": {
+        "default": "#8A5A34",
+        "palette": [
+          "#8A5A34",
+          "#3A3A42",
+          "#B03A2E",
+          "#4F7F4A",
+          "#3F68B0",
+          "#D9C29A"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
     {
       "id": "airplane_emote",
       "name": {
@@ -135,6 +168,39 @@
           "#7FD1C4",
           "#D98AB0",
           "#F2F2F2"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "archdemon_tail",
+      "name": {
+        "en_us": "Archdemon tail",
+        "es_es": "Cola de archidemonio",
+        "es_mx": "Cola de archidemonio"
+      },
+      "category": "WAIST",
+      "rarity": "LEGENDARY",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "b8e36b0d2796515e3175f8c9af9b9db946d9dee36f7fc3a8684b548f832f8c7d",
+        "size": 44394
+      },
+      "texture": {
+        "sha256": "dbaa3cf181b29a001db4d937713c2bed124350117b8e3d0270653da152d9f800",
+        "size": 3241
+      },
+      "tint": {
+        "default": "#C01825",
+        "palette": [
+          "#C01825",
+          "#34323E",
+          "#7C2FC4",
+          "#E8E4E4",
+          "#2566C8",
+          "#E0559A"
         ],
         "free": true,
         "glow": true
@@ -440,6 +506,39 @@
       }
     },
     {
+      "id": "bunny_tail",
+      "name": {
+        "en_us": "Bunny tail",
+        "es_es": "Cola de conejo",
+        "es_mx": "Cola de conejo"
+      },
+      "category": "WAIST",
+      "rarity": "UNCOMMON",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "5414cb4d31f30979019e43bd9b937fe1e9f59d25f651bdde3c556731e8217c20",
+        "size": 5407
+      },
+      "texture": {
+        "sha256": "d63bc140af52df9189ae8da3437a5e18d73b843e3ab459247137e4d315c277b5",
+        "size": 617
+      },
+      "tint": {
+        "default": "#FFFFFF",
+        "palette": [
+          "#FFFFFF",
+          "#F7B6CF",
+          "#B98A62",
+          "#8C8FA3",
+          "#33333D",
+          "#BFE3F7"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
       "id": "cargo_pants",
       "name": {
         "en_us": "Cargo pants",
@@ -526,6 +625,72 @@
       }
     },
     {
+      "id": "cat_tail",
+      "name": {
+        "en_us": "Cat tail",
+        "es_es": "Cola de gato",
+        "es_mx": "Cola de gato"
+      },
+      "category": "WAIST",
+      "rarity": "UNCOMMON",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "223077ea38145661de616e5147576a1b4ad44e62c4761f6124aa75fddfbe206e",
+        "size": 22820
+      },
+      "texture": {
+        "sha256": "31fe93336c5841db0b63e70af89567367e263fdd18a83c5f60ae6beb73d1a67c",
+        "size": 868
+      },
+      "tint": {
+        "default": "#F09A3E",
+        "palette": [
+          "#F09A3E",
+          "#3A3A42",
+          "#F4F4F4",
+          "#8C8FA3",
+          "#8A5A3A",
+          "#F28CB8"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "champion_belt",
+      "name": {
+        "en_us": "Champion belt",
+        "es_es": "Cintur\u00f3n de campe\u00f3n",
+        "es_mx": "Cintur\u00f3n de campe\u00f3n"
+      },
+      "category": "WAIST",
+      "rarity": "EPIC",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "2deee4292ab0914b3fcb1927245d0222253b23ef968d2c0b4052a9dc85601e1c",
+        "size": 3604
+      },
+      "texture": {
+        "sha256": "045b59835163ee396bb5abb5ea70f6b317f57ff3a622db0db307b808c552f9cf",
+        "size": 1296
+      },
+      "tint": {
+        "default": "#3A3A42",
+        "palette": [
+          "#3A3A42",
+          "#8E1F2B",
+          "#22468E",
+          "#2E7A46",
+          "#6B3FA0",
+          "#F2F2F2"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
       "id": "chicken_emote",
       "name": {
         "en_us": "Chicken",
@@ -584,6 +749,60 @@
         "sha256": "ba04f531df0c7a12124750d521add77c55b16a6432d653c5559c16680dbd9f50",
         "size": 83
       }
+    },
+    {
+      "id": "comet_catch_emote",
+      "name": {
+        "en_us": "Comet catch",
+        "es_es": "Atrapar un cometa",
+        "es_mx": "Atrapar un cometa"
+      },
+      "category": "EMOTE",
+      "rarity": "EPIC",
+      "anchor": "BODY",
+      "minFormat": 4,
+      "model": {
+        "sha256": "99771c853e7ab576cbdf2a2ac98034377b35f1dea2a3d90df1cbb12fe6e83fae",
+        "size": 55840
+      },
+      "texture": {
+        "sha256": "3c9183cac10fb0287fbbc73e76e2bc41a41407700a52835dfe41ebf340b4f4fb",
+        "size": 790
+      }
+    },
+    {
+      "id": "comet_guild_cape",
+      "name": {
+        "en_us": "Comet guild cape",
+        "es_es": "Capa del gremio del Cometa",
+        "es_mx": "Capa del gremio del Cometa"
+      },
+      "category": "BACK",
+      "rarity": "LEGENDARY",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "25ac685bc87d73aa2ab780e5feda6c0a173de7ce8813b1a73ec4838a8ff87343",
+        "size": 14052
+      },
+      "texture": {
+        "sha256": "27addba110ce810b49883fc21a09573ddce705426ffc8be400b9db93a4f14791",
+        "size": 2190
+      },
+      "tint": {
+        "default": "#3B3FA6",
+        "palette": [
+          "#3B3FA6",
+          "#7A2E8E",
+          "#1F7A74",
+          "#B3243A",
+          "#2A2C3A",
+          "#E9E6F6"
+        ],
+        "free": true,
+        "glow": true
+      },
+      "hideElytra": true
     },
     {
       "id": "cow_hat",
@@ -742,6 +961,72 @@
       }
     },
     {
+      "id": "demon_king_horns",
+      "name": {
+        "en_us": "Demon king horns",
+        "es_es": "Cuernos de rey demonio",
+        "es_mx": "Cuernos de rey demonio"
+      },
+      "category": "HEAD",
+      "rarity": "LEGENDARY",
+      "anchor": "HEAD",
+      "minFormat": 2,
+      "model": {
+        "sha256": "6a1bf604ec9acd664815b291291aadf04e039240cc6603192aa7175806ebb121",
+        "size": 7337
+      },
+      "texture": {
+        "sha256": "b33988614c144e5c3277ca33ef0156e401533b63ee1c1dee5831eb7b42049a70",
+        "size": 1495
+      },
+      "tint": {
+        "default": "#4A3548",
+        "palette": [
+          "#4A3548",
+          "#6B1420",
+          "#33333B",
+          "#4B2A6B",
+          "#D9CDB8",
+          "#1F4A4A"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "demon_tail",
+      "name": {
+        "en_us": "Demon tail",
+        "es_es": "Cola de demonio",
+        "es_mx": "Cola de demonio"
+      },
+      "category": "WAIST",
+      "rarity": "EPIC",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "c82bd62ca2569af8404fc34a4db4cd781e74481eb27cb9e349945d018ca2c022",
+        "size": 27241
+      },
+      "texture": {
+        "sha256": "a812f9369756d0837ca209d39a25f066fa891781897ae4df5ea2e9b861864d84",
+        "size": 1036
+      },
+      "tint": {
+        "default": "#D8202C",
+        "palette": [
+          "#D8202C",
+          "#3A3A44",
+          "#8E3FD8",
+          "#F06AA8",
+          "#2E7FE0",
+          "#F2F2F2"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
       "id": "denim_vest",
       "name": {
         "en_us": "Denim vest",
@@ -825,6 +1110,39 @@
       "texture": {
         "sha256": "007b946d424c4524f47286c5dc20c72512bf52a3af5c90267d06838c1f329df8",
         "size": 1210
+      }
+    },
+    {
+      "id": "dragon_tail",
+      "name": {
+        "en_us": "Dragon tail",
+        "es_es": "Cola de drag\u00f3n",
+        "es_mx": "Cola de drag\u00f3n"
+      },
+      "category": "WAIST",
+      "rarity": "LEGENDARY",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "b7319320cb82db3f49ad5ee792af1754e5fd1de49bc82bf9d392e408971c32ed",
+        "size": 29074
+      },
+      "texture": {
+        "sha256": "1417d9a8c7fad44ad6202c200447d5604f5de3d9e331c16e22862be21cc06093",
+        "size": 2925
+      },
+      "tint": {
+        "default": "#C22B30",
+        "palette": [
+          "#C22B30",
+          "#3C8F4A",
+          "#34343E",
+          "#3C74D8",
+          "#7D45C8",
+          "#F2F2F2"
+        ],
+        "free": true,
+        "glow": true
       }
     },
     {
@@ -960,6 +1278,38 @@
       "hideElytra": true
     },
     {
+      "id": "fire_cape",
+      "name": {
+        "en_us": "Fire cape",
+        "es_es": "Capa de fuego",
+        "es_mx": "Capa de fuego"
+      },
+      "category": "BACK",
+      "rarity": "LEGENDARY",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "094912361310471ab20bad3b2c728525381d01169bc7efd51315185c4c56c8c8",
+        "size": 85896
+      },
+      "texture": {
+        "sha256": "2626e4cdc475960ea1fc87bd18ac0590c0fdb20bcf7736b3a239d7ef6a0ac87d",
+        "size": 1318
+      },
+      "glow": {
+        "colors": [
+          "#FF8A2A",
+          "#FFC040"
+        ],
+        "cycle": 2,
+        "emissive": true,
+        "bloom": 0.35,
+        "radius": 1,
+        "pulse": 0
+      },
+      "hideElytra": true
+    },
+    {
       "id": "floral_blouse",
       "name": {
         "en_us": "Floral peasant blouse",
@@ -1010,6 +1360,39 @@
       "texture": {
         "sha256": "ba04f531df0c7a12124750d521add77c55b16a6432d653c5559c16680dbd9f50",
         "size": 83
+      }
+    },
+    {
+      "id": "flower_pot_hat",
+      "name": {
+        "en_us": "Potted plant",
+        "es_es": "Maceta con planta",
+        "es_mx": "Maceta con planta"
+      },
+      "category": "HEAD",
+      "rarity": "RARE",
+      "anchor": "HEAD",
+      "minFormat": 2,
+      "model": {
+        "sha256": "3c0c2560f9e02c115af5438dc544e381f77ac0110ca295e81580c2480eff3a5a",
+        "size": 27012
+      },
+      "texture": {
+        "sha256": "496615213f66fbfb486b702983d09e60685874cde91f1c87f1ae94ef60f364a9",
+        "size": 2568
+      },
+      "tint": {
+        "default": "#D4713F",
+        "palette": [
+          "#D4713F",
+          "#4F8FD6",
+          "#F2F2F2",
+          "#8A5FC8",
+          "#3F4350",
+          "#E3B23C"
+        ],
+        "free": true,
+        "glow": true
       }
     },
     {
@@ -1077,6 +1460,39 @@
         "free": true,
         "glow": true
       }
+    },
+    {
+      "id": "galaxy_cape",
+      "name": {
+        "en_us": "Galaxy cape",
+        "es_es": "Capa de galaxia",
+        "es_mx": "Capa de galaxia"
+      },
+      "category": "BACK",
+      "rarity": "LEGENDARY",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "e2c56debe5f2f56e4f4f1ef50b8c56a565a20e9d88a2a68d1a76db327547de6b",
+        "size": 39547
+      },
+      "texture": {
+        "sha256": "b8e99ed223276dc76bf2c1631fabce7ca390b012acf886b2d3715d7b6cd8a450",
+        "size": 1989
+      },
+      "glow": {
+        "colors": [
+          "#7A5CFF",
+          "#D86BFF",
+          "#5CA8FF"
+        ],
+        "cycle": 6,
+        "emissive": true,
+        "bloom": 0.25,
+        "radius": 1,
+        "pulse": 0
+      },
+      "hideElytra": true
     },
     {
       "id": "ghost_buddy",
@@ -1212,6 +1628,46 @@
         "palette": [],
         "free": true,
         "glow": true
+      }
+    },
+    {
+      "id": "guild_salute_emote",
+      "name": {
+        "en_us": "Guild salute",
+        "es_es": "Saludo del gremio",
+        "es_mx": "Saludo del gremio"
+      },
+      "category": "EMOTE",
+      "rarity": "LEGENDARY",
+      "anchor": "BODY",
+      "minFormat": 4,
+      "model": {
+        "sha256": "21ea9d5d2204eb405d4abd3f5f0606a23051b18c5918549bca4d9cdda8322d55",
+        "size": 37108
+      },
+      "texture": {
+        "sha256": "fc43329232fe6b35729573c530c4354a90151b6ef647c2df40530e4026af2d04",
+        "size": 547
+      }
+    },
+    {
+      "id": "guild_toast_emote",
+      "name": {
+        "en_us": "Guild toast",
+        "es_es": "Brindis del gremio",
+        "es_mx": "Brindis del gremio"
+      },
+      "category": "EMOTE",
+      "rarity": "RARE",
+      "anchor": "BODY",
+      "minFormat": 4,
+      "model": {
+        "sha256": "76eb960625d8243583774289782b1a77ad5c6b9a03b10160f5badc67622b7dba",
+        "size": 24116
+      },
+      "texture": {
+        "sha256": "00a2c0bee302e2f0202c7215e6bbc5916b426057817dfc78b91725d45d6c4398",
+        "size": 948
       }
     },
     {
@@ -1360,6 +1816,40 @@
         "sha256": "314d7f8b1e809aacf71c51ec3e2440a9971d4523dd994256f91ce06e1427872e",
         "size": 1575
       }
+    },
+    {
+      "id": "ice_cape",
+      "name": {
+        "en_us": "Ice cape",
+        "es_es": "Capa de hielo",
+        "es_mx": "Capa de hielo"
+      },
+      "category": "BACK",
+      "rarity": "EPIC",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "9df9ec79b516039b921a0589f233bf50dd9093623a286a6cd79dd7d75924c3de",
+        "size": 51673
+      },
+      "texture": {
+        "sha256": "a351d6da622cebd0c9a293cff69595c47cf64ce081f3ed182673172ba200dacf",
+        "size": 1884
+      },
+      "tint": {
+        "default": "#8FD8FF",
+        "palette": [
+          "#8FD8FF",
+          "#B79CFF",
+          "#7FF0D0",
+          "#FF9CC8",
+          "#5C8CF0",
+          "#F2F2F2"
+        ],
+        "free": true,
+        "glow": true
+      },
+      "hideElytra": true
     },
     {
       "id": "ice_skating_emote",
@@ -1541,6 +2031,40 @@
       }
     },
     {
+      "id": "leaf_cape",
+      "name": {
+        "en_us": "Leaf cape",
+        "es_es": "Capa de hojas",
+        "es_mx": "Capa de hojas"
+      },
+      "category": "BACK",
+      "rarity": "RARE",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "18d5a03b0d6469aa1261c0cc3ec0f6d41a161deb7c2eb21ec96f0109e81446ed",
+        "size": 28935
+      },
+      "texture": {
+        "sha256": "56a306aa5edd11d6039846733ec78335a56a53fc6a36ed850daaa39ea8ae4e04",
+        "size": 2282
+      },
+      "tint": {
+        "default": "#5FB03E",
+        "palette": [
+          "#5FB03E",
+          "#E0762C",
+          "#C9362E",
+          "#F2B93A",
+          "#F29AC0",
+          "#4FA8A0"
+        ],
+        "free": true,
+        "glow": true
+      },
+      "hideElytra": true
+    },
+    {
       "id": "magic_carpet_emote",
       "name": {
         "en_us": "Magic carpet",
@@ -1592,6 +2116,39 @@
       }
     },
     {
+      "id": "metal_bucket_hat",
+      "name": {
+        "en_us": "Metal bucket",
+        "es_es": "Balde en la cabeza",
+        "es_mx": "Balde en la cabeza"
+      },
+      "category": "HEAD",
+      "rarity": "UNCOMMON",
+      "anchor": "HEAD",
+      "minFormat": 2,
+      "model": {
+        "sha256": "dea0fa586430c59a9fe6202f24bc8cb99ea4a924b385d883469792e3ec80a3a0",
+        "size": 8932
+      },
+      "texture": {
+        "sha256": "340cac49b7ae3b7bc889b102c76a69b29296a2d687a6147c98d9f795a01d2eb5",
+        "size": 2076
+      },
+      "tint": {
+        "default": "#C9D2DC",
+        "palette": [
+          "#C9D2DC",
+          "#F2C230",
+          "#D8343A",
+          "#3E8FE0",
+          "#4FB45A",
+          "#F08AB4"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
       "id": "moonwalk_emote",
       "name": {
         "en_us": "Moonwalk",
@@ -1612,6 +2169,39 @@
       }
     },
     {
+      "id": "nine_fox_tails",
+      "name": {
+        "en_us": "Nine fox tails",
+        "es_es": "Nueve colas de zorro",
+        "es_mx": "Nueve colas de zorro"
+      },
+      "category": "WAIST",
+      "rarity": "LEGENDARY",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "edfbf8f9e473427dd5dc6b9d1a0b1a52ea18fe880de8587507ac14de93af36b4",
+        "size": 106959
+      },
+      "texture": {
+        "sha256": "3c28650da27d40748791007528cbee06252f67b3c5117affdd3d3d7bb22cf3eb",
+        "size": 2204
+      },
+      "tint": {
+        "default": "#F0661E",
+        "palette": [
+          "#F0661E",
+          "#F4F4F4",
+          "#3A3A46",
+          "#D22B3A",
+          "#F2B233",
+          "#7C5BE8"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
       "id": "ninja_emote",
       "name": {
         "en_us": "Ninja run",
@@ -1629,6 +2219,46 @@
       "texture": {
         "sha256": "99ef15addfe3ffb5ef0d8a217d1ffc1ecad4151d6b17bab518e4e004766c0733",
         "size": 619
+      }
+    },
+    {
+      "id": "orbit_crown",
+      "name": {
+        "en_us": "Orbit crown",
+        "es_es": "Corona de \u00f3rbitas",
+        "es_mx": "Corona de \u00f3rbitas"
+      },
+      "category": "HEAD",
+      "rarity": "EPIC",
+      "anchor": "HEAD",
+      "minFormat": 1,
+      "model": {
+        "sha256": "78f9ad2ca5d2fee7ab774a645158894b40ca05bb9ca260968ca3ef6fb0429db6",
+        "size": 14527
+      },
+      "texture": {
+        "sha256": "a8bb4629b82caee0f9b3d5c8c2a4930ab990aa8ea53a762116b197c53f98dd80",
+        "size": 1234
+      }
+    },
+    {
+      "id": "peacock_tail",
+      "name": {
+        "en_us": "Peacock tail",
+        "es_es": "Cola de pavo real",
+        "es_mx": "Cola de pavo real"
+      },
+      "category": "WAIST",
+      "rarity": "LEGENDARY",
+      "anchor": "BODY",
+      "minFormat": 1,
+      "model": {
+        "sha256": "5bc4e412d453bc6733992cf6bb7468859164c955f53b31e40a0c2a98610c0fd2",
+        "size": 59286
+      },
+      "texture": {
+        "sha256": "a550da07ca873104dca6913f277b1c510a16d0ece6f48b52e74402549290cc55",
+        "size": 1364
       }
     },
     {
@@ -1665,6 +2295,39 @@
       }
     },
     {
+      "id": "pony_tail",
+      "name": {
+        "en_us": "Pony tail",
+        "es_es": "Cola de pony",
+        "es_mx": "Cola de pony"
+      },
+      "category": "WAIST",
+      "rarity": "RARE",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "85acb01456e52b2aa3580895fc223b1fc60b223f4e3c9963ebf8ba9a15b24155",
+        "size": 53212
+      },
+      "texture": {
+        "sha256": "fde0124afb0c1cb0f1fc63ab623c68debbd1602e7bf57b11261533bc28eb4638",
+        "size": 3178
+      },
+      "tint": {
+        "default": "#8A5230",
+        "palette": [
+          "#8A5230",
+          "#2E2B30",
+          "#F2D58A",
+          "#F4F4F4",
+          "#F078B4",
+          "#7A5BE0"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
       "id": "puffer_jacket",
       "name": {
         "en_us": "Puffer jacket",
@@ -1695,6 +2358,59 @@
         ],
         "free": true,
         "glow": true
+      }
+    },
+    {
+      "id": "raccoon_tail",
+      "name": {
+        "en_us": "Raccoon tail",
+        "es_es": "Cola de mapache",
+        "es_mx": "Cola de mapache"
+      },
+      "category": "WAIST",
+      "rarity": "RARE",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "25b22ce81679fe154a378ec3e38b3d76ba56941f3d50d2c8fad906b6eaed2ec8",
+        "size": 23317
+      },
+      "texture": {
+        "sha256": "7e16119d66c15e56be761cb990f6f1ffda0afdc4073aec7c7b786af5259485c0",
+        "size": 2132
+      },
+      "tint": {
+        "default": "#A9A9B4",
+        "palette": [
+          "#A9A9B4",
+          "#E0702E",
+          "#C79A6B",
+          "#F28CB8",
+          "#6FA8E8",
+          "#7FC26A"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "rainbow_pony_tail",
+      "name": {
+        "en_us": "Rainbow pony tail",
+        "es_es": "Cola de pony arco\u00edris",
+        "es_mx": "Cola de pony arco\u00edris"
+      },
+      "category": "WAIST",
+      "rarity": "EPIC",
+      "anchor": "BODY",
+      "minFormat": 1,
+      "model": {
+        "sha256": "85acb01456e52b2aa3580895fc223b1fc60b223f4e3c9963ebf8ba9a15b24155",
+        "size": 53212
+      },
+      "texture": {
+        "sha256": "b50606d1f6981ecb95fd74509f04fe40a5a94457ef3d8081c5aecdc8c89b1bbf",
+        "size": 4445
       }
     },
     {
@@ -1804,6 +2520,40 @@
       }
     },
     {
+      "id": "royal_cape",
+      "name": {
+        "en_us": "Royal ermine cape",
+        "es_es": "Capa real de armi\u00f1o",
+        "es_mx": "Capa real de armi\u00f1o"
+      },
+      "category": "BACK",
+      "rarity": "LEGENDARY",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "0ba8633030e21fda48e4f0ff13aeb4881c3be9d043383413d4a27ae9386fc249",
+        "size": 14027
+      },
+      "texture": {
+        "sha256": "b157f15565e5dbb0b8117f349eaba4ed3ad1430e718509e4cb118357dab68836",
+        "size": 2646
+      },
+      "tint": {
+        "default": "#B3182E",
+        "palette": [
+          "#B3182E",
+          "#5B2A9D",
+          "#1F4FB8",
+          "#1C7F4B",
+          "#26262E",
+          "#E9E2F5"
+        ],
+        "free": true,
+        "glow": true
+      },
+      "hideElytra": true
+    },
+    {
       "id": "royal_crown",
       "name": {
         "en_us": "Royal crown",
@@ -1870,6 +2620,69 @@
       }
     },
     {
+      "id": "rune_circle",
+      "name": {
+        "en_us": "Rune circle",
+        "es_es": "C\u00edrculo de runas",
+        "es_mx": "C\u00edrculo de runas"
+      },
+      "category": "BACK",
+      "rarity": "LEGENDARY",
+      "anchor": "BODY",
+      "minFormat": 3,
+      "model": {
+        "sha256": "8d2ae6ec0e81322e7dea61bf4213c89d10332f14928a54f69a86e2a9f8a102c9",
+        "size": 18837
+      },
+      "texture": {
+        "sha256": "4c8b906417ad38eb585949bc1f3b8bb4419e365f52faa43e8ba7ad958e418a52",
+        "size": 1079
+      },
+      "glow": {
+        "colors": [
+          "#5CE0D6"
+        ],
+        "cycle": 4,
+        "emissive": true,
+        "bloom": 0,
+        "radius": 0.8,
+        "pulse": 3
+      },
+      "tint": {
+        "default": "#5CE0D6",
+        "palette": [
+          "#5CE0D6",
+          "#FFCE54",
+          "#B98CFF",
+          "#FF7A8C",
+          "#6FB4FF",
+          "#FFFFFF"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "rune_spell_emote",
+      "name": {
+        "en_us": "Rune spell",
+        "es_es": "Hechizo de runas",
+        "es_mx": "Hechizo de runas"
+      },
+      "category": "EMOTE",
+      "rarity": "EPIC",
+      "anchor": "BODY",
+      "minFormat": 4,
+      "model": {
+        "sha256": "5957b7461a5ffb1facd56fe87072a78f8d8a7ca95d08f7b26d9ebae852cfff59",
+        "size": 52172
+      },
+      "texture": {
+        "sha256": "ec65cd7e53b8e32f6e0fa6c2c5c9a75421e637f836b51e4491ae8edac12039a4",
+        "size": 1141
+      }
+    },
+    {
       "id": "scarf",
       "name": {
         "en_us": "Knitted scarf",
@@ -1900,6 +2713,92 @@
         ],
         "free": true,
         "glow": true
+      }
+    },
+    {
+      "id": "scorpion_tail",
+      "name": {
+        "en_us": "Scorpion tail",
+        "es_es": "Cola de escorpi\u00f3n",
+        "es_mx": "Cola de escorpi\u00f3n"
+      },
+      "category": "WAIST",
+      "rarity": "EPIC",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "b49296759430b8aedff91193f6135d3518459d8a2ef562ba0eb9869317dbfe3a",
+        "size": 30685
+      },
+      "texture": {
+        "sha256": "09feb90cf2e734cab3811dececa0849c897e1992eb564822cf0559ccdc313c53",
+        "size": 2452
+      },
+      "tint": {
+        "default": "#5B3A6E",
+        "palette": [
+          "#5B3A6E",
+          "#B5522A",
+          "#3A3A44",
+          "#C9A05A",
+          "#2F7F6A",
+          "#C02838"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "shark_tail",
+      "name": {
+        "en_us": "Shark tail",
+        "es_es": "Cola de tibur\u00f3n",
+        "es_mx": "Cola de tibur\u00f3n"
+      },
+      "category": "WAIST",
+      "rarity": "RARE",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "4b92d88cff3bf55e4a1461f2db7eab00d617d1ecfba284bfd0dc477ab6487315",
+        "size": 23195
+      },
+      "texture": {
+        "sha256": "139124e878c7f535917a9ca2281a3304461823e75455be13cc48cb8b81a6c063",
+        "size": 1969
+      },
+      "tint": {
+        "default": "#6F8FB0",
+        "palette": [
+          "#6F8FB0",
+          "#3E4652",
+          "#4FB7C9",
+          "#F28CB8",
+          "#8A5FC8",
+          "#E0702E"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "shoulder_rainbow",
+      "name": {
+        "en_us": "Shoulder rainbow",
+        "es_es": "Arco\u00edris de hombro a hombro",
+        "es_mx": "Arco\u00edris de hombro a hombro"
+      },
+      "category": "SHOULDER",
+      "rarity": "LEGENDARY",
+      "anchor": "BODY",
+      "minFormat": 1,
+      "model": {
+        "sha256": "ef923fa3f345181968f67706c871a026b938d22855a10030c88fea9b9f751ff1",
+        "size": 40491
+      },
+      "texture": {
+        "sha256": "520dbbd903f46d04657488f2b1c4c53699d0073791dc3f74de0a41d69743a398",
+        "size": 858
       }
     },
     {
@@ -2062,6 +2961,214 @@
       }
     },
     {
+      "id": "snow_fox_tails",
+      "name": {
+        "en_us": "Three snow fox tails",
+        "es_es": "Tres colas de zorro de nieve",
+        "es_mx": "Tres colas de zorro de nieve"
+      },
+      "category": "WAIST",
+      "rarity": "EPIC",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "dad149b0fba4f6aec6c6edeb8e0ebb1479405af1f99fb055ae05f60487836c3b",
+        "size": 59117
+      },
+      "texture": {
+        "sha256": "048e068fdccd950c7d424acddf50c7a46698e2557b36b631d32f7cb982473740",
+        "size": 2654
+      },
+      "tint": {
+        "default": "#F6F6FA",
+        "palette": [
+          "#F6F6FA",
+          "#F2C9DA",
+          "#8C8FA3",
+          "#33333D",
+          "#F07A24",
+          "#A9D8F0"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "spellbook_belt",
+      "name": {
+        "en_us": "Spellbook belt",
+        "es_es": "Cintur\u00f3n con grimorio",
+        "es_mx": "Cintur\u00f3n con grimorio"
+      },
+      "category": "WAIST",
+      "rarity": "RARE",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "6083e634d09f07453df9d63ed13cf188ccddfdf4622af0c108829acd0f8753bf",
+        "size": 11514
+      },
+      "texture": {
+        "sha256": "0d2365ca277acc3fb0c6e939604b830d447b2a00b1aa25a1a58a38c8d3aa126e",
+        "size": 1788
+      },
+      "tint": {
+        "default": "#3B3FA6",
+        "palette": [
+          "#3B3FA6",
+          "#8A2F3C",
+          "#2F7A56",
+          "#6B35C9",
+          "#3A3A46",
+          "#C98A3A"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "spirit_fox_tails",
+      "name": {
+        "en_us": "Five spirit fox tails",
+        "es_es": "Cinco colas de zorro espiritual",
+        "es_mx": "Cinco colas de zorro espiritual"
+      },
+      "category": "WAIST",
+      "rarity": "LEGENDARY",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "43240fdb1466bc95af655bf81d95b24800162e0465df022a716f1b8a5b7a76d8",
+        "size": 107899
+      },
+      "texture": {
+        "sha256": "f606b27a47cd07d7cbc15f4e80d22b9ff6606adae2774de44ba1cc9341e6a80a",
+        "size": 1744
+      },
+      "glow": {
+        "colors": [
+          "#3FA9FF"
+        ],
+        "cycle": 4,
+        "emissive": true,
+        "bloom": 0.35,
+        "radius": 1,
+        "pulse": 3
+      },
+      "tint": {
+        "default": "#3FA9FF",
+        "palette": [
+          "#3FA9FF",
+          "#B45CFF",
+          "#FF7A2E",
+          "#4FE08A",
+          "#FF5AA0",
+          "#FFD24A"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "sprout_2d_hat",
+      "name": {
+        "en_us": "Flat sprout",
+        "es_es": "Plantita 2D",
+        "es_mx": "Plantita 2D"
+      },
+      "category": "HEAD",
+      "rarity": "UNCOMMON",
+      "anchor": "HEAD",
+      "minFormat": 3,
+      "model": {
+        "sha256": "27c01bcf71c4aa9c25082931d53c2b8c227b942ffba96e516b20ae124766bae5",
+        "size": 14588
+      },
+      "texture": {
+        "sha256": "34219b0c06fae4936f61c8ae3f6b2502c2b6e48014ddeeaf85b408b28a31c616",
+        "size": 310
+      },
+      "tint": {
+        "default": "#6CC644",
+        "palette": [
+          "#6CC644",
+          "#E0587A",
+          "#F2B233",
+          "#E8783A",
+          "#4FB7C9",
+          "#A56BEB"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "sprout_hat",
+      "name": {
+        "en_us": "Little sprout",
+        "es_es": "Plantita",
+        "es_mx": "Plantita"
+      },
+      "category": "HEAD",
+      "rarity": "UNCOMMON",
+      "anchor": "HEAD",
+      "minFormat": 2,
+      "model": {
+        "sha256": "6c1d6c7819bf7d951206ecaeed986eadb9f6c62b407380fcb5b3ce3b3e7f2785",
+        "size": 18724
+      },
+      "texture": {
+        "sha256": "290789527d5ce18dbcc2833658f1a1c67717ed873eb00352694a186af83deef2",
+        "size": 551
+      },
+      "tint": {
+        "default": "#6CC644",
+        "palette": [
+          "#6CC644",
+          "#E0587A",
+          "#F2B233",
+          "#E8783A",
+          "#4FB7C9",
+          "#A56BEB"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "star_moth_buddy",
+      "name": {
+        "en_us": "Star moth",
+        "es_es": "Polilla estelar",
+        "es_mx": "Polilla estelar"
+      },
+      "category": "SHOULDER",
+      "rarity": "EPIC",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "5dd9e4916be51e19d8b8ec7fcc15f180420fbed303004943f77bdf47d4ca44f2",
+        "size": 29126
+      },
+      "texture": {
+        "sha256": "693fab3b10456cc8bbee5ef8293634fd40a7c92e70b59d7212c81be6d4dccbbc",
+        "size": 871
+      },
+      "tint": {
+        "default": "#7C74E8",
+        "palette": [
+          "#7C74E8",
+          "#3FBFB4",
+          "#E8729E",
+          "#F2A03D",
+          "#5C9CF0",
+          "#EDEBFA"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
       "id": "striped_tee",
       "name": {
         "en_us": "Striped tee",
@@ -2178,7 +3285,8 @@
       "texture": {
         "sha256": "2b0aaaaf8166451a39ebe6f1654a884ea1041af8883614c1cefccab6f52a7ba5",
         "size": 1734
-      }
+      },
+      "hideElytra": true
     },
     {
       "id": "tank_top",
@@ -2257,6 +3365,39 @@
       "texture": {
         "sha256": "53eb5a06937c6a1935aab3f7683902976d490b2a8b785a0e14b04f41b4614fe7",
         "size": 251
+      }
+    },
+    {
+      "id": "traffic_cone_hat",
+      "name": {
+        "en_us": "Traffic cone",
+        "es_es": "Cono de tr\u00e1fico",
+        "es_mx": "Cono de tr\u00e1fico"
+      },
+      "category": "HEAD",
+      "rarity": "UNCOMMON",
+      "anchor": "HEAD",
+      "minFormat": 2,
+      "model": {
+        "sha256": "c3da1f06cf202a90f2acd5732ca1bdffab1efc152ce1daa410b84de8cca28a3f",
+        "size": 8399
+      },
+      "texture": {
+        "sha256": "804380da405b0b906398ede1f3324e3842bc77e85a5946e6bbf6cb2cea425ae2",
+        "size": 1759
+      },
+      "tint": {
+        "default": "#FF6A1F",
+        "palette": [
+          "#FF6A1F",
+          "#F2D22E",
+          "#3FA9F5",
+          "#5BC94C",
+          "#E0457B",
+          "#3A3A46"
+        ],
+        "free": true,
+        "glow": true
       }
     },
     {
@@ -2346,6 +3487,40 @@
       }
     },
     {
+      "id": "vampire_cape",
+      "name": {
+        "en_us": "Vampire cape",
+        "es_es": "Capa de vampiro",
+        "es_mx": "Capa de vampiro"
+      },
+      "category": "BACK",
+      "rarity": "EPIC",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "c67260742d4968f530f9956dc8b31d0c205bb1cb74f9bfeaa4cdb3154a924d40",
+        "size": 14843
+      },
+      "texture": {
+        "sha256": "a07c34bedabf3667d4bbf588e0e9705753757359033c2f3ebefc1d4469ad5af5",
+        "size": 2185
+      },
+      "tint": {
+        "default": "#30303A",
+        "palette": [
+          "#30303A",
+          "#4A1F6B",
+          "#1F3A6B",
+          "#5A1420",
+          "#2A4F3A",
+          "#E6E6EE"
+        ],
+        "free": true,
+        "glow": true
+      },
+      "hideElytra": true
+    },
+    {
       "id": "wave_emote",
       "name": {
         "en_us": "Wave",
@@ -2426,6 +3601,39 @@
           "#1F8A57",
           "#3A3A46",
           "#E9E9F2"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "wolf_tail",
+      "name": {
+        "en_us": "Wolf tail",
+        "es_es": "Cola de lobo",
+        "es_mx": "Cola de lobo"
+      },
+      "category": "WAIST",
+      "rarity": "RARE",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "b53cfefefe9038cb9566c52efc81b489d4b368ddd8707387326e25768ff53e79",
+        "size": 19452
+      },
+      "texture": {
+        "sha256": "abd29c8d8ca99566ed1bd51135f22545f4cb478972ca3db36fd04eec080b6291",
+        "size": 2188
+      },
+      "tint": {
+        "default": "#9AA0AE",
+        "palette": [
+          "#9AA0AE",
+          "#3C3C46",
+          "#F4F4F4",
+          "#8A5A3A",
+          "#5C7FB8",
+          "#C0392B"
         ],
         "free": true,
         "glow": true
