@@ -1,0 +1,38 @@
+{
+  "name": {
+    "en_us": "Ki aura",
+    "es_es": "Aura de ki",
+    "es_mx": "Aura de ki"
+  },
+  "category": "AURA",
+  "rarity": "LEGENDARY",
+  "glow": {
+    "colors": [
+      "#FFD93B"
+    ],
+    "cycle": 4,
+    "emissive": true,
+    "bloom": 0,
+    "radius": 1,
+    "pulse": 0
+  },
+  "aura": {
+    "outline": 2.2,
+    "outlineStrength": 0.75,
+    "fill": 0.1
+  },
+  "tint": {
+    "default": "#FFD93B",
+    "palette": [
+      "#FFD93B",
+      "#3FC8FF",
+      "#FF3B30",
+      "#F4F6FF",
+      "#B04BFF",
+      "#5BEA4F",
+      "#FF7AC8"
+    ],
+    "free": true,
+    "glow": true
+  }
+}
