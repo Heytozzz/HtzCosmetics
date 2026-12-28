@@ -1,11 +1,13 @@
 package com.heytozzz.htzcosmetics.client;
 
 import com.heytozzz.htzcosmetics.HtzCosmetics;
+import com.heytozzz.htzcosmetics.client.render.AnimatedTextures;
 import com.heytozzz.htzcosmetics.client.render.AuraModel;
 import com.heytozzz.htzcosmetics.core.manifest.Glow;
 import com.heytozzz.htzcosmetics.core.model.ModelParser;
 import com.heytozzz.htzcosmetics.client.render.BakedCosmetic;
 import com.heytozzz.htzcosmetics.client.render.CosmeticBaker;
+import com.heytozzz.htzcosmetics.client.render.PixelTexture;
 import com.heytozzz.htzcosmetics.client.render.TintCache;
 import com.heytozzz.htzcosmetics.core.source.CosmeticSource;
 import com.heytozzz.htzcosmetics.core.AssetCheck;
@@ -18,8 +20,6 @@ import com.heytozzz.htzcosmetics.core.model.CosmeticModel;
 import com.heytozzz.htzcosmetics.core.png.DecodedImage;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
@@ -124,7 +124,12 @@ public final class CosmeticLibrary {
                             source.asset(def.model().sha256(), def.model().size()), def.model());
                         ModelParser.checkAnchors(model, def.category());
                         DecodedImage image = AssetCheck.texture(
-                            source.asset(def.texture().sha256(), def.texture().size()), def.texture());
+                            source.asset(def.texture().sha256(), def.texture().size()), def.texture(),
+                            def.textureAnimation());
+                        if (def.textureAnimation() != null && (long) def.textureAnimation().frameHeight()
+                            * model.textureWidth() != (long) image.width() * model.textureHeight()) {
+                            throw new ValidationException("texture frames do not match the model's texture size");
+                        }
                         prepared.add(new Prepared(def, model, image));
                     } catch (Exception e) {
                         HtzCosmetics.LOGGER.warn("Ignoring cosmetic '{}': {}", def.id(), e.getMessage());
@@ -141,7 +146,6 @@ public final class CosmeticLibrary {
 
     /** Render thread. */
     private void install(Manifest m, List<Prepared> prepared) {
-        TextureManager textures = Minecraft.getInstance().getTextureManager();
         Map<String, BakedCosmetic> next = new HashMap<>();
         Map<String, ResourceLocation> uploadedBySha = new HashMap<>();
         Map<ResourceLocation, Boolean> translucentByTexture = new HashMap<>();
@@ -150,34 +154,47 @@ public final class CosmeticLibrary {
             try {
                 CosmeticDefinition def = p.definition();
                 Glow glow = def.glow();
-                double bloomRadius = glow != null && glow.bloom() > 0 ? glow.radius() : 0;
                 AuraModel.Geometry aura = def.aura() != null ? AuraModel.geometry() : null;
                 if (p.model() == null) {
                     // Framed like a player: about 32 pixels tall around the body's middle.
-                    next.put(def.id(), new BakedCosmetic(def, null, List.of(), List.of(), null, false,
-                        new float[]{0, 8, 0}, 34, aura, null));
+                    next.put(def.id(), new BakedCosmetic(def, null, List.of(), null, false,
+                        new float[]{0, 8, 0}, 34, aura, null, null));
                     continue;
                 }
-                String sha = def.texture().sha256();
+                String sha = def.texture().sha256()
+                    + (def.textureAnimation() != null ? "_a" + Integer.toHexString(def.textureAnimation().hashCode()) : "");
                 ResourceLocation location = uploadedBySha.get(sha);
                 if (location == null) {
                     location = ResourceLocation.fromNamespaceAndPath(HtzCosmetics.MOD_ID, "cosmetic/" + sha);
                     String label = "htzcosmetics:" + p.definition().id();
-                    textures.register(location, new DynamicTexture(() -> label, toNativeImage(p.image())));
+                    if (def.textureAnimation() != null) {
+                        AnimatedTextures.register(location, label, p.image().argb(), p.image().width(),
+                            def.textureAnimation());
+                    } else {
+                        new PixelTexture(label, toNativeImage(p.image())).register(location);
+                    }
                     uploadedBySha.put(sha, location);
                     translucentByTexture.put(location, hasPartialAlpha(p.image()));
                 }
-                CosmeticBaker.Baked model = CosmeticBaker.bake(p.model(), def.anchor(), bloomRadius);
-                next.put(def.id(), new BakedCosmetic(def, model.main(), model.bloom(), p.model().animations(), location,
+                if (p.model().cubeCount() == 0) { // an emote that only moves the player: nothing to draw
+                    next.put(def.id(), new BakedCosmetic(def, null, p.model().animations(), null, false,
+                        new float[]{0, 8, 0}, 34, null, null, null));
+                    continue;
+                }
+                CosmeticBaker.Baked model = CosmeticBaker.bake(p.model(), def.anchor());
+                next.put(def.id(), new BakedCosmetic(def, model.main(), p.model().animations(), location,
                     translucentByTexture.get(location), model.center(), model.size(), aura,
-                    def.tint() != null ? p.image() : null));
+                    def.tint() != null ? p.image() : null, def.tint() != null ? p.model().tintMask() : null));
             } catch (Exception e) {
                 HtzCosmetics.LOGGER.warn("Ignoring cosmetic '{}': {}", p.definition().id(), e.toString());
             }
         }
 
         for (ResourceLocation old : registeredTextures) {
-            if (!uploadedBySha.containsValue(old)) textures.release(old);
+            if (!uploadedBySha.containsValue(old)) {
+                PixelTexture.release(old);
+                AnimatedTextures.forget(old);
+            }
         }
         registeredTextures.clear();
         registeredTextures.addAll(uploadedBySha.values());

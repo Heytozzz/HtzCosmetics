@@ -33,7 +33,9 @@ public final class CosmeticRenderUtil {
      * Brightness of each bloom layer, from the innermost (strongest) outwards. Layers add up (front and back faces
      * too), so these stay low: at "bloom": 1 the brightest spot reaches about the glow colour, not white.
      */
-    private static final float[] BLOOM_FALLOFF = {0.38F, 0.22F, 0.11F};
+    /** Strength of each cube's halo: neighbouring cubes overlap, so less than a single box's. */
+    private static final float CUBE_BLOOM = 0.7F;
+    private static final float[] HALF = new float[3]; // render thread only
     /** The aura's fill is drawn on both sides of each box, so each side gets half. */
     private static final float FILL_FACTOR = 0.3F;
     private static final int FULL_BRIGHT = LightTexture.FULL_BRIGHT;
@@ -71,6 +73,7 @@ public final class CosmeticRenderUtil {
             case RIGHT_ARM -> model.rightArm;
             case LEFT_LEG -> model.leftLeg;
             case RIGHT_LEG -> model.rightLeg;
+            case ROOT -> model.body; // only its visibility counts: a fixed piece follows the model root
         };
     }
 
@@ -79,35 +82,68 @@ public final class CosmeticRenderUtil {
         return (pose, anchor) -> {
             ModelPart part = anchorPart(model, anchor);
             if (!part.visible) return false;
-            AnchorTransform.apply(pose, model.root(), part);
+            if (anchor.fixed()) model.root().translateAndRotate(pose); // the player as a whole, not its parts
+            else AnchorTransform.apply(pose, model.root(), part);
             return true;
         };
     }
 
     /** True if the model has slim (3 pixel) arms; animation mods that hide the vanilla box count as wide. */
     public static boolean slimArms(PlayerModel model) {
-        List<ModelPart.Cube> cubes = ((ModelPartAccessor) (Object) model.rightArm).htzcosmetics$cubes();
-        return !cubes.isEmpty() && cubes.get(0).maxX - cubes.get(0).minX < 3.5F;
+        // Asked from the model itself: animation mods (Fresh Animations...) may replace the arm's boxes.
+        return ((com.heytozzz.htzcosmetics.mixin.PlayerModelAccessor) (Object) model).htzcosmetics$slim();
     }
 
     /**
      * Draws one cosmetic: its pieces (each on its own body part), its glow, and its aura.
      *
+     * @param seconds    clock for the glow's pulse and colour cycle
+     * @param clip       animation to pose the model with (null = rest pose)
+     * @param clipTime   seconds into {@code clip}; negative = rest pose (a "once" clip that has ended)
      * @param gui        true in menus (orthographic view), false in the world
      * @param silhouette draw a plain body under an aura (thumbnails, where no player is drawn)
      */
-    public static void draw(BakedCosmetic c, Integer color, PoseStack pose, AnchorPoser poser, GeometrySink sink,
-                            float seconds, AnimationClip.Trigger trigger, int light, int overlay, boolean slim,
+    private static void draw(BakedCosmetic c, Integer color, PoseStack pose, AnchorPoser poser, GeometrySink sink,
+                            float seconds, AnimationClip clip, float clipTime, int light, int overlay, boolean slim,
                             boolean gui, boolean silhouette) {
+        if (c.definition().category().isEmote()
+            && !com.heytozzz.htzcosmetics.client.ClientState.config().showEmoteProps) return; // only the player moves
         Glow glow = TintCache.glow(c, color);
-        if (c.main() != null) drawModel(c, TintCache.texture(c, color), glow, pose, poser, sink, seconds, trigger, light, overlay);
+        if (c.main() != null) {
+            drawModel(c, TintCache.texture(c, color), glow, pose, poser, sink, seconds, clip, clipTime, light, overlay,
+                gui);
+        }
         if (c.aura() != null && glow != null) {
             drawAura(c.aura().forArms(slim), c.definition().aura(), glow, pose, poser, sink, seconds, gui, silhouette);
         }
     }
 
-    /** One worn cosmetic and the colour its wearer chose (null = default). */
-    public record Worn(BakedCosmetic cosmetic, Integer color) {
+    /**
+     * One worn cosmetic, the colour its wearer chose (null = default) and its animation: {@code clip} at
+     * {@code clipTime} seconds (see {@link #draw}).
+     */
+    public record Worn(BakedCosmetic cosmetic, Integer color, AnimationClip clip, float clipTime) {
+        /** In a menu: the idle clip (an emote's own clip), repeating on the menu clock so it can always be seen. */
+        public static Worn preview(BakedCosmetic cosmetic, Integer color, float seconds) {
+            if (cosmetic.definition().category().isEmote()) {
+                AnimationClip clip = com.heytozzz.htzcosmetics.client.Emotes.clip(cosmetic);
+                return new Worn(cosmetic, color, clip, clip == null ? -1 : com.heytozzz.htzcosmetics.client.Emotes.menuTime(clip, seconds));
+            }
+            AnimationClip clip = CosmeticAnimator.choose(cosmetic, AnimationClip.Trigger.IDLE);
+            return new Worn(cosmetic, color, clip, clip == null ? 0 : seconds % clip.length());
+        }
+
+        /** In the world: the clip for what the player does, timed by the player's own tracker. */
+        public static Worn playing(BakedCosmetic cosmetic, Integer color, String id, AnimationClip.Trigger motion,
+                                   AnimationTracker tracker, float now) {
+            AnimationClip clip = CosmeticAnimator.choose(cosmetic, motion);
+            if (clip == null) {
+                if (tracker != null) tracker.elapsed(id, null, now); // so the next clip starts from its first frame
+                return new Worn(cosmetic, color, null, 0);
+            }
+            float elapsed = tracker == null ? now : tracker.elapsed(id, clip, now);
+            return new Worn(cosmetic, color, clip, clip.sampleTime(elapsed));
+        }
     }
 
     /**
@@ -115,49 +151,80 @@ public final class CosmeticRenderUtil {
      * the whole outfit shines, not only the body.
      */
     public static void drawWorn(List<Worn> worn, PoseStack pose, AnchorPoser poser, GeometrySink sink, float seconds,
-                                AnimationClip.Trigger trigger, int light, int overlay, boolean slim, boolean gui) {
+                                int light, int overlay, boolean slim, boolean gui) {
         for (Worn w : worn) {
-            draw(w.cosmetic(), w.color(), pose, poser, sink, seconds, trigger, light, overlay, slim, gui, false);
+            draw(w.cosmetic(), w.color(), pose, poser, sink, seconds, w.clip(), w.clipTime(), light, overlay, slim, gui,
+                false);
         }
         for (Worn aura : worn) {
             if (aura.cosmetic().aura() == null) continue;
             Glow glow = TintCache.glow(aura.cosmetic(), aura.color());
             if (glow == null) continue;
             for (Worn other : worn) {
-                if (other.cosmetic().main() != null) {
-                    glowAround(other.cosmetic(), aura.cosmetic().definition().aura(), glow, pose, poser, sink, seconds, gui);
+                // Not around the aura's own model (orbs, rings...): its glow already comes from the aura's "glow".
+                if (other != aura && other.cosmetic().main() != null) {
+                    glowAround(other, aura.cosmetic().definition().aura(), glow, pose, poser, sink, seconds, gui);
                 }
             }
         }
+        drawLate();
     }
 
-    /** The aura's glow panels behind each piece of another cosmetic (its box at rest). */
-    private static void glowAround(BakedCosmetic c, Aura aura, Glow glow, PoseStack pose, AnchorPoser poser,
+    /** The aura's glow panels behind each top-level bone of another cosmetic, following its animation. */
+    private static void glowAround(Worn worn, Aura aura, Glow glow, PoseStack pose, AnchorPoser poser,
                                    GeometrySink sink, float seconds, boolean gui) {
-        int bloom = glowColor(glow, seconds, glow.bloom());
-        int rim = glowColor(glow, seconds, aura.outlineStrength());
+        BakedCosmetic c = worn.cosmetic();
+        int bloom = glowColor(glow, seconds, glow.bloom() * CUBE_BLOOM);
+        int rim = glowColor(glow, seconds, aura.outlineStrength() * CUBE_BLOOM);
         float bloomWidth = (float) glow.radius() / 16.0F;
         float rimWidth = (float) aura.outline() / 16.0F;
         for (CosmeticBaker.Piece piece : c.main().pieces()) {
-            if (piece.half()[0] <= 0 && piece.half()[1] <= 0) continue;
-            float[] half = {piece.half()[0] / 16.0F, piece.half()[1] / 16.0F, piece.half()[2] / 16.0F};
+            if (piece.glows().isEmpty()) continue;
             pose.pushPose();
             if (poser.apply(pose, piece.anchor())) {
-                pose.translate(piece.center()[0] / 16.0F, piece.center()[1] / 16.0F, piece.center()[2] / 16.0F);
                 if (glow.bloom() > 0) {
-                    sink.draw(pose, glowPanel(GLOW_SOFT), (p, v) -> AuraGlow.write(p.last(), v, half, bloomWidth, gui, bloom));
+                    drawCubeGlows(c, worn.clip(), worn.clipTime(), piece, pose, sink, GLOW_SOFT, bloomWidth, bloom, true, gui);
                 }
                 if (aura.outline() > 0 && aura.outlineStrength() > 0) {
-                    sink.draw(pose, glowPanel(GLOW_RIM), (p, v) -> AuraGlow.write(p.last(), v, half, rimWidth, gui, rim));
+                    drawCubeGlows(c, worn.clip(), worn.clipTime(), piece, pose, sink, GLOW_RIM, rimWidth, rim, true, gui);
                 }
             }
             pose.popPose();
         }
     }
 
+    /**
+     * A soft glow around every cube of {@code piece}, faded with a round texture. Posed inside the (possibly deferred)
+     * draw, like the model: the bone parts are shared.
+     *
+     * @param behind false: frames around each face of the cube, which follow its real shape (the cosmetic's own
+     *               glow); true: a panel facing the camera behind each cube, which never covers what is next to it
+     *               (an aura's glow around clothing that lies on the body)
+     */
+    private static void drawCubeGlows(BakedCosmetic c, AnimationClip clip, float clipTime, CosmeticBaker.Piece piece,
+                                      PoseStack pose, GeometrySink sink, ResourceLocation texture, float width, int color,
+                                      boolean behind, boolean gui) {
+        List<CosmeticBaker.CubeGlow> glows = piece.glows();
+        ModelPart[] bones = c.main().bones();
+        glow(sink, pose, texture, gui, (p, vertices) -> {
+            CosmeticAnimator.pose(c, clip, clipTime);
+            for (CosmeticBaker.CubeGlow g : glows) {
+                p.pushPose();
+                for (int b : g.chain()) bones[b].translateAndRotate(p);
+                p.translate(g.center()[0] / 16.0F, g.center()[1] / 16.0F, g.center()[2] / 16.0F);
+                HALF[0] = g.half()[0] / 16.0F;
+                HALF[1] = g.half()[1] / 16.0F;
+                HALF[2] = g.half()[2] / 16.0F;
+                if (behind) AuraGlow.write(p.last(), vertices, HALF, width, gui, color);
+                else BoxGlow.write(p.last(), vertices, HALF, width, color);
+                p.popPose();
+            }
+        });
+    }
+
     private static void drawModel(BakedCosmetic c, ResourceLocation texture, Glow glow, PoseStack pose,
-                                  AnchorPoser poser, GeometrySink sink, float seconds, AnimationClip.Trigger trigger,
-                                  int light, int overlay) {
+                                  AnchorPoser poser, GeometrySink sink, float seconds, AnimationClip clip,
+                                  float clipTime, int light, int overlay, boolean gui) {
         boolean emissive = glow != null && glow.emissive();
         RenderType type = emissive ? emissive(texture) : c.translucent() ? translucent(texture) : cutout(texture);
         int mainLight = emissive ? FULL_BRIGHT : light;
@@ -167,23 +234,52 @@ public final class CosmeticRenderUtil {
             pose.pushPose();
             if (poser.apply(pose, piece.anchor())) {
                 ModelPart root = piece.root();
-                sink.draw(pose, type, (p, vertices) -> {
-                    CosmeticAnimator.poseAt(c, seconds, trigger);
+                List<CosmeticBaker.FaceQuads> faces = piece.faces();
+                ModelPart[] bones = c.main().bones();
+                BiConsumer<PoseStack, VertexConsumer> body = (p, vertices) -> {
+                    CosmeticAnimator.pose(c, clip, clipTime);
                     root.render(p, vertices, mainLight, overlay);
-                });
-                for (int k = 0; k < c.bloom().size(); k++) {
-                    CosmeticBaker.Tree layer = c.bloom().get(k);
-                    ModelPart layerRoot = layer.pieces().get(i).root();
-                    int color = glowColor(glow, seconds, glow.bloom() * BLOOM_FALLOFF[k]);
-                    sink.draw(pose, additive(), (p, vertices) -> {
-                        CosmeticAnimator.poseAt(c, seconds, trigger);
-                        CosmeticAnimator.copyPose(c.bones(), layer.bones());
-                        layerRoot.render(p, vertices, FULL_BRIGHT, OverlayTexture.NO_OVERLAY, color);
-                    });
+                    for (CosmeticBaker.FaceQuads f : faces) drawFaces(f, bones, p, vertices, mainLight, overlay);
+                };
+                if (emissive) drawEmissive(sink, pose, type, c.translucent(), gui, body);
+                else sink.draw(pose, type, body);
+                if (glow != null && glow.bloom() > 0) {
+                    drawCubeGlows(c, clip, clipTime, piece, pose, sink, GLOW_SOFT, (float) glow.radius() / 16.0F,
+                        glowColor(glow, seconds, glow.bloom() * CUBE_BLOOM), false, gui);
                 }
             }
             pose.popPose();
         }
+    }
+
+    /** Draws per-face-UV cubes (see {@link CosmeticBaker.FaceQuads}) at their animated bone. */
+    private static void drawFaces(CosmeticBaker.FaceQuads f, ModelPart[] bones, PoseStack p, VertexConsumer vertices,
+                                  int light, int overlay) {
+        p.pushPose();
+        for (int b : f.chain()) {
+            if (!bones[b].visible) {
+                p.popPose();
+                return;
+            }
+            bones[b].translateAndRotate(p);
+        }
+        PoseStack.Pose pose = p.last();
+        float[] d = f.data();
+        for (int i = 0; i + CosmeticBaker.FaceQuads.FACE_FLOATS <= d.length; i += CosmeticBaker.FaceQuads.FACE_FLOATS) {
+            float nx = d[i + 20];
+            float ny = d[i + 21];
+            float nz = d[i + 22];
+            for (int k = 0; k < 4; k++) {
+                int o = i + k * 5;
+                vertices.addVertex(pose, d[o], d[o + 1], d[o + 2])
+                    .setColor(-1)
+                    .setUv(d[o + 3], d[o + 4])
+                    .setOverlay(overlay)
+                    .setLight(light)
+                    .setNormal(pose, nx, ny, nz);
+            }
+        }
+        p.popPose();
     }
 
     private static void drawAura(Map<Anchor, AuraModel.Shells> shells, Aura aura, Glow glow, PoseStack pose,
@@ -195,6 +291,7 @@ public final class CosmeticRenderUtil {
         float rimWidth = (float) aura.outline() / 16.0F;
         for (Anchor anchor : Anchor.values()) {
             AuraModel.Shells s = shells.get(anchor);
+            if (s == null) continue; // the fixed anchor has no body shell
             pose.pushPose();
             if (poser.apply(pose, anchor)) {
                 AuraModel.Box b = s.box();
@@ -204,10 +301,10 @@ public final class CosmeticRenderUtil {
                 float[] half = s.half();
                 // Smooth glow behind the part: the wide bloom, then the brighter edge on top of it.
                 if (glow.bloom() > 0) {
-                    sink.draw(pose, glowPanel(GLOW_SOFT), (p, v) -> AuraGlow.write(p.last(), v, half, bloomWidth, gui, bloom));
+                    glow(sink, pose, GLOW_SOFT, gui, (p, v) -> AuraGlow.write(p.last(), v, half, bloomWidth, gui, bloom));
                 }
                 if (aura.outline() > 0 && aura.outlineStrength() > 0) {
-                    sink.draw(pose, glowPanel(GLOW_RIM), (p, v) -> AuraGlow.write(p.last(), v, half, rimWidth, gui, rim));
+                    glow(sink, pose, GLOW_RIM, gui, (p, v) -> AuraGlow.write(p.last(), v, half, rimWidth, gui, rim));
                 }
             }
             pose.popPose();
@@ -228,17 +325,21 @@ public final class CosmeticRenderUtil {
     public static void drawIdle(BakedCosmetic c, Integer color, PoseStack pose, GeometrySink sink, float seconds,
                                 int light, int overlay) {
         var anchor = c.definition().anchor();
+        Worn w = Worn.preview(c, color, seconds);
         draw(c, color, pose, (p, part) -> {
             float[] o = CosmeticBaker.restOffset(part, anchor);
             p.translate(o[0] / 16.0F, o[1] / 16.0F, o[2] / 16.0F);
             return true;
-        }, sink, seconds, AnimationClip.Trigger.IDLE, light, overlay, false, true, true);
+        }, sink, seconds, w.clip(), w.clipTime(), light, overlay, false, true, true);
+        drawLate();
     }
 
-    /** Draws everything worn on the body parts of a posed {@code model} in a menu (idle animation). */
+    /** Draws everything worn on the body parts of a posed {@code model} in a menu (idle animation, looping). */
     public static void drawOnModel(PlayerModel model, List<Worn> worn, PoseStack pose, GeometrySink sink,
                                    float seconds, int light, int overlay) {
-        drawWorn(worn, pose, onModel(model), sink, seconds, AnimationClip.Trigger.IDLE, light, overlay, slimArms(model), true);
+        List<Worn> previews = new java.util.ArrayList<>(worn.size());
+        for (Worn w : worn) previews.add(Worn.preview(w.cosmetic(), w.color(), seconds));
+        drawWorn(previews, pose, onModel(model), sink, seconds, light, overlay, slimArms(model), true);
     }
 
     /** Entity render type with smooth transparency (skins, translucent cosmetics). */
@@ -264,11 +365,27 @@ public final class CosmeticRenderUtil {
     /** Full brightness, recognised as emissive by shader packs. */
     private static RenderType emissive(ResourceLocation texture) {
         //? if >=1.21.11 {
-        /*return net.minecraft.client.renderer.rendertype.RenderTypes.entityTranslucentEmissive(texture);
+        /*RenderType type = net.minecraft.client.renderer.rendertype.RenderTypes.entityTranslucentEmissive(texture);
         *///?} else {
-        return RenderType.entityTranslucentEmissive(texture);
+        RenderType type = RenderType.entityTranslucentEmissive(texture);
         //?}
+        //? if >=1.21.9 {
+        /*EMISSIVE.add(type);
+        *///?}
+        return type;
     }
+
+    //? if >=1.21.9 {
+    /*private static final java.util.Set<RenderType> EMISSIVE = new java.util.HashSet<>(); // render thread only
+
+    // Where to submit geometry of this type. Emissive cosmetics write no depth, and Minecraft draws the see-through
+    // types of one order in a random order (a hash map that changes on every start), so their own glow or an aura
+    // could be painted over them. One order later, they are always drawn on top of the glows.
+    public static net.minecraft.client.renderer.OrderedSubmitNodeCollector inOrder(
+            net.minecraft.client.renderer.SubmitNodeCollector collector, RenderType type) {
+        return EMISSIVE.contains(type) ? collector.order(1) : collector;
+    }
+    *///?}
 
     /**
      * See-through light at full brightness for bloom and aura light. It must NOT write depth: these layers surround
@@ -287,6 +404,56 @@ public final class CosmeticRenderUtil {
     }
 
     /** See-through, full brightness, no depth writes, textured with a soft glow (for the aura's glow panels). */
+    /**
+     * Draws a glow: right away in menus, or (in the world) kept by {@link GlowQueue} and drawn after see-through
+     * blocks. Either way it is worked out now, at the current pose.
+     */
+    private static void glow(GeometrySink sink, PoseStack pose, ResourceLocation texture, boolean gui,
+                             BiConsumer<PoseStack, GlowQueue.Out> body) {
+        if (gui || glowsRightAway) {
+            sink.draw(pose, glowPanel(texture), (p, v) -> body.accept(p, GlowQueue.Out.of(v)));
+            return;
+        }
+        PoseStack p = new PoseStack();
+        p.last().pose().set(pose.last().pose());
+        p.last().normal().set(pose.last().normal());
+        body.accept(p, GlowQueue.capture(texture));
+    }
+
+    private static boolean glowsRightAway;
+
+    /** Emissive models of what is being drawn now: they wait until its glows are drawn (render thread only). */
+    private static final List<Runnable> LATE = new java.util.ArrayList<>();
+
+    /**
+     * Draws an emissive model on top of the glows. It writes no depth, so a glow drawn after it would be painted
+     * over it. In the world, where glows may wait for the see-through blocks, it is drawn now (so it shows behind
+     * water) and once more after them; a see-through model is not repeated, it would become more solid.
+     */
+    private static void drawEmissive(GeometrySink sink, PoseStack pose, RenderType type, boolean translucent, boolean gui,
+                                     BiConsumer<PoseStack, VertexConsumer> body) {
+        PoseStack p = new PoseStack();
+        p.last().pose().set(pose.last().pose());
+        p.last().normal().set(pose.last().normal());
+        LATE.add(() -> sink.draw(p, type, body));
+        if (!gui && !glowsRightAway && !translucent) GlowQueue.after(p, type, body);
+    }
+
+    private static void drawLate() {
+        for (Runnable r : LATE) r.run();
+        LATE.clear();
+    }
+
+    /** For loaders without an event after see-through blocks: world glows are drawn with the player. */
+    public static void drawGlowsRightAway() {
+        glowsRightAway = true;
+    }
+
+    /** Called once per frame after see-through blocks: draws the glows kept by {@link GlowQueue}. */
+    public static void flushGlows(GeometrySink sink) {
+        GlowQueue.flush(CosmeticRenderUtil::glowPanel, sink);
+    }
+
     private static RenderType glowPanel(ResourceLocation texture) {
         boolean soft = texture == GLOW_SOFT;
         RenderType cached = soft ? glowSoft : glowRim;

@@ -32,8 +32,12 @@ import java.util.regex.Pattern;
  *       "texture": { "sha256": "<64 hex>", "size": 912 },
  *       "glow": { ... }   (optional, see Glow; minFormat 2)
  *       "tint": { ... }   (optional, see Tint: players may pick the colour; minFormat 2)
+ *       "textureAnimation": { ... } (optional, see TextureAnimation: frames stacked in the PNG; minFormat 5)
+ *       "hideElytra": true (optional: wearing it hides the elytra; older builds ignore it)
+ *       "hideCape": true (optional: wearing it hides the player's own cape; without it, as hideElytra for BACK and EMOTE)
  *     }
  *     (AURA cosmetics, minFormat 2: "aura": { ... } and "glow" required, "model"/"texture" optional together)
+ *     (EMOTE, minFormat 4: a model whose "emote" animation moves the player; played from the emote wheel)
  *   ]
  * }
  * }</pre>
@@ -47,8 +51,15 @@ public final class ManifestParser {
     /**
      * Highest cosmetic content format this build understands.
      * 2 added: clothing categories and AURA, per-group body parts in models, "glow" and "aura" blocks.
+     * 3 added: per-face UV in models (model format 3).
+     * 4 added: EMOTE (player animations played from the emote wheel).
+     * 5 added: animated textures ("textureAnimation") and the fixed anchor ROOT.
      */
-    public static final int SUPPORTED_COSMETIC_FORMAT = 2;
+    public static final int SUPPORTED_COSMETIC_FORMAT = 5;
+    /** First content format with animated textures and the fixed anchor. */
+    public static final int ANIMATED_TEXTURE_FORMAT = 5;
+    /** First content format with emotes. */
+    public static final int EMOTE_FORMAT = 4;
 
     private static final Pattern ID = Pattern.compile("[a-z0-9_]{1,32}");
     private static final Pattern LANGUAGE = Pattern.compile("[a-z]{2,3}_[a-z]{2,3}");
@@ -122,6 +133,13 @@ public final class ManifestParser {
             Rarity rarity = enumValue(Rarity.values(), Json.string(obj, "rarity", 32));
             Anchor anchor = enumValue(Anchor.values(), Json.string(obj, "anchor", 32));
             if (category == null || rarity == null || anchor == null || !category.allows(anchor)) return null;
+            if (category.isEmote() && (minFormat < EMOTE_FORMAT || Json.has(obj, "aura"))) return null;
+            if (anchor == Anchor.ROOT && minFormat < ANIMATED_TEXTURE_FORMAT) return null;
+            TextureAnimation animation = null;
+            if (Json.has(obj, "textureAnimation")) {
+                if (minFormat < ANIMATED_TEXTURE_FORMAT) return null;
+                animation = TextureAnimation.parse(Json.object(obj, "textureAnimation"));
+            }
 
             // Content newer than format 1 must say so, so that older builds skip it instead of misreading it.
             if (minFormat < 2 && (!category.inFormat1() || Json.has(obj, "glow") || Json.has(obj, "aura")
@@ -133,7 +151,10 @@ public final class ManifestParser {
             AssetRef texture = null;
             if (!aura || Json.has(obj, "model") || Json.has(obj, "texture")) {
                 model = parseAsset(Json.object(obj, "model"), Limits.MAX_MODEL_BYTES);
-                texture = parseAsset(Json.object(obj, "texture"), Limits.MAX_TEXTURE_BYTES);
+                texture = parseAsset(Json.object(obj, "texture"),
+                    animation != null ? Limits.MAX_ANIMATED_TEXTURE_BYTES : Limits.MAX_TEXTURE_BYTES);
+            } else if (animation != null) {
+                return null;
             }
             Glow glow = Json.has(obj, "glow") ? Glow.parse(Json.object(obj, "glow")) : null;
             Tint tint = Json.has(obj, "tint") ? Tint.parse(Json.object(obj, "tint")) : null;
@@ -145,8 +166,10 @@ public final class ManifestParser {
                 return null;
             }
 
+            boolean hideElytra = Json.boolOr(obj, "hideElytra", false);
+            boolean hideCape = Json.boolOr(obj, "hideCape", CosmeticDefinition.defaultHideCape(category, hideElytra));
             return new CosmeticDefinition(id, names, category, rarity, anchor, minFormat, model, texture, glow, auraSpec,
-                tint);
+                tint, hideElytra, hideCape, animation);
         } catch (ValidationException e) {
             return null;
         }

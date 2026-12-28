@@ -31,6 +31,11 @@ public final class SafePngDecoder {
     }
 
     public static DecodedImage decode(byte[] data, int maxDimension, int maxFileBytes) throws ValidationException {
+        return decode(data, maxDimension, maxDimension, maxFileBytes);
+    }
+
+    public static DecodedImage decode(byte[] data, int maxWidth, int maxHeight, int maxFileBytes)
+        throws ValidationException {
         if (data == null || data.length < SIGNATURE.length + 12 + 13) throw new ValidationException("PNG too small");
         if (data.length > maxFileBytes) throw new ValidationException("PNG file too large");
         for (int i = 0; i < SIGNATURE.length; i++) {
@@ -69,7 +74,7 @@ public final class SafePngDecoder {
                     if (!first || len != 13) throw new ValidationException("invalid IHDR");
                     long w = readUInt(data, dataStart);
                     long h = readUInt(data, dataStart + 4);
-                    if (w < 1 || h < 1 || w > maxDimension || h > maxDimension) {
+                    if (w < 1 || h < 1 || w > maxWidth || h > maxHeight) {
                         throw new ValidationException("PNG dimensions " + w + "x" + h + " not allowed");
                     }
                     int bitDepth = data[dataStart + 8] & 0xFF;

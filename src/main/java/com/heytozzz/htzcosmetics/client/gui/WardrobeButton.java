@@ -64,9 +64,17 @@ public final class WardrobeButton {
         return button;
     }
 
+    private static boolean visible(AbstractWidget w) {
+        //? if >=26.4 {
+        /*return w.isVisible();
+        *///?} else {
+        return w.visible;
+        //?}
+    }
+
     private static boolean overlapsAny(List<? extends AbstractWidget> buttons, int x, int y) {
         for (AbstractWidget w : buttons) {
-            if (w.visible && x < w.getX() + w.getWidth() && x + SIZE > w.getX()
+            if (visible(w) && x < w.getX() + w.getWidth() && x + SIZE > w.getX()
                 && y < w.getY() + w.getHeight() && y + SIZE > w.getY()) return true;
         }
         return false;

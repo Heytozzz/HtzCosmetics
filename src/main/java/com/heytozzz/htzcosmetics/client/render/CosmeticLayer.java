@@ -4,8 +4,11 @@ import com.heytozzz.htzcosmetics.client.ClientState;
 import com.heytozzz.htzcosmetics.client.CosmeticLibrary;
 import com.heytozzz.htzcosmetics.client.EquippedCosmetics;
 import com.heytozzz.htzcosmetics.client.PlayerUuidAccess;
+import com.heytozzz.htzcosmetics.client.Presets;
 import com.heytozzz.htzcosmetics.core.config.ClientConfig;
+import com.heytozzz.htzcosmetics.core.config.HideChoice;
 import com.heytozzz.htzcosmetics.core.manifest.Category;
+import com.heytozzz.htzcosmetics.core.manifest.CosmeticDefinition;
 import com.heytozzz.htzcosmetics.core.model.AnimationClip;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
@@ -57,15 +60,18 @@ public final class CosmeticLayer extends RenderLayer<PlayerRenderState, PlayerMo
 
     private void forEachCosmetic(PoseStack pose, PlayerRenderState state, int light, CosmeticRenderUtil.GeometrySink sink) {
         if (state.isInvisible || state.isSpectator) return;
-        UUID uuid = ((PlayerUuidAccess) state).htzcosmetics$getUuid();
-        if (uuid == null || !visibleByOptions(uuid)) return;
-        List<String> ids = EquippedCosmetics.get(uuid);
-        if (ids.isEmpty()) return;
+        PlayerUuidAccess access = (PlayerUuidAccess) state;
+        UUID uuid = access.htzcosmetics$getUuid();
+        if (uuid == null) return;
+        CosmeticRenderUtil.Worn emote = access.htzcosmetics$getEmote(); // an emote's props
+        List<String> ids = visibleByOptions(uuid) ? EquippedCosmetics.get(uuid) : List.of();
+        if (ids.isEmpty() && emote == null) return;
 
         PlayerModel model = getParentModel();
         int overlay = LivingEntityRenderer.getOverlayCoords(state, 0.0F);
         float seconds = state.ageInTicks / 20.0F;
-        AnimationClip.Trigger trigger = CosmeticAnimator.trigger(state);
+        AnimationClip.Trigger motion = access.htzcosmetics$getMotion();
+        AnimationTracker tracker = access.htzcosmetics$getTracker();
         CosmeticRenderUtil.AnchorPoser poser = CosmeticRenderUtil.onModel(model);
         boolean slim = CosmeticRenderUtil.slimArms(model);
         EnumSet<Category> drawn = EnumSet.noneOf(Category.class);
@@ -74,13 +80,66 @@ public final class CosmeticLayer extends RenderLayer<PlayerRenderState, PlayerMo
             BakedCosmetic cosmetic = CosmeticLibrary.get().baked(id);
             if (cosmetic == null) continue; // not loaded yet, or rejected by validation
             if (!drawn.add(cosmetic.definition().category())) continue; // one per category
-            worn.add(new CosmeticRenderUtil.Worn(cosmetic, EquippedCosmetics.color(uuid, id)));
+            if (cosmetic.definition().category().isEmote()) continue; // emotes are played, not worn
+            worn.add(CosmeticRenderUtil.Worn.playing(cosmetic, EquippedCosmetics.color(uuid, id), id, motion, tracker,
+                seconds));
         }
-        CosmeticRenderUtil.drawWorn(worn, pose, poser, sink, seconds, trigger, light, overlay, slim, false);
+        if (emote != null) worn.add(emote);
+        // The player's middle (the waist, 12 model pixels below the neck), for placing glows just behind the player.
+        AuraGlow.playerCenter = menuDepth > 0 ? null
+            : pose.last().pose().transformPosition(0, 12.0F / 16.0F, 0, new org.joml.Vector3f());
+        CosmeticRenderUtil.drawWorn(worn, pose, poser, sink, seconds, light, overlay, slim, menuDepth > 0);
+        AuraGlow.playerCenter = null;
+    }
+
+    /** How deep we are inside a menu's entity drawing (render thread only). */
+    private static int menuDepth;
+
+    /** A menu starts drawing an entity (the inventory's player...): glows must face the screen. */
+    public static void enterMenu() {
+        menuDepth++;
+    }
+
+    public static void leaveMenu() {
+        if (menuDepth > 0) menuDepth--;
+    }
+
+    /**
+     * True if this player wears (and the viewer sees) a cosmetic that hides the elytra, or plays an emote with props
+     * that does, and the viewer's options let cosmetics do that.
+     */
+    public static boolean hidesElytra(PlayerRenderState state) {
+        return hides(state, false);
+    }
+
+    /** Same for the player's own cape. */
+    public static boolean hidesCape(PlayerRenderState state) {
+        return hides(state, true);
+    }
+
+    private static boolean hides(PlayerRenderState state, boolean cape) {
+        if (!ClientState.config().hideElytra || state.isInvisible || state.isSpectator) return false;
+        PlayerUuidAccess access = (PlayerUuidAccess) state;
+        CosmeticRenderUtil.Worn emote = access.htzcosmetics$getEmote(); // null when its props are not drawn
+        UUID uuid = access.htzcosmetics$getUuid();
+        if (emote != null && hides(uuid, emote.cosmetic().definition(), cape)) return true;
+        if (uuid == null || !visibleByOptions(uuid)) return false;
+        for (String id : EquippedCosmetics.get(uuid)) {
+            BakedCosmetic cosmetic = CosmeticLibrary.get().baked(id);
+            if (cosmetic == null || cosmetic.definition().category().isEmote()) continue; // emotes are played, not worn
+            if (hides(uuid, cosmetic.definition(), cape)) return true;
+        }
+        return false;
+    }
+
+    /** As the cosmetic was published or, for your own, as you chose in the wardrobe. */
+    private static boolean hides(UUID uuid, CosmeticDefinition def, boolean cape) {
+        HideChoice choice = ClientState.self().equals(uuid) ? Presets.hideChoice(def.id()) : HideChoice.NONE;
+        return cape ? choice.hidesCape(def) : choice.hidesElytra(def);
     }
 
     /** Player options: hide others, hide own, and own cosmetics in first person (for first-person body mods). */
-    private static boolean visibleByOptions(UUID uuid) {
+    static boolean visibleByOptions(UUID uuid) {
         ClientConfig config = ClientState.config();
         if (!uuid.equals(ClientState.self())) return config.showOthers;
         if (!config.showOwn) return false;

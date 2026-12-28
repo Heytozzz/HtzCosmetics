@@ -21,13 +21,40 @@ class ClientConfigTest {
         ClientConfig c = new ClientConfig();
         c.showOthers = false;
         c.sendChangeSignal = false;
+        c.hideElytra = false;
         c.equipped = List.of("top_hat", "wings");
         c.save(file);
         ClientConfig back = ClientConfig.load(file);
         assertFalse(back.showOthers);
         assertFalse(back.sendChangeSignal);
         assertTrue(back.showOwn);
+        assertFalse(back.hideElytra);
+        assertTrue(new ClientConfig().hideElytra);
         assertEquals(List.of("top_hat", "wings"), back.equipped);
+    }
+
+    /** A whole wheel (every page): these slots first, the rest empty. */
+    private static List<String> wheel(String... first) {
+        List<String> slots = new java.util.ArrayList<>(List.of(first));
+        while (slots.size() < com.heytozzz.htzcosmetics.core.Limits.EMOTE_WHEEL) slots.add("");
+        return slots;
+    }
+
+    @Test
+    void emoteWheelRoundTrip() throws Exception {
+        Path file = dir.resolve("wheel.json");
+        ClientConfig c = new ClientConfig();
+        assertEquals(wheel(), c.emoteWheel);
+        c.emoteWheel = new java.util.ArrayList<>(List.of("wave", "", "dance", "", "", "", "", "bow"));
+        c.emoteThirdPerson = false;
+        c.save(file);
+        ClientConfig back = ClientConfig.load(file);
+        assertEquals(wheel("wave", "", "dance", "", "", "", "", "bow"), back.emoteWheel);
+        assertFalse(back.emoteThirdPerson);
+        assertTrue(back.showEmotes);
+
+        java.nio.file.Files.writeString(file, "{\"emoteWheel\": [\"wave\", \"BAD id\", 5]}");
+        assertEquals(wheel("wave"), ClientConfig.load(file).emoteWheel);
     }
 
     @Test

@@ -21,17 +21,45 @@ import java.util.Set;
  */
 public final class CosmeticBaker {
     private static final Set<Direction> ALL_FACES = EnumSet.allOf(Direction.class);
-    /** Bloom is drawn as this many growing, fading copies of the model. */
-    public static final int BLOOM_LAYERS = 3;
+    /**
+     * Vanilla face of each Blockbench face name ({@link Cube#FACE_NAMES} order). Models are converted with X and Y
+     * negated, so Blockbench's east is vanilla's west and its up is vanilla's down.
+     */
+    private static final Direction[] VANILLA_FACE = {Direction.NORTH, Direction.WEST, Direction.SOUTH, Direction.EAST,
+        Direction.DOWN, Direction.UP};
+    /**
+     * For each vertex of a vanilla face, the Blockbench corner ({@link Cube#corners}: top-left, top-right,
+     * bottom-left, bottom-right) it sits on. Found by matching vanilla's box UV with Blockbench's.
+     */
+    private static final int[] SIDE_CORNERS = {1, 0, 2, 3};
+    private static final int[] TOP_BOTTOM_CORNERS = {2, 3, 1, 0};
 
     private CosmeticBaker() {
     }
 
     /**
-     * One body part's share of a cosmetic: the root holding every top-level bone that follows {@code anchor}, and
-     * its approximate box at rest (centre and half size in model pixels, rotations ignored) for aura glows.
+     * One body part's share of a cosmetic: the root holding every top-level bone that follows {@code anchor}, and the
+     * boxes its glow is drawn around.
      */
-    public record Piece(Anchor anchor, ModelPart root, float[] center, float[] half) {
+    public record Piece(Anchor anchor, ModelPart root, List<CubeGlow> glows, List<FaceQuads> faces) {
+    }
+
+    /**
+     * The per-face-UV cubes of one bone, drawn by the mod itself rather than as vanilla cubes: renderers such as
+     * Sodium draw vanilla cubes from their box-UV layout and would ignore per-face UV.
+     *
+     * @param chain the bones from the top-level one down to this bone (indices into {@link Tree#bones()})
+     * @param data  per face: 4 corners of (x, y, z in model units, u, v), then the normal (x, y, z)
+     */
+    public record FaceQuads(int[] chain, float[] data) {
+        public static final int FACE_FLOATS = 4 * 5 + 3;
+    }
+
+    /**
+     * One cube, for the cosmetic's own glow: the bones from the top-level one down to the cube's bone (indices into
+     * {@link Tree#bones()}), and the cube's centre and half size (with inflate) in that bone's space, in pixels.
+     */
+    public record CubeGlow(int[] chain, float[] center, float[] half) {
     }
 
     /** A complete copy of the model tree (pieces plus each bone's part, same order as the model's bones). */
@@ -39,29 +67,25 @@ public final class CosmeticBaker {
     }
 
     /**
-     * Result of baking: the model, its bloom copies (each cube grown a bit more), and the approximate bounding box
+     * Result of baking: the model and its approximate bounding box
      * in model pixels (used to frame menu thumbnails), with every piece at its body part's rest position.
      */
-    public record Baked(Tree main, List<Tree> bloom, float[] center, float size) {
+    public record Baked(Tree main, float[] center, float size) {
     }
 
     /**
      * @param anchor      the cosmetic's own anchor (for top-level bones that name none)
-     * @param bloomRadius how far the outermost bloom copy grows, in model pixels; 0 = no bloom copies
      */
-    public static Baked bake(CosmeticModel model, Anchor anchor, double bloomRadius) {
+    public static Baked bake(CosmeticModel model, Anchor anchor) {
         Tree main = tree(model, anchor, 0);
-        List<Tree> bloom = new ArrayList<>();
-        if (bloomRadius > 0) {
-            for (int k = 1; k <= BLOOM_LAYERS; k++) bloom.add(tree(model, anchor, (float) (bloomRadius * k / BLOOM_LAYERS)));
-        }
-        return new Baked(main, List.copyOf(bloom), bounds(model, anchor, 0), bounds(model, anchor, 1)[0]);
+        return new Baked(main, bounds(model, anchor, 0), bounds(model, anchor, 1)[0]);
     }
 
     private static Tree tree(CosmeticModel model, Anchor anchor, float grow) {
         List<Bone> bones = model.bones();
         int n = bones.size();
         ModelPart[] parts = new ModelPart[n];
+        float[][] faceData = new float[n][];
         // Parents always come before children, so building in reverse order has every child ready first.
         for (int i = n - 1; i >= 0; i--) {
             Bone bone = bones.get(i);
@@ -70,7 +94,17 @@ public final class CosmeticBaker {
                 if (bones.get(j).parentIndex() == i) children.put(bones.get(j).name(), parts[j]);
             }
             List<ModelPart.Cube> cubes = new ArrayList<>();
-            for (Cube c : bone.cubes()) cubes.add(toVanilla(c, model.textureWidth(), model.textureHeight(), grow));
+            int stretched = 0;
+            List<Float> faces = new ArrayList<>();
+            for (Cube c : bone.cubes()) {
+                if (c.perFace()) {
+                    addFaces(perFace(c, model.textureWidth(), model.textureHeight(), grow), faces);
+                } else if (c.wholeSize()) {
+                    cubes.add(toVanilla(c, model.textureWidth(), model.textureHeight(), grow));
+                } else {
+                    children.put("htz_uv" + (stretched++), stretchedCube(c, model.textureWidth(), model.textureHeight(), grow));
+                }
+            }
 
             ModelPart part = new ModelPart(cubes, children);
             part.setPos((float) bone.pivot()[0], (float) bone.pivot()[1], (float) bone.pivot()[2]);
@@ -78,38 +112,47 @@ public final class CosmeticBaker {
                 (float) Math.toRadians(bone.rotation()[2]));
             part.setInitialPose(part.storePose()); // rest pose, restored before every animated frame
             parts[i] = part;
+            if (!faces.isEmpty()) {
+                float[] data = new float[faces.size()];
+                for (int k = 0; k < data.length; k++) data[k] = faces.get(k);
+                faceData[i] = data;
+            }
         }
         Map<Anchor, Map<String, ModelPart>> roots = new EnumMap<>(Anchor.class);
         int[] rootOf = new int[n]; // index of each bone's top-level ancestor
-        float[][] offset = new float[n][3];
-        Map<Anchor, float[]> box = new EnumMap<>(Anchor.class); // minX, minY, minZ, maxX, maxY, maxZ
         for (int i = 0; i < n; i++) {
             Bone b = bones.get(i);
             rootOf[i] = b.parentIndex() < 0 ? i : rootOf[b.parentIndex()];
-            for (int a = 0; a < 3; a++) {
-                offset[i][a] = (float) b.pivot()[a] + (b.parentIndex() >= 0 ? offset[b.parentIndex()][a] : 0);
-            }
             Bone root = bones.get(rootOf[i]);
             Anchor part = root.anchor() != null ? root.anchor() : anchor;
             if (b.parentIndex() < 0) roots.computeIfAbsent(part, a -> new HashMap<>()).put(b.name(), parts[i]);
-            float[] m = box.computeIfAbsent(part, a -> new float[]{Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE,
-                -Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE});
+        }
+        Map<Anchor, List<CubeGlow>> glowsByPart = new EnumMap<>(Anchor.class);
+        Map<Anchor, List<FaceQuads>> facesByPart = new EnumMap<>(Anchor.class);
+        for (int i = 0; i < n; i++) {
+            Bone b = bones.get(i);
+            if (b.cubes().isEmpty()) continue;
+            Bone top = bones.get(rootOf[i]);
+            Anchor part = top.anchor() != null ? top.anchor() : anchor;
+            List<Integer> chain = new ArrayList<>();
+            for (int k = i; k >= 0; k = bones.get(k).parentIndex()) chain.add(0, k);
+            int[] chainArray = chain.stream().mapToInt(Integer::intValue).toArray();
+            if (faceData[i] != null) {
+                facesByPart.computeIfAbsent(part, x -> new ArrayList<>()).add(new FaceQuads(chainArray, faceData[i]));
+            }
             for (Cube c : b.cubes()) {
+                float[] center = new float[3];
+                float[] half = new float[3];
                 for (int a = 0; a < 3; a++) {
-                    float g = (float) c.inflate() + grow;
-                    m[a] = Math.min(m[a], offset[i][a] + (float) c.origin()[a] - g);
-                    m[a + 3] = Math.max(m[a + 3], offset[i][a] + (float) (c.origin()[a] + c.size()[a]) + g);
+                    center[a] = (float) (c.origin()[a] + c.size()[a] / 2);
+                    half[a] = (float) Math.max(0, c.size()[a] / 2 + c.inflate()) + grow;
                 }
+                glowsByPart.computeIfAbsent(part, x -> new ArrayList<>()).add(new CubeGlow(chainArray, center, half));
             }
         }
         List<Piece> pieces = new ArrayList<>();
-        roots.forEach((a, r) -> {
-            float[] m = box.get(a);
-            boolean empty = m[0] > m[3];
-            float[] center = empty ? new float[3] : new float[]{(m[0] + m[3]) / 2, (m[1] + m[4]) / 2, (m[2] + m[5]) / 2};
-            float[] half = empty ? new float[3] : new float[]{(m[3] - m[0]) / 2, (m[4] - m[1]) / 2, (m[5] - m[2]) / 2};
-            pieces.add(new Piece(a, new ModelPart(List.of(), r), center, half));
-        });
+        roots.forEach((a, r) -> pieces.add(new Piece(a, new ModelPart(List.of(), r),
+            List.copyOf(glowsByPart.getOrDefault(a, List.of())), List.copyOf(facesByPart.getOrDefault(a, List.of())))));
         return new Tree(List.copyOf(pieces), parts);
     }
 
@@ -125,7 +168,7 @@ public final class CosmeticBaker {
 
     private static float[] restPivot(Anchor anchor) {
         return switch (anchor) {
-            case HEAD, BODY -> new float[]{0, 0, 0};
+            case HEAD, BODY, ROOT -> new float[]{0, 0, 0};
             case RIGHT_ARM -> new float[]{-5, 2, 0};
             case LEFT_ARM -> new float[]{5, 2, 0};
             case RIGHT_LEG -> new float[]{-1.9F, 12, 0};
@@ -154,6 +197,95 @@ public final class CosmeticBaker {
         if (min[0] > max[0]) return mode == 0 ? new float[3] : new float[]{16};
         if (mode == 0) return new float[]{(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2};
         return new float[]{Math.max(1, Math.max(max[0] - min[0], Math.max(max[1] - min[1], max[2] - min[2])))};
+    }
+
+    /**
+     * A cube with decimal sizes, drawn like Blockbench: its box UV uses the sizes rounded down
+     * ({@link Cube#uvSpan}) and that box is stretched to the real size. Vanilla cubes take their UV from their
+     * size, so the cube is built at the rounded size inside its own part, scaled up to the real one.
+     */
+    private static ModelPart stretchedCube(Cube c, int texWidth, int texHeight, float extraGrow) {
+        int[] uv = c.uvSize();
+        float[] built = new float[3];
+        float[] scale = new float[3];
+        float[] grow = new float[3];
+        float g = (float) c.inflate() + extraGrow;
+        for (int a = 0; a < 3; a++) {
+            float real = (float) c.size()[a];
+            // A side thinner than a pixel has no texture width to stretch: keep it as it is.
+            built[a] = uv[a] > 0 ? uv[a] : real;
+            scale[a] = uv[a] > 0 ? real / uv[a] : 1;
+            grow[a] = g / scale[a]; // inflate stays in real pixels after scaling
+        }
+        ModelPart.Cube cube = new ModelPart.Cube(c.u(), c.v(), 0, 0, 0, built[0], built[1], built[2],
+            grow[0], grow[1], grow[2], c.mirror(), texWidth, texHeight, ALL_FACES);
+        ModelPart part = new ModelPart(List.of(cube), Map.of());
+        part.setPos((float) c.origin()[0], (float) c.origin()[1], (float) c.origin()[2]);
+        part.xScale = scale[0];
+        part.yScale = scale[1];
+        part.zScale = scale[2];
+        return part;
+    }
+
+    /**
+     * A per-face UV cube: a vanilla cube with only the faces that have a texture, each given its own corners
+     * (including Blockbench's face rotation).
+     */
+    /** Appends the faces of a built cube to {@code out} in {@link FaceQuads} layout. */
+    private static void addFaces(ModelPart.Cube cube, List<Float> out) {
+        for (ModelPart.Polygon polygon : cube.polygons) {
+            for (ModelPart.Vertex v : polygon.vertices()) {
+                //? if >=1.21.9 {
+                /*out.add(v.worldX());
+                out.add(v.worldY());
+                out.add(v.worldZ());
+                *///?} else {
+                out.add(v.pos().x() / 16.0F);
+                out.add(v.pos().y() / 16.0F);
+                out.add(v.pos().z() / 16.0F);
+                //?}
+                out.add(v.u());
+                out.add(v.v());
+            }
+            out.add(polygon.normal().x());
+            out.add(polygon.normal().y());
+            out.add(polygon.normal().z());
+        }
+    }
+
+    private static ModelPart.Cube perFace(Cube c, int texWidth, int texHeight, float extraGrow) {
+        Set<Direction> visible = EnumSet.noneOf(Direction.class);
+        for (int i = 0; i < VANILLA_FACE.length; i++) {
+            if (c.faces()[i] != null) visible.add(VANILLA_FACE[i]);
+        }
+        float grow = (float) c.inflate() + extraGrow;
+        ModelPart.Cube cube = new ModelPart.Cube(0, 0,
+            (float) c.origin()[0], (float) c.origin()[1], (float) c.origin()[2],
+            (float) c.size()[0], (float) c.size()[1], (float) c.size()[2],
+            grow, grow, grow, false, texWidth, texHeight, visible);
+        for (int p = 0; p < cube.polygons.length; p++) {
+            ModelPart.Polygon polygon = cube.polygons[p];
+            int face = faceIndex(polygon.normal().x(), polygon.normal().y(), polygon.normal().z());
+            double[][] corners = Cube.corners(c.faces()[face]);
+            int[] map = face >= 4 ? TOP_BOTTOM_CORNERS : SIDE_CORNERS;
+            ModelPart.Vertex[] in = polygon.vertices();
+            ModelPart.Vertex[] out = new ModelPart.Vertex[in.length];
+            for (int k = 0; k < in.length; k++) {
+                double[] uv = corners[map[k]];
+                out[k] = in[k].remap((float) (uv[0] / texWidth), (float) (uv[1] / texHeight));
+            }
+            cube.polygons[p] = new ModelPart.Polygon(out, polygon.normal());
+        }
+        return cube;
+    }
+
+    /** Index in {@link Cube#FACE_NAMES} of the vanilla face with this normal. */
+    private static int faceIndex(float x, float y, float z) {
+        Direction d = Direction.getApproximateNearest(x, y, z);
+        for (int i = 0; i < VANILLA_FACE.length; i++) {
+            if (VANILLA_FACE[i] == d) return i;
+        }
+        return 0;
     }
 
     private static ModelPart.Cube toVanilla(Cube c, int texWidth, int texHeight, float extraGrow) {

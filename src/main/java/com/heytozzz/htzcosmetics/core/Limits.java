@@ -22,6 +22,11 @@ public final class Limits {
     // --- Textures ---
     public static final int MAX_TEXTURE_DIMENSION = 256;
     public static final int MAX_PNG_CHUNKS = 1024;
+    /** Animated textures: frames stacked top to bottom (like Minecraft's), each at most 256 x 256. */
+    public static final int MAX_ANIMATED_TEXTURE_BYTES = 1024 * 1024;
+    public static final int MAX_TEXTURE_SHEET_HEIGHT = 4096;
+    public static final int MAX_TEXTURE_FRAMES = 256; // entries in the frame order
+    public static final int MAX_FRAME_TICKS = 1200;
 
     // --- Models (units = model pixels; a player head is 8 pixels wide) ---
     public static final int MAX_BONES = 32;
@@ -32,7 +37,7 @@ public final class Limits {
     public static final double MAX_ROTATION_DEGREES = 360.0;
 
     // --- Animations (declarative keyframes only; seconds, degrees, model pixels) ---
-    public static final int MAX_ANIMATIONS = 8;
+    public static final int MAX_ANIMATIONS = 12;
     public static final int MAX_KEYFRAMES_PER_CHANNEL = 64;
     public static final int MAX_TOTAL_KEYFRAMES = 4096;
     public static final double MIN_ANIMATION_LENGTH = 0.05;
@@ -40,6 +45,13 @@ public final class Limits {
     public static final double MAX_ANIMATION_ROTATION = 720.0;
     public static final double MAX_ANIMATION_OFFSET = 32.0;
     public static final double MAX_ANIMATION_SCALE = 4.0;
+
+    // --- Emotes ---
+    /** Emotes on one page of the emote wheel. */
+    public static final int EMOTE_SLOTS = 8;
+    public static final int EMOTE_PAGES = 5;
+    /** Slots of the whole wheel, page after page. */
+    public static final int EMOTE_WHEEL = EMOTE_SLOTS * EMOTE_PAGES;
 
     private Limits() {
     }

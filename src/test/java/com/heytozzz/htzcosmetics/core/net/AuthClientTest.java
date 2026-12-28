@@ -17,6 +17,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -91,12 +92,50 @@ class AuthClientTest {
             backend.putEquipped(TOKEN, List.of("top_hat", "wings"));
             String[] req = server.lastRequest.get("/v1/me/equipped");
             assertEquals("PUT", req[0]);
-            assertEquals("{\"ids\":[\"top_hat\",\"wings\"]}", req[1]);
+            assertEquals("{\"ids\":[\"top_hat\",\"wings\"],\"hideArmor\":0}", req[1]);
+            backend.putEquipped(TOKEN, List.of(), 9);
+            assertEquals("{\"ids\":[],\"hideArmor\":9}", server.lastRequest.get("/v1/me/equipped")[1]);
+            assertThrows(IllegalArgumentException.class, () -> backend.putEquipped(TOKEN, List.of(), 16));
             assertEquals("Bearer " + TOKEN, req[2]);
             assertThrows(IllegalArgumentException.class, () -> backend.putEquipped(TOKEN, List.of("\"},{\"x")));
 
             server.routes.put("/v1/equipped?u=" + U + "&fresh=1", TestServer.Reply.ok(json("{\"players\":{\"" + U + "\":[\"cape\"]}}")));
-            assertEquals(List.of("cape"), backend.fetchEquippedFresh(PLAYER));
+            BackendClient.Fresh fresh = backend.fetchEquippedFresh(PLAYER);
+            assertEquals(List.of("cape"), fresh.ids());
+            assertNull(fresh.emote());
+
+            server.routes.put("/v1/equipped?u=" + U + "&fresh=1", TestServer.Reply.ok(json("{\"players\":{\"" + U
+                + "\":[\"cape\"]},\"emotes\":{\"" + U + "\":{\"id\":\"wave\",\"ago\":1200},"
+                + "\"" + "f".repeat(32) + "\":{\"id\":\"other\",\"ago\":1}}}")));
+            fresh = backend.fetchEquippedFresh(PLAYER);
+            assertEquals("wave", fresh.emote());
+            assertEquals(1200, fresh.emoteAgoMs());
+
+            assertFalse(fresh.armorKnown(), "an older backend says nothing about armour");
+            assertEquals(0, fresh.hideArmor());
+
+            // Newer backends list who hides their armour; only players we asked about count.
+            server.routes.put("/v1/equipped?u=" + U + "&fresh=1", TestServer.Reply.ok(json("{\"players\":{},"
+                + "\"hideArmor\":{\"" + U + "\":6,\"" + "f".repeat(32) + "\":15}}")));
+            fresh = backend.fetchEquippedFresh(PLAYER);
+            assertTrue(fresh.armorKnown());
+            assertEquals(6, fresh.hideArmor(), "chestplate and leggings");
+            assertEquals(List.of(), fresh.ids());
+            server.routes.put("/v1/equipped?u=" + U, TestServer.Reply.ok(json("{\"players\":{\"" + U
+                + "\":[\"cape\"]},\"hideArmor\":{\"" + "f".repeat(32) + "\":15}}")));
+            BackendClient.Batch batch = backend.fetchBatch(List.of(PLAYER));
+            assertTrue(batch.armorKnown());
+            assertTrue(batch.hideArmor().isEmpty(), "a player we did not ask about is ignored");
+            assertEquals(List.of("cape"), batch.players().get(PLAYER));
+            server.routes.put("/v1/equipped?u=" + U, TestServer.Reply.ok(json("{\"players\":{},\"hideArmor\":{\"" + U + "\":16}}")));
+            assertThrows(ValidationException.class, () -> backend.fetchBatch(List.of(PLAYER)), "malformed list");
+
+            server.routes.put("/v1/me/emote", TestServer.Reply.ok(json("{\"ok\":true}")));
+            backend.putEmote(TOKEN, "wave");
+            assertEquals("{\"id\":\"wave\"}", server.lastRequest.get("/v1/me/emote")[1]);
+            backend.putEmote(TOKEN, null);
+            assertEquals("{\"id\":null}", server.lastRequest.get("/v1/me/emote")[1]);
+            assertThrows(IllegalArgumentException.class, () -> backend.putEmote(TOKEN, "\"}"));
         }
     }
 }

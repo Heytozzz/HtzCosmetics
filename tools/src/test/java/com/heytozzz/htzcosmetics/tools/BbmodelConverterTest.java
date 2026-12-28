@@ -93,14 +93,59 @@ class BbmodelConverterTest {
     }
 
     @Test
-    void rejectsMeshesAndPerFaceUv() {
+    void rejectsMeshes() {
         String mesh = bbmodel("{\"name\":\"m\",\"type\":\"mesh\",\"uuid\":\"u1\"}",
             "{\"name\":\"g\",\"origin\":[0,24,0],\"children\":[\"u1\"]}", "");
         assertThrows(ToolException.class, () -> BbmodelConverter.convert(mesh.getBytes(), Anchor.HEAD, "t"));
-        String perFace = bbmodel(cube("u1", "0,0,0", "1,1,1", ",\"box_uv\":false"),
-            "{\"name\":\"g\",\"origin\":[0,24,0],\"children\":[\"u1\"]}", "");
-        assertThrows(ToolException.class, () -> BbmodelConverter.convert(perFace.getBytes(), Anchor.HEAD, "t"));
         assertThrows(ToolException.class, () -> BbmodelConverter.convert("not json".getBytes(), Anchor.HEAD, "t"));
+    }
+
+    private static String faces(String north) {
+        return ",\"box_uv\":false,\"faces\":{\"north\":{\"uv\":[" + north + "],\"texture\":0},"
+            + "\"east\":{\"uv\":[0,0,1,1],\"texture\":null},"
+            + "\"up\":{\"uv\":[8,8,12,12],\"texture\":0,\"rotation\":90}}";
+    }
+
+    @Test
+    void convertsPerFaceUv() throws Exception {
+        String bb = bbmodel(cube("u1", "-2,24,-2", "2,28,2", faces("0,0,4.5,4")),
+            "{\"name\":\"g\",\"origin\":[0,24,0],\"children\":[\"u1\"]}", "");
+        BbmodelConverter.Result r = BbmodelConverter.convert(bb.getBytes(StandardCharsets.UTF_8), Anchor.HEAD, "t");
+        CosmeticModel m = ModelParser.parse(r.modelJson());
+        assertEquals(3, m.format()); // per-face UV: older mod builds skip it
+        Cube c = m.bones().get(0).cubes().get(0);
+        assertTrue(c.perFace());
+        assertArrayEquals(new double[]{0, 0, 4.5, 4, 0}, c.faces()[0], 1e-9); // north
+        assertNull(c.faces()[1]); // east has texture null: not drawn
+        assertNull(c.faces()[2]); // south missing
+        assertArrayEquals(new double[]{8, 8, 12, 12, 90}, c.faces()[4], 1e-9); // up, turned 90 degrees
+
+        String outside = bbmodel(cube("u1", "-2,24,-2", "2,28,2", faces("60,0,68,4")),
+            "{\"name\":\"g\",\"origin\":[0,24,0],\"children\":[\"u1\"]}", "");
+        ToolException e = assertThrows(ToolException.class,
+            () -> BbmodelConverter.convert(outside.getBytes(StandardCharsets.UTF_8), Anchor.HEAD, "t"));
+        assertTrue(e.getMessage().contains("face north"), e.getMessage());
+
+        // Box UV only: still format 1, readable by every mod build.
+        String box = bbmodel(cube("u1", "-2,24,-2", "2,28,2", ""),
+            "{\"name\":\"g\",\"origin\":[0,24,0],\"children\":[\"u1\"]}", "");
+        assertEquals(1, ModelParser.parse(BbmodelConverter.convert(box.getBytes(StandardCharsets.UTF_8), Anchor.HEAD, "t")
+            .modelJson()).format());
+    }
+
+    @Test
+    void faceRotationTurnsCornersLikeBlockbench() {
+        // Corners: top-left, top-right, bottom-left, bottom-right of the face as Blockbench shows it.
+        double[][] r0 = Cube.corners(new double[]{0, 0, 4, 2, 0});
+        assertArrayEquals(new double[]{0, 0}, r0[0]);
+        assertArrayEquals(new double[]{4, 2}, r0[3]);
+        double[][] r90 = Cube.corners(new double[]{0, 0, 4, 2, 90});
+        assertArrayEquals(new double[]{0, 2}, r90[0]); // the old bottom-left is now top-left
+        assertArrayEquals(new double[]{0, 0}, r90[1]);
+        assertArrayEquals(new double[]{4, 2}, r90[2]);
+        assertArrayEquals(new double[]{4, 0}, r90[3]);
+        double[][] r360 = Cube.corners(new double[]{0, 0, 4, 2, 180});
+        assertArrayEquals(new double[]{4, 2}, r360[0]);
     }
 
     @Test
