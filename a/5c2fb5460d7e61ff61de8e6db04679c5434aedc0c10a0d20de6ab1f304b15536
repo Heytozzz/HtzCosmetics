@@ -1,0 +1,51 @@
+{
+  "format": 2,
+  "texture": {
+    "width": 64,
+    "height": 64
+  },
+  "bones": [
+    {
+      "name": "body",
+      "pivot": [0, 0, 0],
+      "rotation": [0, 0, 0],
+      "cubes": [
+        {
+          "origin": [-4, 0, -2],
+          "size": [8, 13, 4],
+          "uv": [0, 0],
+          "inflate": 0.55
+        }
+      ]
+    },
+    {
+      "name": "right_arm",
+      "pivot": [0, 0, 0],
+      "rotation": [0, 0, 0],
+      "cubes": [
+        {
+          "origin": [-3, -2, -2],
+          "size": [4, 7, 4],
+          "uv": [24, 0],
+          "inflate": 0.62
+        }
+      ],
+      "anchor": "RIGHT_ARM"
+    },
+    {
+      "name": "left_arm",
+      "pivot": [0, 0, 0],
+      "rotation": [0, 0, 0],
+      "cubes": [
+        {
+          "origin": [-1, -2, -2],
+          "size": [4, 7, 4],
+          "uv": [24, 0],
+          "inflate": 0.62,
+          "mirror": true
+        }
+      ],
+      "anchor": "LEFT_ARM"
+    }
+  ]
+}

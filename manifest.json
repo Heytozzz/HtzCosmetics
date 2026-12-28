@@ -1,7 +1,7 @@
 {
   "format": 1,
-  "manifestVersion": 1798442103,
-  "expiresAt": 1813994103,
+  "manifestVersion": 1798446824,
+  "expiresAt": 1813998824,
   "cosmetics": [
     {
       "id": "allay_hat",
@@ -13,10 +13,10 @@
       "category": "HEAD",
       "rarity": "EPIC",
       "anchor": "HEAD",
-      "minFormat": 1,
+      "minFormat": 3,
       "model": {
-        "sha256": "514d25d7326cd9199dbaba06eae277f39bdfa7325e2d4eaecb798e8616ff8211",
-        "size": 10151
+        "sha256": "89dc62f21bdbc22733a89520084ce96ef1120bb6bbc70150e75ae3abb32ba727",
+        "size": 10263
       },
       "texture": {
         "sha256": "c99eddceab8e013a55313ffeeb7b0cc9606e43b40ff22ccfe1c5a3b9d5ed0fc1",
@@ -99,12 +99,12 @@
       "anchor": "HEAD",
       "minFormat": 2,
       "model": {
-        "sha256": "cbeb7933657bf62e44826fae6280566408df2a7ad77664d3ca6bf7bb75f786e2",
-        "size": 6890
+        "sha256": "e2025e7186b04d973f5292a85e72672a96dbd5c682debf862638607114a6d854",
+        "size": 6915
       },
       "texture": {
-        "sha256": "e11a00e542ab59af914c1dbdda5aeff37087093469635cbc358fcdd374129f7d",
-        "size": 866
+        "sha256": "26eb703c9f11aff7fa1edb26149de8ef14bb60ce4255cf178f601c59bed03eb3",
+        "size": 862
       },
       "tint": {
         "default": "#8A5E3A",
@@ -154,6 +154,26 @@
       }
     },
     {
+      "id": "backflip_emote",
+      "name": {
+        "en_us": "Backflip",
+        "es_es": "Voltereta",
+        "es_mx": "Voltereta"
+      },
+      "category": "EMOTE",
+      "rarity": "EPIC",
+      "anchor": "BODY",
+      "minFormat": 4,
+      "model": {
+        "sha256": "17118b524970ad5969c15cb32edb33dc4640c9c016e157d65160f5fd4832a3cb",
+        "size": 19353
+      },
+      "texture": {
+        "sha256": "ba04f531df0c7a12124750d521add77c55b16a6432d653c5559c16680dbd9f50",
+        "size": 83
+      }
+    },
+    {
       "id": "backpack",
       "name": {
         "en_us": "Explorer's backpack",
@@ -187,6 +207,106 @@
       }
     },
     {
+      "id": "ball_gown",
+      "name": {
+        "en_us": "Ball gown",
+        "es_es": "Vestido de gala",
+        "es_mx": "Vestido de gala"
+      },
+      "category": "SHIRT",
+      "rarity": "LEGENDARY",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "7939f9c67c46ab54da10ab0dc41c56db91b9e443da5240dc5f6a007cf7bd98a5",
+        "size": 17118
+      },
+      "texture": {
+        "sha256": "e02bbdaebb3ccad00b0a6e94d58bf0ee814c24d2fa4452e0b86eaaac862204ef",
+        "size": 2626
+      },
+      "tint": {
+        "default": "#7A2BD6",
+        "palette": [
+          "#7A2BD6",
+          "#C41E3A",
+          "#1F6FD0",
+          "#1E9E7A",
+          "#F2A6C8",
+          "#2B2B33"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "basic_tee",
+      "name": {
+        "en_us": "Basic tee",
+        "es_es": "Camiseta b\u00e1sica",
+        "es_mx": "Camiseta b\u00e1sica"
+      },
+      "category": "SHIRT",
+      "rarity": "COMMON",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "11d12515a09d0e383b5e1e825cd168d201e7d4b2d97a1565431a139f151f0006",
+        "size": 927
+      },
+      "texture": {
+        "sha256": "e3081d9b06f61daef009fc3ab1e0759e06cf2e334080623a0289dcd76bf768f9",
+        "size": 798
+      },
+      "tint": {
+        "default": "#F2F2F2",
+        "palette": [
+          "#F2F2F2",
+          "#2B2B33",
+          "#D8343A",
+          "#2F6FD0",
+          "#3BA55D",
+          "#F2B52E",
+          "#F08AB4"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "basketball_jersey",
+      "name": {
+        "en_us": "Basketball jersey",
+        "es_es": "Tirantes de b\u00e1squetbol",
+        "es_mx": "Tirantes de b\u00e1squetbol"
+      },
+      "category": "SHIRT",
+      "rarity": "UNCOMMON",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "71a24d052e648c0d2cb16ec7364408979cc88ca1676d06fb0f3b174b98fe0605",
+        "size": 604
+      },
+      "texture": {
+        "sha256": "e7a73ac6677d48e3b2989030feec6fb0b714fa8b0123a49476cfb80a11901a69",
+        "size": 748
+      },
+      "tint": {
+        "default": "#D8343A",
+        "palette": [
+          "#D8343A",
+          "#5B2FA0",
+          "#1E7F4F",
+          "#2F6FD0",
+          "#2B2B33",
+          "#E8842E"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
       "id": "bee_hat",
       "name": {
         "en_us": "Bee hat",
@@ -204,6 +324,92 @@
       "texture": {
         "sha256": "a418bfaa45174d075c804387cc3088c36dfb091c3912f78822a321f335c0ce27",
         "size": 1776
+      }
+    },
+    {
+      "id": "bow_emote",
+      "name": {
+        "en_us": "Bow",
+        "es_es": "Reverencia",
+        "es_mx": "Reverencia"
+      },
+      "category": "EMOTE",
+      "rarity": "COMMON",
+      "anchor": "BODY",
+      "minFormat": 4,
+      "model": {
+        "sha256": "6cae1bfb6a1e586d81476694e5fc7ec9399eb1c353538a22b1c2920579e45cde",
+        "size": 10856
+      },
+      "texture": {
+        "sha256": "ba04f531df0c7a12124750d521add77c55b16a6432d653c5559c16680dbd9f50",
+        "size": 83
+      }
+    },
+    {
+      "id": "bucket_hat",
+      "name": {
+        "en_us": "Daisy bucket hat",
+        "es_es": "Gorro pescador de margaritas",
+        "es_mx": "Gorro pescador de margaritas"
+      },
+      "category": "HEAD",
+      "rarity": "RARE",
+      "anchor": "HEAD",
+      "minFormat": 2,
+      "model": {
+        "sha256": "1c1c0b20edf4afacf2c212c16bd7d0937206644ed5db4738283b02deaaf67ab8",
+        "size": 575
+      },
+      "texture": {
+        "sha256": "19c130ce34d805d0c401c639356fe04d2976cc5ad94189bd7affacbf6e9aab60",
+        "size": 1327
+      },
+      "tint": {
+        "default": "#8FC4F0",
+        "palette": [
+          "#8FC4F0",
+          "#F4C6D8",
+          "#C9B6F2",
+          "#F2E3B4",
+          "#3A3A46",
+          "#A8D89A"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "cargo_pants",
+      "name": {
+        "en_us": "Cargo pants",
+        "es_es": "Pantal\u00f3n cargo",
+        "es_mx": "Pantal\u00f3n cargo"
+      },
+      "category": "PANTS",
+      "rarity": "UNCOMMON",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "9f336ebee295b25bebb1213944d2b08defd7154f18c68b53b440ca6c64146c7d",
+        "size": 1530
+      },
+      "texture": {
+        "sha256": "28f493d331abeec885ffcdbe0cde4df979b2a1344bccc13cedeaaeb6c26f929f",
+        "size": 779
+      },
+      "tint": {
+        "default": "#7F7A4E",
+        "palette": [
+          "#7F7A4E",
+          "#3A3A42",
+          "#C2A878",
+          "#4F5F4A",
+          "#8A8A96",
+          "#5A3F6E"
+        ],
+        "free": true,
+        "glow": true
       }
     },
     {
@@ -260,6 +466,26 @@
       }
     },
     {
+      "id": "clap_emote",
+      "name": {
+        "en_us": "Applause",
+        "es_es": "Aplauso",
+        "es_mx": "Aplauso"
+      },
+      "category": "EMOTE",
+      "rarity": "COMMON",
+      "anchor": "BODY",
+      "minFormat": 4,
+      "model": {
+        "sha256": "a6d46200cfd21921cca2adbbb4e49092e4ef6703d3668129d3ce17f95a72579e",
+        "size": 18298
+      },
+      "texture": {
+        "sha256": "ba04f531df0c7a12124750d521add77c55b16a6432d653c5559c16680dbd9f50",
+        "size": 83
+      }
+    },
+    {
       "id": "cow_hat",
       "name": {
         "en_us": "Cow hat",
@@ -300,6 +526,69 @@
       }
     },
     {
+      "id": "crystal_goat_horns",
+      "name": {
+        "en_us": "Crystal demon horns",
+        "es_es": "Cuernos demoniacos de cristal",
+        "es_mx": "Cuernos demoniacos de cristal"
+      },
+      "category": "HEAD",
+      "rarity": "LEGENDARY",
+      "anchor": "HEAD",
+      "minFormat": 3,
+      "model": {
+        "sha256": "276161a3d0c0a341c851cc99a4260c6f9d698102f69640ec41c3a35194bea80b",
+        "size": 66614
+      },
+      "texture": {
+        "sha256": "64ecc5951e9ed29d423bc5c3a3153b9588cae130c007f1515d3bd19acc108f15",
+        "size": 847
+      },
+      "glow": {
+        "colors": [
+          "#8FE9FF"
+        ],
+        "cycle": 4,
+        "emissive": true,
+        "bloom": 0.3,
+        "radius": 1,
+        "pulse": 0.3
+      },
+      "tint": {
+        "default": "#8FE9FF",
+        "palette": [
+          "#8FE9FF",
+          "#B57BFF",
+          "#FF5A78",
+          "#6BF0A8",
+          "#FFC861",
+          "#FFFFFF"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "cry_emote",
+      "name": {
+        "en_us": "Crying fountain",
+        "es_es": "Llorar a mares",
+        "es_mx": "Llorar a mares"
+      },
+      "category": "EMOTE",
+      "rarity": "UNCOMMON",
+      "anchor": "BODY",
+      "minFormat": 4,
+      "model": {
+        "sha256": "1d45abfd07df7d64e6527a62ffd36bac565d7424fbf2a3bc9697e22bc6f19cab",
+        "size": 64484
+      },
+      "texture": {
+        "sha256": "9a0ccc6ce8391b667664aacb50704a220b65ab928ae6d9a9030178bbe081564f",
+        "size": 188
+      }
+    },
+    {
       "id": "demon_goat_horns",
       "name": {
         "en_us": "Demon goat horns",
@@ -327,6 +616,39 @@
           "#4B2A6B",
           "#D9CDB8",
           "#1F4A4A"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "denim_vest",
+      "name": {
+        "en_us": "Denim vest",
+        "es_es": "Chaleco de mezclilla",
+        "es_mx": "Chaleco de mezclilla"
+      },
+      "category": "COAT",
+      "rarity": "UNCOMMON",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "8b09f0569a44da06121e0488db9ad3cc9869f8a2c6e56c39b9cf4cfe2225b05a",
+        "size": 1027
+      },
+      "texture": {
+        "sha256": "516606ca62bf04cf94f160b353f395c7d7b0b24c10e6eefec0603c8d26a9bc4f",
+        "size": 1074
+      },
+      "tint": {
+        "default": "#4F7FB8",
+        "palette": [
+          "#4F7FB8",
+          "#2F3F5F",
+          "#8FB6DE",
+          "#3A3A42",
+          "#C97A8E",
+          "#E9E2D0"
         ],
         "free": true,
         "glow": true
@@ -363,6 +685,26 @@
         ],
         "free": true,
         "glow": true
+      }
+    },
+    {
+      "id": "disco_emote",
+      "name": {
+        "en_us": "Disco fever",
+        "es_es": "Fiebre disco",
+        "es_mx": "Fiebre disco"
+      },
+      "category": "EMOTE",
+      "rarity": "EPIC",
+      "anchor": "BODY",
+      "minFormat": 4,
+      "model": {
+        "sha256": "dfb90a70bd7257727ab06ab15a7047d47fadb0b50aa0ed6630583a5b2f3130c6",
+        "size": 34175
+      },
+      "texture": {
+        "sha256": "007b946d424c4524f47286c5dc20c72512bf52a3af5c90267d06838c1f329df8",
+        "size": 1210
       }
     },
     {
@@ -443,10 +785,10 @@
       "category": "HEAD",
       "rarity": "LEGENDARY",
       "anchor": "HEAD",
-      "minFormat": 1,
+      "minFormat": 3,
       "model": {
-        "sha256": "16c08b7c64bec84bf692d6b9fb9545d8527fef4f1cbe1bc90a9bcf086af38592",
-        "size": 17781
+        "sha256": "d02a7981c0c366d3966a44e54f88becfb071382572242ccac53f8f8f642c5638",
+        "size": 17893
       },
       "texture": {
         "sha256": "1914d4ce1cefd6386d03422fb0e5653692d20fb1bd1249221ece9764d22bc8ba",
@@ -463,14 +805,14 @@
       "category": "BACK",
       "rarity": "EPIC",
       "anchor": "BODY",
-      "minFormat": 2,
+      "minFormat": 3,
       "model": {
-        "sha256": "62faa8456f01084b524d4c2bcbf5fc55e5fe0d79fa88bb8436f94a95cb628f34",
-        "size": 12804
+        "sha256": "234e18c8a8e37415b25847637813b2c120d1afa0edf09a385361d204c1693b30",
+        "size": 12936
       },
       "texture": {
-        "sha256": "5d74cca3ae23a1bdff6bea5211adaabec263e2fc42d469ab546ef083cf9cfc0f",
-        "size": 609
+        "sha256": "889671d574489dda8b57ff4112031a9cf98a091cae261d89dfa93d979fdd28dc",
+        "size": 703
       },
       "glow": {
         "colors": [
@@ -496,6 +838,59 @@
         "glow": true
       },
       "hideElytra": true
+    },
+    {
+      "id": "floral_blouse",
+      "name": {
+        "en_us": "Floral peasant blouse",
+        "es_es": "Blusa campesina de flores",
+        "es_mx": "Blusa campesina de flores"
+      },
+      "category": "SHIRT",
+      "rarity": "RARE",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "19c3f69f67c5414c9e526311c0a11c1578bd3933ec979d20ba9081f0a5b9f1e9",
+        "size": 1493
+      },
+      "texture": {
+        "sha256": "de53038b4bf09d15c276dbea6c6ba826d309fa1b07aa3f0987675304c7cddfe9",
+        "size": 1357
+      },
+      "tint": {
+        "default": "#FFF6E4",
+        "palette": [
+          "#FFF6E4",
+          "#CFE8FF",
+          "#FFE08A",
+          "#D9F2C9",
+          "#3A3550",
+          "#F9CFE0"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "floss_emote",
+      "name": {
+        "en_us": "Floss",
+        "es_es": "Floss",
+        "es_mx": "Floss"
+      },
+      "category": "EMOTE",
+      "rarity": "RARE",
+      "anchor": "BODY",
+      "minFormat": 4,
+      "model": {
+        "sha256": "de40e9c2f0317345f053adda9f18619466e6b8169d690908241e82ae0f9922c7",
+        "size": 17989
+      },
+      "texture": {
+        "sha256": "ba04f531df0c7a12124750d521add77c55b16a6432d653c5559c16680dbd9f50",
+        "size": 83
+      }
     },
     {
       "id": "fox_tail",
@@ -700,6 +1095,26 @@
       }
     },
     {
+      "id": "guitar_emote",
+      "name": {
+        "en_us": "Guitar solo",
+        "es_es": "Solo de guitarra",
+        "es_mx": "Solo de guitarra"
+      },
+      "category": "EMOTE",
+      "rarity": "EPIC",
+      "anchor": "BODY",
+      "minFormat": 4,
+      "model": {
+        "sha256": "3719773f4a10fde46f6442d5deb645db29ea6c3e6c353cdb9339d93d684f955e",
+        "size": 43981
+      },
+      "texture": {
+        "sha256": "e176bced5468609bddd386e60d38f6088baceb9a46229f7f492f01760a4d9010",
+        "size": 1195
+      }
+    },
+    {
       "id": "headphones",
       "name": {
         "en_us": "Gamer headphones",
@@ -730,6 +1145,26 @@
         ],
         "free": true,
         "glow": true
+      }
+    },
+    {
+      "id": "heart_emote",
+      "name": {
+        "en_us": "Big heart",
+        "es_es": "Coraz\u00f3n gigante",
+        "es_mx": "Coraz\u00f3n gigante"
+      },
+      "category": "EMOTE",
+      "rarity": "RARE",
+      "anchor": "BODY",
+      "minFormat": 4,
+      "model": {
+        "sha256": "40b0c3d1a95ae5706a0633e0188864f889648ed682f94c9fc9922b98a00a486b",
+        "size": 33710
+      },
+      "texture": {
+        "sha256": "c3b8048fa54ff0ac1e57e2f3d90c213b65071b57bb9a53bbcdcb126083431d31",
+        "size": 1228
       }
     },
     {
@@ -801,6 +1236,39 @@
       "hideElytra": true
     },
     {
+      "id": "joggers",
+      "name": {
+        "en_us": "Striped joggers",
+        "es_es": "Pants deportivo",
+        "es_mx": "Pants deportivo"
+      },
+      "category": "PANTS",
+      "rarity": "COMMON",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "e9781d52689b5f505e22cbf6f0daa948cfb0e918e0ecf076d35c7d6105152bf3",
+        "size": 1226
+      },
+      "texture": {
+        "sha256": "b85c472c6c5b304ed692933c64e07dd89a270278d29a2acb8dd9b3c5702f7492",
+        "size": 709
+      },
+      "tint": {
+        "default": "#2B2B33",
+        "palette": [
+          "#2B2B33",
+          "#8A8A96",
+          "#2F4F9E",
+          "#B8323E",
+          "#2E7F5A",
+          "#D98AB0"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
       "id": "katana",
       "name": {
         "en_us": "Katana",
@@ -836,14 +1304,14 @@
       "category": "AURA",
       "rarity": "LEGENDARY",
       "anchor": "BODY",
-      "minFormat": 2,
+      "minFormat": 3,
       "model": {
-        "sha256": "c067c3dffde25d0df373b49a9346fbd99a52e11b9d008962aa5dbe90c1c3b38b",
-        "size": 14977
+        "sha256": "39ed22e79cadeb0c18e2de4c6e1c595a3afa47a9438fb66cc65c42aa6ffc87f4",
+        "size": 18634
       },
       "texture": {
-        "sha256": "494d2f93c1fcfc21d70010d92066edeb5bc232614b40a11a0ceecbdc4e7790e9",
-        "size": 4252
+        "sha256": "c9a9df7776aa25c2c607ab294e4d2b0fdd52c8c4644ae8f273aa8eba68ebdac9",
+        "size": 4919
       },
       "glow": {
         "colors": [
@@ -873,6 +1341,123 @@
       "hideElytra": true
     },
     {
+      "id": "laugh_emote",
+      "name": {
+        "en_us": "Belly laugh",
+        "es_es": "Carcajada",
+        "es_mx": "Carcajada"
+      },
+      "category": "EMOTE",
+      "rarity": "UNCOMMON",
+      "anchor": "BODY",
+      "minFormat": 4,
+      "model": {
+        "sha256": "c86fe8bb453d576c022d5bb91768600a88163ef1898bda6491d801e9b5e973b2",
+        "size": 17743
+      },
+      "texture": {
+        "sha256": "ba04f531df0c7a12124750d521add77c55b16a6432d653c5559c16680dbd9f50",
+        "size": 83
+      }
+    },
+    {
+      "id": "meditate_emote",
+      "name": {
+        "en_us": "Zen levitation",
+        "es_es": "Levitaci\u00f3n zen",
+        "es_mx": "Levitaci\u00f3n zen"
+      },
+      "category": "EMOTE",
+      "rarity": "LEGENDARY",
+      "anchor": "BODY",
+      "minFormat": 4,
+      "model": {
+        "sha256": "f316f245a3f8dfabff05f3a8e1cc5a7aa6e0210a58f23e38de815804d0c7169c",
+        "size": 42538
+      },
+      "texture": {
+        "sha256": "f96d26c7d30639a822cf41211286ce74d54c261fc27b764b199372f3d9dd64cf",
+        "size": 491
+      },
+      "glow": {
+        "colors": [
+          "#A8E6FF",
+          "#D0B0FF"
+        ],
+        "cycle": 6,
+        "emissive": true,
+        "bloom": 0.5,
+        "radius": 1.6,
+        "pulse": 0.3
+      }
+    },
+    {
+      "id": "pompom_beanie",
+      "name": {
+        "en_us": "Pompom beanie",
+        "es_es": "Gorro con pomp\u00f3n",
+        "es_mx": "Gorro con pomp\u00f3n"
+      },
+      "category": "HEAD",
+      "rarity": "COMMON",
+      "anchor": "HEAD",
+      "minFormat": 2,
+      "model": {
+        "sha256": "b71e2b6c7ea24fcf0b1b0db6fc6d6dcce2df19d5db6013a9e91057b375f4831f",
+        "size": 2357
+      },
+      "texture": {
+        "sha256": "ef94735056345eb09584bb0991fe093ab940a75111936df9641509b2ce41cdeb",
+        "size": 1613
+      },
+      "tint": {
+        "default": "#D8343A",
+        "palette": [
+          "#D8343A",
+          "#2F6FD0",
+          "#2B2B33",
+          "#3BA55D",
+          "#F2B52E",
+          "#F08AB4"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "puffer_jacket",
+      "name": {
+        "en_us": "Puffer jacket",
+        "es_es": "Chamarra acolchada",
+        "es_mx": "Chamarra acolchada"
+      },
+      "category": "COAT",
+      "rarity": "RARE",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "922b7cbfd0495d2d827f4b62ff4747f8971bc844587d7345eed02cc3df7cf1f6",
+        "size": 1496
+      },
+      "texture": {
+        "sha256": "94496cd9bcf5da837e2757f11b4e2e42a8730159de5f6d01f115e610980ed1ab",
+        "size": 1209
+      },
+      "tint": {
+        "default": "#F2A93B",
+        "palette": [
+          "#F2A93B",
+          "#2B2B33",
+          "#D8343A",
+          "#2F9FE0",
+          "#7BC86C",
+          "#C9A6F2"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
       "id": "ram_horns",
       "name": {
         "en_us": "Ram horns",
@@ -900,6 +1485,39 @@
           "#3A3A42",
           "#B8322E",
           "#6FA8C9"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "ripped_jeans",
+      "name": {
+        "en_us": "Ripped jeans",
+        "es_es": "Jeans rotos",
+        "es_mx": "Jeans rotos"
+      },
+      "category": "PANTS",
+      "rarity": "UNCOMMON",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "c9b2f3e21d02938a213f005e1f7d425d40b8b4f74a94f936c04660660b250745",
+        "size": 1224
+      },
+      "texture": {
+        "sha256": "a5bc25fcef2e2a5036b2515b94c1b22197ed40ba929f4c723dda88d4dec8d1c0",
+        "size": 769
+      },
+      "tint": {
+        "default": "#4A78B0",
+        "palette": [
+          "#4A78B0",
+          "#2F3F5F",
+          "#8FB6DE",
+          "#2B2B33",
+          "#B9B9C4",
+          "#7A5A8E"
         ],
         "free": true,
         "glow": true
@@ -939,6 +1557,39 @@
       }
     },
     {
+      "id": "ruffle_blouse",
+      "name": {
+        "en_us": "Ruffle blouse",
+        "es_es": "Blusa de volantes",
+        "es_mx": "Blusa de volantes"
+      },
+      "category": "SHIRT",
+      "rarity": "RARE",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "cd72cea05802e77436c0570d933d5e18909fe31ab71db509a71c7350b6a172d8",
+        "size": 2476
+      },
+      "texture": {
+        "sha256": "5cb488f40305d368b1155abb878b8fe799680660161516148af03ee837a24289",
+        "size": 1476
+      },
+      "tint": {
+        "default": "#FFFFFF",
+        "palette": [
+          "#FFFFFF",
+          "#F7C6D6",
+          "#CFE3FF",
+          "#2B2B33",
+          "#F6E3B4",
+          "#C9B6F2"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
       "id": "scarf",
       "name": {
         "en_us": "Knitted scarf",
@@ -969,6 +1620,46 @@
         ],
         "free": true,
         "glow": true
+      }
+    },
+    {
+      "id": "sit_emote",
+      "name": {
+        "en_us": "Sit down",
+        "es_es": "Sentarse",
+        "es_mx": "Sentarse"
+      },
+      "category": "EMOTE",
+      "rarity": "COMMON",
+      "anchor": "BODY",
+      "minFormat": 4,
+      "model": {
+        "sha256": "8d0578802ff3bcfda79b1846f2bb1d197a6c4113bd6c459fce4628b33801470b",
+        "size": 16573
+      },
+      "texture": {
+        "sha256": "ba04f531df0c7a12124750d521add77c55b16a6432d653c5559c16680dbd9f50",
+        "size": 83
+      }
+    },
+    {
+      "id": "sleep_emote",
+      "name": {
+        "en_us": "Nap time",
+        "es_es": "Siesta",
+        "es_mx": "Siesta"
+      },
+      "category": "EMOTE",
+      "rarity": "RARE",
+      "anchor": "BODY",
+      "minFormat": 4,
+      "model": {
+        "sha256": "d77c41ff3f2acb9c7b99e134f5201af9d3362d87fdf080e6d07453143768b10d",
+        "size": 39672
+      },
+      "texture": {
+        "sha256": "05294498f57436b0f5af052370e83b890507c95f0a16ec846b9dc00ad9e39bbd",
+        "size": 1569
       }
     },
     {
@@ -1005,6 +1696,204 @@
       }
     },
     {
+      "id": "smiley_tee",
+      "name": {
+        "en_us": "Oversized smiley tee",
+        "es_es": "Camiseta holgada sonriente",
+        "es_mx": "Camiseta holgada sonriente"
+      },
+      "category": "SHIRT",
+      "rarity": "UNCOMMON",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "5c2fb5460d7e61ff61de8e6db04679c5434aedc0c10a0d20de6ab1f304b15536",
+        "size": 927
+      },
+      "texture": {
+        "sha256": "d2217c7c743d9c83338f96d14b0eb0dd12be3803275ffc9944e61f599a6e93bc",
+        "size": 904
+      },
+      "tint": {
+        "default": "#3A3A46",
+        "palette": [
+          "#3A3A46",
+          "#F4F4F4",
+          "#7FB6E8",
+          "#B08CFF",
+          "#F58FB4",
+          "#5FC29A"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "snapback_cap",
+      "name": {
+        "en_us": "Star cap",
+        "es_es": "Gorra con estrella",
+        "es_mx": "Gorra con estrella"
+      },
+      "category": "HEAD",
+      "rarity": "UNCOMMON",
+      "anchor": "HEAD",
+      "minFormat": 2,
+      "model": {
+        "sha256": "6ce720730e7b4c89101276bdd5980877bbb56b917ed7e1e7212ead2219511307",
+        "size": 940
+      },
+      "texture": {
+        "sha256": "097f71a9dde4f87fb39564ccb27a4ce0415873406f0ae96ab12d5eb8bdaeaaf2",
+        "size": 1047
+      },
+      "tint": {
+        "default": "#2B2B33",
+        "palette": [
+          "#2B2B33",
+          "#D8343A",
+          "#2F6FD0",
+          "#F4F4F4",
+          "#3BA55D",
+          "#8A4FC4"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "striped_tee",
+      "name": {
+        "en_us": "Striped tee",
+        "es_es": "Camiseta de rayas",
+        "es_mx": "Camiseta de rayas"
+      },
+      "category": "SHIRT",
+      "rarity": "COMMON",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "5cb59f45e878e9135d9fbca690eab791f062f8280e64f2d68388b102a356626a",
+        "size": 927
+      },
+      "texture": {
+        "sha256": "fe46fcd0e0acde963810da3033237fb3f461acee2630c3857ee313e10784bff0",
+        "size": 659
+      },
+      "tint": {
+        "default": "#2F4F9E",
+        "palette": [
+          "#2F4F9E",
+          "#D8343A",
+          "#2B2B33",
+          "#2E8F62",
+          "#E88A2E",
+          "#8A4FC4"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "suit_vest",
+      "name": {
+        "en_us": "Elegant vest",
+        "es_es": "Chaleco elegante",
+        "es_mx": "Chaleco elegante"
+      },
+      "category": "COAT",
+      "rarity": "RARE",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "dafb73bef1d467e52db4ab8c0469f3b7ce700865646bce631928336d3effca4b",
+        "size": 337
+      },
+      "texture": {
+        "sha256": "0905a7196a0afdc816ea5bd34025879f84d3787a5037a0a6f3482ba91421db59",
+        "size": 851
+      },
+      "tint": {
+        "default": "#3A3A46",
+        "palette": [
+          "#3A3A46",
+          "#6B2333",
+          "#2F4F7E",
+          "#5A4632",
+          "#2E5F4A",
+          "#B9B9C4"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "summer_dress",
+      "name": {
+        "en_us": "Summer dress",
+        "es_es": "Vestido de verano",
+        "es_mx": "Vestido de verano"
+      },
+      "category": "SHIRT",
+      "rarity": "RARE",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "74bf631af70a9f3c7645a9f496da81cc5c3c1879940ea8604edbd74068c68165",
+        "size": 12986
+      },
+      "texture": {
+        "sha256": "dc37a21de857b2e263194c43210b3058cb3a4b94b5170d212c166ef4a6e95432",
+        "size": 2106
+      },
+      "tint": {
+        "default": "#FFF1C9",
+        "palette": [
+          "#FFF1C9",
+          "#BFE3FF",
+          "#FFD0E0",
+          "#D4F0C4",
+          "#FFFFFF",
+          "#3A3F73"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "tank_top",
+      "name": {
+        "en_us": "Tank top",
+        "es_es": "Playera de tirantes",
+        "es_mx": "Playera de tirantes"
+      },
+      "category": "SHIRT",
+      "rarity": "COMMON",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "a72e5758499d75a714154393af522edb9fde6ce9d94618089711a5271f989b32",
+        "size": 601
+      },
+      "texture": {
+        "sha256": "2a531e61508c6ca6e2a95e8dbeceec2e6ad93a12a019cfd04735e6a03b994db1",
+        "size": 693
+      },
+      "tint": {
+        "default": "#F4F4F4",
+        "palette": [
+          "#F4F4F4",
+          "#2B2B33",
+          "#D8343A",
+          "#4F9BE0",
+          "#F2B52E",
+          "#7BC86C"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
       "id": "top_hat",
       "name": {
         "en_us": "Top hat",
@@ -1031,6 +1920,39 @@
       }
     },
     {
+      "id": "trench_coat",
+      "name": {
+        "en_us": "Trench coat",
+        "es_es": "Gabardina",
+        "es_mx": "Gabardina"
+      },
+      "category": "COAT",
+      "rarity": "EPIC",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "e5b1a97413a1eb44b2aeb550f3088cd771984c5e90d006abc741d994ecb108d6",
+        "size": 2340
+      },
+      "texture": {
+        "sha256": "265e99111ce3129503bbb7e78e6740c949e2b0736e72f5d14467dc427d736939",
+        "size": 1556
+      },
+      "tint": {
+        "default": "#C9A274",
+        "palette": [
+          "#C9A274",
+          "#3A3A46",
+          "#6B4A32",
+          "#4F6B4A",
+          "#8A2F3A",
+          "#EDE6DA"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
       "id": "unicorn_horn",
       "name": {
         "en_us": "Unicorn horn",
@@ -1040,10 +1962,10 @@
       "category": "HEAD",
       "rarity": "EPIC",
       "anchor": "HEAD",
-      "minFormat": 2,
+      "minFormat": 3,
       "model": {
-        "sha256": "12d98b1db6f88ecf405e616df90eeedac8446f96e0863efe9ffd4fe4597c236e",
-        "size": 3426
+        "sha256": "9e75ce0e37cd0ee925ddceafa97ec827f0c06536ae656507c462f7a13d4c7526",
+        "size": 3516
       },
       "texture": {
         "sha256": "a1365eaded1cb9e1de3e9d05d2e578bde60a881154d81837b91233c6b9b062b1",
