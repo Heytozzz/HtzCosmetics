@@ -1,0 +1,35 @@
+{
+  "name": {
+    "en_us": "Feathers of light",
+    "es_es": "Plumas de luz",
+    "es_mx": "Plumas de luz"
+  },
+  "category": "AURA",
+  "rarity": "LEGENDARY",
+  "tint": {
+    "default": "#FFF1BF",
+    "palette": [
+      "#FFF1BF",
+      "#FFFFFF",
+      "#A9DEFF",
+      "#FFC2DC"
+    ],
+    "free": true,
+    "glow": true
+  },
+  "glow": {
+    "colors": [
+      "#FFF1BF"
+    ],
+    "cycle": 4,
+    "emissive": true,
+    "bloom": 0.35,
+    "radius": 1.2,
+    "pulse": 4
+  },
+  "aura": {
+    "outline": 1.6,
+    "outlineStrength": 0.25,
+    "fill": 0.03
+  }
+}

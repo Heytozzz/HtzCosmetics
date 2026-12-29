@@ -1,5 +1,32 @@
 {
-  "name": { "en_us": "Angel halo", "es_es": "Aureola", "es_mx": "Aureola" },
+  "name": {
+    "en_us": "Angel halo",
+    "es_es": "Aureola",
+    "es_mx": "Aureola"
+  },
   "category": "HEAD",
-  "rarity": "EPIC"
+  "rarity": "EPIC",
+  "tint": {
+    "default": "#FFD45A",
+    "palette": [
+      "#FFD45A",
+      "#FFFFFF",
+      "#8FDCFF",
+      "#FFA6C9",
+      "#C79BFF",
+      "#FF6A5A"
+    ],
+    "free": true,
+    "glow": true
+  },
+  "glow": {
+    "colors": [
+      "#FFD45A"
+    ],
+    "cycle": 4,
+    "emissive": true,
+    "bloom": 0.45,
+    "radius": 1.6,
+    "pulse": 3
+  }
 }

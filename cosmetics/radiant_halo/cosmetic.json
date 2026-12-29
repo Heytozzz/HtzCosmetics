@@ -1,0 +1,32 @@
+{
+  "name": {
+    "en_us": "Radiant halo",
+    "es_es": "Aureola radiante",
+    "es_mx": "Aureola radiante"
+  },
+  "category": "HEAD",
+  "rarity": "LEGENDARY",
+  "tint": {
+    "default": "#FFD45A",
+    "palette": [
+      "#FFD45A",
+      "#FFFFFF",
+      "#8FDCFF",
+      "#FFA6C9",
+      "#C79BFF",
+      "#FF6A5A"
+    ],
+    "free": true,
+    "glow": true
+  },
+  "glow": {
+    "colors": [
+      "#FFD45A"
+    ],
+    "cycle": 4,
+    "emissive": true,
+    "bloom": 0.45,
+    "radius": 1.6,
+    "pulse": 3
+  }
+}
