@@ -3,6 +3,8 @@ package com.heytozzz.htzcosmetics.core.net;
 import com.heytozzz.htzcosmetics.core.ValidationException;
 import com.heytozzz.htzcosmetics.core.json.Json;
 import com.heytozzz.htzcosmetics.core.json.StrictJsonParser;
+import com.heytozzz.htzcosmetics.core.skin.SkinChange;
+import com.heytozzz.htzcosmetics.core.skin.SkinTextures;
 
 import java.io.IOException;
 import java.net.URI;
@@ -18,7 +20,10 @@ import java.util.UUID;
 /** Talks to the HtzCosmetics backend. All responses are untrusted and strictly validated. */
 public final class BackendClient {
     public static final int MAX_BATCH = 100;
-    public static final int MAX_EQUIPPED = 10; // one per category (keep equal to the backend)
+    /** Most cosmetics worn at once (keep equal to the backend). */
+    public static final int MAX_EQUIPPED = 24;
+    /** The same up to version 0.1.0 of the mod, when only one per type could be worn. */
+    public static final int MAX_EQUIPPED_BEFORE = 10;
     private static final int MAX_RESPONSE_BYTES = 128 * 1024;
     private static final java.util.regex.Pattern EMOTE_ID = java.util.regex.Pattern.compile("[a-z0-9_]{1,32}");
 
@@ -48,8 +53,10 @@ public final class BackendClient {
      *                   players who hide any
      * @param armorKnown false when the backend is older than armour hiding (then {@code hideArmor} is always empty and
      *                   says nothing about anyone)
+     * @param skins      players who changed their skin in the last days
      */
-    public record Batch(Map<UUID, List<String>> players, Map<UUID, Integer> hideArmor, boolean armorKnown) {
+    public record Batch(Map<UUID, List<String>> players, Map<UUID, Integer> hideArmor, boolean armorKnown,
+                        Map<UUID, SkinChange> skins) {
     }
 
     public Batch fetchBatch(Collection<UUID> players) throws IOException, ValidationException {
@@ -61,8 +68,9 @@ public final class BackendClient {
      *
      * @param emote      the emote id, or null
      * @param emoteAgoMs how long ago the emote started
+     * @param skin       the skin they put on with the mod lately, or null
      */
-    public record Fresh(List<String> ids, String emote, long emoteAgoMs, int hideArmor, boolean armorKnown) {
+    public record Fresh(List<String> ids, String emote, long emoteAgoMs, int hideArmor, boolean armorKnown, SkinChange skin) {
     }
 
     /** Bypasses the backend's 60 s cache for one player (used after a change signal; rate-limited by the backend). */
@@ -71,7 +79,8 @@ public final class BackendClient {
         Batch batch = fetch(List.of(player), true, emote);
         Fresh e = emote[0];
         return new Fresh(batch.players().getOrDefault(player, List.of()), e == null ? null : e.emote(),
-            e == null ? 0 : e.emoteAgoMs(), batch.hideArmor().getOrDefault(player, 0), batch.armorKnown());
+            e == null ? 0 : e.emoteAgoMs(), batch.hideArmor().getOrDefault(player, 0), batch.armorKnown(),
+            batch.skins().get(player));
     }
 
     /** Says which emote the caller plays now ({@code null} = none; needs a login token). */
@@ -79,6 +88,13 @@ public final class BackendClient {
         if (id != null && !EMOTE_ID.matcher(id).matches()) throw new IllegalArgumentException("bad emote id");
         String body = id == null ? "{\"id\":null}" : "{\"id\":\"" + id + "\"}";
         http.send("PUT", base.resolve("v1/me/emote"), body.getBytes(StandardCharsets.US_ASCII), token, 4096);
+    }
+
+    /** Says which skin the caller just put on, so players who already see them get it too (needs a login token). */
+    public void putSkin(String token, String hash, boolean slim) throws IOException {
+        if (!SkinTextures.HASH.matcher(hash).matches()) throw new IllegalArgumentException("bad texture name");
+        String body = "{\"hash\":\"" + hash + "\",\"slim\":" + slim + "}";
+        http.send("PUT", base.resolve("v1/me/skin"), body.getBytes(StandardCharsets.US_ASCII), token, 4096);
     }
 
     /** Saves the caller's own selection, with armour shown (needs a login token). */
@@ -149,10 +165,20 @@ public final class BackendClient {
                 String id = Json.string(emote, "id", 32);
                 if (!EMOTE_ID.matcher(id).matches()) continue;
                 long ago = Json.integer(emote, "ago", 0, 24L * 3600 * 1000);
-                emoteOut[0] = new Fresh(List.of(), id, ago, 0, false);
-
+                emoteOut[0] = new Fresh(List.of(), id, ago, 0, false, null);
             }
         }
-        return new Batch(result, Map.copyOf(hideArmor), armorKnown);
+        // And the skins put on with the mod lately: {"skins": {"<uuid>": {"hash": "...", "slim": false, "at": 1798000000000}}}.
+        Map<UUID, SkinChange> skins = new HashMap<>();
+        if (Json.has(root, "skins")) {
+            for (Map.Entry<String, Object> e : Json.object(root, "skins").entrySet()) {
+                UUID uuid = requested.get(e.getKey());
+                Map<String, Object> skin = Json.asObject(e.getValue(), "skin");
+                String hash = Json.string(skin, "hash", 64);
+                if (uuid == null || !SkinTextures.HASH.matcher(hash).matches()) continue;
+                skins.put(uuid, new SkinChange(hash, Json.boolOr(skin, "slim", false), Json.integer(skin, "at", 0, 1L << 50)));
+            }
+        }
+        return new Batch(result, Map.copyOf(hideArmor), armorKnown, Map.copyOf(skins));
     }
 }

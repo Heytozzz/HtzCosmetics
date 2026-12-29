@@ -21,7 +21,6 @@ class ClientConfigTest {
         ClientConfig c = new ClientConfig();
         c.showOthers = false;
         c.sendChangeSignal = false;
-        c.hideElytra = false;
         c.suggestSets = false;
         c.equipped = List.of("top_hat", "wings");
         c.save(file);
@@ -29,10 +28,25 @@ class ClientConfigTest {
         assertFalse(back.showOthers);
         assertFalse(back.sendChangeSignal);
         assertTrue(back.showOwn);
-        assertFalse(back.hideElytra);
-        assertTrue(new ClientConfig().hideElytra);
         assertFalse(back.suggestSets);
         assertEquals(List.of("top_hat", "wings"), back.equipped);
+    }
+
+    @Test
+    void locksAndLongSelectionsRoundTrip() throws Exception {
+        Path file = dir.resolve("long.json");
+        ClientConfig c = new ClientConfig();
+        List<String> many = new java.util.ArrayList<>();
+        for (int i = 0; i < 24; i++) many.add(i % 2 == 0 ? "hat_" + i : "hat_" + i + ":ff00aa");
+        c.equipped = many;
+        c.lockedCosmetics = List.of("top_hat", "BAD id", "wings");
+        c.save(file);
+        ClientConfig back = ClientConfig.load(file);
+        assertEquals(many, back.equipped);
+        assertEquals(List.of("top_hat", "wings"), back.lockedCosmetics);
+        // Version 0.1.0 gives up on the whole file when "equipped" holds more than ten.
+        Object root = com.heytozzz.htzcosmetics.core.json.StrictJsonParser.parse(Files.readAllBytes(file), 1 << 20);
+        assertEquals(10, ((List<?>) ((java.util.Map<?, ?>) root).get("equipped")).size());
     }
 
     /** A whole wheel (every page): these slots first, the rest empty. */

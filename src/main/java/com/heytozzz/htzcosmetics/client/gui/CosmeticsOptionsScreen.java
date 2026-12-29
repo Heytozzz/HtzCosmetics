@@ -30,7 +30,6 @@ public final class CosmeticsOptionsScreen extends Screen {
         toggle("show_others", c -> c.showOthers, (c, v) -> c.showOthers = v);
         toggle("show_own", c -> c.showOwn, (c, v) -> c.showOwn = v);
         toggle("show_own_first_person", c -> c.showOwnFirstPerson, (c, v) -> c.showOwnFirstPerson = v);
-        toggle("hide_elytra", c -> c.hideElytra, (c, v) -> c.hideElytra = v);
         toggle("show_emotes", c -> c.showEmotes, (c, v) -> c.showEmotes = v);
         toggle("show_emote_props", c -> c.showEmoteProps, (c, v) -> c.showEmoteProps = v);
         toggle("emote_third_person", c -> c.emoteThirdPerson, (c, v) -> c.emoteThirdPerson = v);

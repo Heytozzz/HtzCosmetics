@@ -12,6 +12,9 @@ import com.heytozzz.htzcosmetics.client.OwnCosmetics;
 import com.heytozzz.htzcosmetics.client.gui.EmoteWheelScreen;
 import com.heytozzz.htzcosmetics.client.gui.CosmeticsOptionsScreen;
 import com.heytozzz.htzcosmetics.client.gui.CosmeticsScreen;
+import com.heytozzz.htzcosmetics.client.gui.SkinsScreen;
+import com.heytozzz.htzcosmetics.client.skin.SkinOverrides;
+import com.heytozzz.htzcosmetics.client.skin.Skins;
 import com.heytozzz.htzcosmetics.client.render.AnimationTracker;
 import com.heytozzz.htzcosmetics.core.config.ArmorPieces;
 import com.heytozzz.htzcosmetics.core.manifest.CosmeticDefinition;
@@ -272,10 +275,10 @@ public final class CosmeticsClientGameTest implements FabricClientGameTest {
                 world.getServer().runCommand("item replace entity @a armor.chest with minecraft:elytra");
                 context.waitTicks(10);
                 context.takeScreenshot("htz_motion_elytra_hidden");
-                context.runOnClient(mc -> ClientState.config().hideElytra = false);
+                context.runOnClient(mc -> ClientState.config().showOwn = false);
                 context.waitTicks(2);
                 context.takeScreenshot("htz_motion_elytra_shown");
-                context.runOnClient(mc -> ClientState.config().hideElytra = true);
+                context.runOnClient(mc -> ClientState.config().showOwn = true);
 
                 context.getInput().holdKey(o -> o.keyJump);
                 context.waitTicks(4);
@@ -373,6 +376,7 @@ public final class CosmeticsClientGameTest implements FabricClientGameTest {
             }
 
             hideArmor(context, world);
+            severalAndSkins(context);
 
             context.runOnClient(mc -> {
                 mc.player.setXRot(10);
@@ -570,6 +574,74 @@ public final class CosmeticsClientGameTest implements FabricClientGameTest {
     }
 
     /**
+     * Two hats at once, locks, share codes, and the skins window. Nothing is sent to Mojang: the test account has no
+     * session. The skin shown at the end is a public one, downloaded from Mojang's texture server.
+     */
+    private static void severalAndSkins(ClientGameTestContext context) {
+        List<String> before = context.computeOnClient(mc -> OwnCosmetics.entries());
+        context.runOnClient(mc -> {
+            OwnCosmetics.unequipAll();
+            OwnCosmetics.equip(CosmeticLibrary.get().definition("angel_halo"));
+            OwnCosmetics.add(CosmeticLibrary.get().definition("top_hat"));
+        });
+        check(context, mc -> OwnCosmetics.isEquipped("angel_halo") && OwnCosmetics.isEquipped("top_hat"), "two hats at once");
+        context.runOnClient(mc -> {
+            Presets.setLocked("top_hat", true);
+            OwnCosmetics.equip(CosmeticLibrary.get().definition("angel_halo"));
+        });
+        check(context, mc -> OwnCosmetics.isEquipped("top_hat"), "a locked hat stays");
+        context.setScreen(() -> new CosmeticsScreen(null));
+        context.waitTicks(3);
+        click(context, "sets_button");
+        click(context, "share:copy");
+        context.runOnClient(mc -> OwnCosmetics.unequipAll());
+        click(context, "share:paste");
+        check(context, mc -> OwnCosmetics.isEquipped("angel_halo") && OwnCosmetics.isEquipped("top_hat"), "a code brings the outfit back");
+        context.takeScreenshot("htz_share_code");
+        click(context, "sets:close");
+        click(context, "skins_button");
+        check(context, mc -> mc.screen instanceof SkinsScreen, "the Skins button opens its window");
+
+        int[] pixels = new int[64 * 64];
+        for (int i = 0; i < pixels.length; i++) pixels[i] = 0xFF000000 | i * 0x000703;
+        java.nio.file.Path file = context.computeOnClient(mc -> mc.gameDirectory.toPath().resolve("test skin.png"));
+        try {
+            java.nio.file.Files.write(file, new com.heytozzz.htzcosmetics.core.skin.SkinImage(pixels).toPng());
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        int saved = context.computeOnClient(mc -> Skins.saved().size());
+        context.runOnClient(mc -> mc.screen.onFilesDrop(List.of(file)));
+        context.waitFor(mc -> Skins.saved().size() == saved + 1, 200);
+        context.waitTicks(3);
+        String name = context.computeOnClient(mc -> Skins.saved().get(0).name());
+        int[] at = context.computeOnClient(mc -> ((SkinsScreen) mc.screen).regionCenter("skin:" + name));
+        clickAt(context, at[0], at[1]);
+        context.takeScreenshot("htz_skins");
+        check(context, mc -> ((SkinsScreen) mc.screen).regionCenter("skins:use") != null, "a dropped skin is saved and can be used");
+        context.runOnClient(mc -> Skins.delete(Skins.saved().get(0)));
+        context.waitFor(mc -> Skins.saved().size() == saved, 200);
+
+        // What other players see: the new skin instead of the one of the profile.
+        context.setScreen(() -> null);
+        context.runOnClient(mc -> {
+            SkinOverrides.set(ClientState.self(), new com.heytozzz.htzcosmetics.core.skin.SkinChange(
+                "292009a4925b58f02c77dadc3ecef07ea4c7472f64e0fdc32ce5522489362680", false, 1));
+            mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+        });
+        context.waitFor(mc -> SkinOverrides.skin(mc.player.getGameProfile()) != null, 600);
+        check(context, mc -> SkinOverrides.skin(mc.player.getGameProfile()).equals(mc.player.getSkin()), "the player shows the new skin");
+        context.waitTicks(5);
+        context.takeScreenshot("htz_new_skin");
+        context.runOnClient(mc -> {
+            SkinOverrides.forget(ClientState.self());
+            Presets.setLocked("top_hat", false);
+            OwnCosmetics.wear(new com.heytozzz.htzcosmetics.core.config.Outfit("before", before));
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+        });
+    }
+
+    /**
      * Hide your own armour: the tick box in the wardrobe empties the armour slots of your render state (elytra stay);
      * other players' choices come from the backend and can be overridden by the "always show armour" option.
      */
@@ -612,12 +684,12 @@ public final class CosmeticsClientGameTest implements FabricClientGameTest {
             == net.minecraft.world.item.Items.IRON_CHESTPLATE, "hiding is only visual: the armour is still worn");
         world.getServer().runCommand("item replace entity @a armor.chest with minecraft:elytra");
         context.runOnClient(mc -> {
-            ClientState.config().hideElytra = false;
+            ClientState.config().showOwn = false;
             mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         });
         context.waitTicks(5);
         context.takeScreenshot("htz_armor_hidden_elytra");
-        context.runOnClient(mc -> ClientState.config().hideElytra = true);
+        context.runOnClient(mc -> ClientState.config().showOwn = true);
 
         // Someone else's choice: hidden only if they hide it and you do not always show armour.
         UUID other = UUID.fromString("00000000-0000-4000-8000-0000000000aa");

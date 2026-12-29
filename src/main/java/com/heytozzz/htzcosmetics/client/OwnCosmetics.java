@@ -85,24 +85,37 @@ public final class OwnCosmetics {
         });
     }
 
-    public static void equip(CosmeticDefinition def) {
+    /** Puts a cosmetic on instead of the others of its type (the locked ones stay). */
+    public static boolean equip(CosmeticDefinition def) {
+        return wear(preview(def, false));
+    }
+
+    /** Puts a cosmetic on beside the others of its type. @return false if nothing more can be worn */
+    public static boolean add(CosmeticDefinition def) {
+        return wear(preview(def, true));
+    }
+
+    /** What would be worn after {@link #add} or {@link #equip}. */
+    public static List<String> preview(CosmeticDefinition def, boolean add) {
+        java.util.Set<String> locked = Presets.locked();
+        return EquippedCosmetics.with(entries(), def, id -> add || locked.contains(id));
+    }
+
+    private static boolean wear(List<String> entries) {
+        if (entries.size() > BackendClient.MAX_EQUIPPED) return false;
         List<String> before = entries();
-        EquippedCosmetics.equip(ClientState.self(), def, null);
+        EquippedCosmetics.set(ClientState.self(), entries);
         changed(before);
+        return true;
     }
 
     /** Changes the colour of a worn cosmetic (null = its default colour). */
     public static void setColor(String id, Integer color) {
-        List<String> before = entries();
-        if (!EquippedCosmetics.setColor(ClientState.self(), id, color)) return;
-        long now = System.currentTimeMillis();
-        if (id.equals(lastColored) && now - lastColoredAt < SAME_CHANGE_MS) markDirty(SAVE_DELAY_MS);
-        else changed(before);
-        lastColored = id;
-        lastColoredAt = now;
+        applyColor(List.of(id), color);
     }
 
-    private static List<String> entries() {
+    /** What you wear, as {@code "id"} or {@code "id:rrggbb"}. */
+    public static List<String> entries() {
         return EquippedCosmetics.entries(ClientState.self());
     }
 
@@ -149,7 +162,7 @@ public final class OwnCosmetics {
 
     /**
      * Wears a whole saved set at once (one save to the backend, not one per cosmetic): cosmetics that are no longer
-     * published are skipped, one per category, colours only where allowed.
+     * published are skipped, colours only where allowed.
      *
      * @return how many of the set's cosmetics were left out
      */
@@ -166,11 +179,14 @@ public final class OwnCosmetics {
         return SetPlan.of(set, entries(), locked, CosmeticLibrary.get()::definition);
     }
 
-    /** Puts on the pieces of a set that are not worn yet (one change, one save). */
-    public static void wear(SetPlan plan, boolean replaceLocked) {
-        List<String> before = entries();
-        EquippedCosmetics.set(ClientState.self(), plan.apply(before, replaceLocked, CosmeticLibrary.get()::definition));
-        changed(before);
+    /** Puts on the pieces of a set that are not worn yet (one change, one save). @return false if that is too much */
+    public static boolean wear(SetPlan plan, boolean replaceLocked) {
+        return wear(preview(plan, replaceLocked));
+    }
+
+    /** What would be worn after {@link #wear(SetPlan, boolean)}. */
+    public static List<String> preview(SetPlan plan, boolean replaceLocked) {
+        return plan.apply(entries(), replaceLocked, CosmeticLibrary.get()::definition);
     }
 
     /** Takes off several cosmetics at once. */
@@ -188,17 +204,25 @@ public final class OwnCosmetics {
     /**
      * Gives {@code rgb} to each of {@code ids} that is worn and allows that colour (one save for all of them).
      *
+     * @param rgb null = each one's default colour
      * @return how many cosmetics changed colour
      */
-    public static int applyColor(List<String> ids, int rgb) {
+    public static int applyColor(List<String> ids, Integer rgb) {
         List<String> before = entries();
         int applied = 0;
         for (String id : ids) {
             CosmeticDefinition def = CosmeticLibrary.get().definition(id);
-            if (def == null || def.tint() == null || !def.tint().allows(rgb) || !isEquipped(id)) continue;
+            if (def == null || def.tint() == null || rgb != null && !def.tint().allows(rgb) || !isEquipped(id)) continue;
             if (EquippedCosmetics.setColor(ClientState.self(), id, rgb)) applied++;
         }
-        if (applied > 0) changed(before);
+        if (applied > 0) {
+            String key = String.join(",", ids); // dragging on the colour wheel is one change
+            long now = System.currentTimeMillis();
+            if (key.equals(lastColored) && now - lastColoredAt < SAME_CHANGE_MS) markDirty(SAVE_DELAY_MS);
+            else changed(before);
+            lastColored = key;
+            lastColoredAt = now;
+        }
         return applied;
     }
 
@@ -292,9 +316,26 @@ public final class OwnCosmetics {
         });
     }
 
+    /** Network thread: tells the backend which skin you put on, then nearby players. */
+    public static boolean sendSkin(String hash, boolean slim) {
+        BackendClient backend = ClientBootstrap.backend();
+        if (backend == null || auth == null || status == Status.LOCAL_ONLY) return false;
+        boolean saved = send(ClientState.self(), token -> backend.putSkin(token, hash, slim)) == Status.SAVED;
+        if (saved) Minecraft.getInstance().execute(ChangeSignal::send);
+        return saved;
+    }
+
     /** Network thread. */
     private static Status save(BackendClient backend, UUID self, List<String> ids, int hideArmor) {
-        return send(self, token -> backend.putEquipped(token, ids, hideArmor));
+        return send(self, token -> {
+            try {
+                backend.putEquipped(token, ids, hideArmor);
+            } catch (SecureHttp.HttpStatusException e) {
+                // A backend from before several per type refuses long lists: save what it takes.
+                if (e.status() != 400 || ids.size() <= BackendClient.MAX_EQUIPPED_BEFORE) throw e;
+                backend.putEquipped(token, ids.subList(0, BackendClient.MAX_EQUIPPED_BEFORE), hideArmor);
+            }
+        });
     }
 
     @FunctionalInterface

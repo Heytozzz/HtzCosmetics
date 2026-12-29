@@ -56,6 +56,15 @@ class CosmeticSetTest {
     }
 
     @Test
+    void severalOfOneTypeWorkToo() {
+        // A piece that is on already leaves what is worn beside it alone.
+        assertEquals(Set.of("top_hat", "halo", "wings", "robe"), wear(List.of("top_hat", "halo"), false));
+        assertEquals(Set.of("top_hat", "jeans", "wings", "robe"), wear(List.of("top_hat", "jeans"), false, "top_hat"));
+        assertEquals(1, plan(List.of("jeans", "top_hat"), "top_hat").blocked().size());
+        assertEquals(List.of("halo"), plan(List.of("top_hat", "halo"), "top_hat").worn().stream().map(CosmeticDefinition::id).toList());
+    }
+
+    @Test
     void putsOnTheRestAndKeepsOtherCategories() {
         assertEquals(Set.of("wings:ff0000", "jeans", "halo", "robe"), wear(List.of("wings:ff0000", "top_hat", "jeans"), false));
         assertEquals(Set.of("sun_halo", "wings", "robe"), wear(List.of("sun_halo"), false), "either halo is fine");

@@ -1,6 +1,7 @@
 package com.heytozzz.htzcosmetics.client;
 
 import com.heytozzz.htzcosmetics.HtzCosmetics;
+import com.heytozzz.htzcosmetics.client.skin.SkinOverrides;
 import com.heytozzz.htzcosmetics.core.net.BackendClient;
 import com.heytozzz.htzcosmetics.core.signal.ChangeSignalPolicy;
 import com.heytozzz.htzcosmetics.mixin.SkinPartsAccessor;
@@ -57,6 +58,7 @@ public final class RemoteSync {
                 EquippedCosmetics.clearAllExcept(ClientState.self());
                 Emotes.clearAllExcept(ClientState.self());
                 ArmorVisibility.clearAllExcept(ClientState.self());
+                SkinOverrides.clearAllExcept(ClientState.self());
                 for (UUID id : lastSeen.keySet()) SIGNALS.forget(id);
                 lastFetched.clear();
                 lastSeen.clear();
@@ -101,6 +103,7 @@ public final class RemoteSync {
                 EquippedCosmetics.clear(e.getKey());
                 Emotes.forget(e.getKey());
                 ArmorVisibility.forget(e.getKey());
+                SkinOverrides.forget(e.getKey());
             }
             return gone;
         });
@@ -113,6 +116,7 @@ public final class RemoteSync {
                 for (UUID id : due) {
                     EquippedCosmetics.set(id, result.players().getOrDefault(id, List.of()));
                     ArmorVisibility.setRemote(id, result.hideArmor().getOrDefault(id, 0));
+                    SkinOverrides.set(id, result.skins().get(id));
                 }
             } catch (Exception e) {
                 backoffUntil = System.currentTimeMillis() + ERROR_BACKOFF_MS;
@@ -131,6 +135,7 @@ public final class RemoteSync {
                 BackendClient.Fresh fresh = backend.fetchEquippedFresh(player);
                 EquippedCosmetics.set(player, fresh.ids());
                 ArmorVisibility.setRemote(player, fresh.hideArmor());
+                SkinOverrides.set(player, fresh.skin());
                 Minecraft.getInstance().execute(() -> Emotes.remote(player, fresh.emote(), fresh.emoteAgoMs()));
             } catch (Exception e) {
                 HtzCosmetics.LOGGER.debug("Could not refresh a player's cosmetics: {}", e.toString());

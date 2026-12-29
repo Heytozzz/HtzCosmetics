@@ -46,7 +46,8 @@ política de código) y `cd backend && npm test`.
 | ✔ | No se siguen redirecciones; URLs con usuario, fragmento u otros puertos se bloquean | `SecureHttp` | `SecureHttpTest` |
 | ✔ | Timeouts de conexión y de petición; la respuesta se corta al pasar el límite (no se carga entera) | `SecureHttp.readCapped` | `SecureHttpTest` |
 | ✔ | Caché en disco limitada a 50 MB | `AssetCache` | `CacheTest` |
-| ✔ | El token de acceso de Minecraft y la clave privada del jugador nunca salen del PC; el backend solo recibe una firma del certificado de Mojang | `AuthClient` | `AuthClientTest`, `backend/test` |
+| ✔ | La clave privada del jugador nunca sale del PC; el backend solo recibe una firma del certificado de Mojang | `AuthClient` | `AuthClientTest`, `backend/test` |
+| ✔ | El token de acceso de Minecraft solo se usa al cambiar de skin y solo va a Mojang (`api.minecraftservices.com`), como hace el launcher: lo manda un cliente HTTP aparte que no puede hablar con nadie más, y el de nuestros servidores no puede hablar con ese | `MojangSkins`, `SecureHttp` | `MojangSkinsTest` |
 | ✔ | Backend: valida UUID e ids con expresiones estrictas, límites por IP (AUTH, READ, FRESH, WRITE), solo guarda UUID → lista de ids | `backend/src/index.js` | `backend/test/worker.test.js` (18) |
 | ✔ | Señal de cambio con cooldown: envío cada 5 s; recepción 10 s por jugador y 12 por minuto en total; backend 30/min por IP | `ChangeSignalPolicy`, backend | `ChangeSignalPolicyTest`, gametest |
 

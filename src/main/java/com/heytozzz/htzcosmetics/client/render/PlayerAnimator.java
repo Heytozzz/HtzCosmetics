@@ -53,10 +53,9 @@ public final class PlayerAnimator {
         if (!CosmeticLayer.visibleByOptions(uuid)) return;
         List<String> ids = EquippedCosmetics.get(uuid);
         if (ids.isEmpty()) return;
-        EnumSet<Category> seen = EnumSet.noneOf(Category.class);
         for (String id : ids) {
             BakedCosmetic cosmetic = CosmeticLibrary.get().baked(id);
-            if (cosmetic == null || !seen.add(cosmetic.definition().category())) continue; // one per category
+            if (cosmetic == null) continue;
             if (cosmetic.definition().category().isEmote()) continue;
             AnimationClip clip = CosmeticAnimator.choose(cosmetic, motion);
             if (clip == null || clip.player().isEmpty()) continue;

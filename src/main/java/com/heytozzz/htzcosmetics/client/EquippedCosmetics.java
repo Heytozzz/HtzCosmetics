@@ -13,7 +13,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Which cosmetics each player wears, and in which colour. Read every frame, so lookups are cheap and all lists are
- * immutable. The renderer draws at most one cosmetic per category (first one wins), whatever the list says.
+ * immutable.
  *
  * <p>Entries travel as {@code "id"} or {@code "id:rrggbb"} ({@link EquippedEntry}); a colour is only a request:
  * the renderer shows it only if the cosmetic allows it.
@@ -75,19 +75,21 @@ public final class EquippedCosmetics {
         else BY_PLAYER.put(player, Worn.of(parsed));
     }
 
-    /** Equips a cosmetic in {@code color} (null = default), replacing whatever the player wore in its category. */
-    public static void equip(UUID player, CosmeticDefinition def, Integer color) {
-        BY_PLAYER.compute(player, (k, old) -> {
-            List<EquippedEntry> next = new ArrayList<>();
-            if (old != null) {
-                for (EquippedEntry e : old.list()) {
-                    CosmeticDefinition other = CosmeticLibrary.get().definition(e.id());
-                    if (!e.id().equals(def.id()) && (other == null || other.category() != def.category())) next.add(e);
-                }
-            }
-            next.add(new EquippedEntry(def.id(), color));
-            return Worn.of(next);
-        });
+    /**
+     * {@code entries} after putting on {@code def} in its default colour.
+     *
+     * @param keep which cosmetics of the same category stay on beside it
+     */
+    public static List<String> with(List<String> entries, CosmeticDefinition def, java.util.function.Predicate<String> keep) {
+        List<String> next = new ArrayList<>();
+        for (String text : entries) {
+            EquippedEntry e = EquippedEntry.parse(text);
+            CosmeticDefinition other = e == null ? null : CosmeticLibrary.get().definition(e.id());
+            if (other != null && (other.id().equals(def.id()) || other.category() == def.category() && !keep.test(e.id()))) continue;
+            next.add(text);
+        }
+        next.add(def.id());
+        return next;
     }
 
     /** Changes the colour of a worn cosmetic (null = back to its default). @return false if it is not worn */

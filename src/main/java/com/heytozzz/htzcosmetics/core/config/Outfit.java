@@ -1,12 +1,10 @@
 package com.heytozzz.htzcosmetics.core.config;
 
-import com.heytozzz.htzcosmetics.core.manifest.Category;
 import com.heytozzz.htzcosmetics.core.manifest.CosmeticDefinition;
 import com.heytozzz.htzcosmetics.core.net.BackendClient;
 import com.heytozzz.htzcosmetics.core.net.EquippedEntry;
 
 import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
@@ -73,18 +71,17 @@ public record Outfit(String name, List<String> items) {
 
     /**
      * What wearing this set means now: entries for cosmetics that still exist (the manifest may have dropped some),
-     * one per category (the first wins, as in the wardrobe), never emotes, and colours only where the cosmetic
+     * never emotes, and colours only where the cosmetic
      * allows them (otherwise its default colour).
      *
      * @param definitions looks a cosmetic up by id (null = no longer published)
      */
     public List<String> resolve(Function<String, CosmeticDefinition> definitions) {
         List<String> out = new ArrayList<>();
-        EnumSet<Category> used = EnumSet.noneOf(Category.class);
         for (String text : items) {
             EquippedEntry e = EquippedEntry.parse(text);
             CosmeticDefinition def = e == null ? null : definitions.apply(e.id());
-            if (def == null || def.category().isEmote() || !used.add(def.category())) continue;
+            if (def == null || def.category().isEmote()) continue;
             Integer color = e.color() != null && def.tint() != null && def.tint().allows(e.color()) ? e.color() : null;
             out.add(new EquippedEntry(e.id(), color).format());
         }

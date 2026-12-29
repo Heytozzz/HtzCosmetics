@@ -77,12 +77,29 @@ public final class Presets {
         return true;
     }
 
+    /** A worn cosmetic that random outfits, sets and other cosmetics of its type leave alone. */
+    public static boolean isLocked(String id) {
+        return ClientState.config().lockedCosmetics.contains(id);
+    }
+
+    public static java.util.Set<String> locked() {
+        return new java.util.HashSet<>(ClientState.config().lockedCosmetics);
+    }
+
+    public static void setLocked(String id, boolean locked) {
+        List<String> next = new ArrayList<>(ClientState.config().lockedCosmetics);
+        next.remove(id);
+        if (locked) next.add(id);
+        ClientState.config().lockedCosmetics = next;
+        ClientState.saveConfig();
+    }
+
     public static List<Outfit> outfits() {
         return List.copyOf(ClientState.config().outfits);
     }
 
     /**
-     * What you wear now, as a set would keep it: only cosmetics that can be worn (no emotes, one per category).
+     * What you wear now, as a set would keep it: only cosmetics that can be worn (no emotes).
      * Before the cosmetics list has loaded nothing can be checked, so the entries are kept as they are.
      */
     private static List<String> wornNow() {

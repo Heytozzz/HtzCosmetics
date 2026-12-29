@@ -7,19 +7,23 @@ import com.heytozzz.htzcosmetics.client.EquippedCosmetics;
 import com.heytozzz.htzcosmetics.client.NewCosmetics;
 import com.heytozzz.htzcosmetics.client.OwnCosmetics;
 import com.heytozzz.htzcosmetics.client.Presets;
+import com.heytozzz.htzcosmetics.client.render.BakedCosmetic;
+import com.heytozzz.htzcosmetics.client.render.CosmeticRenderUtil;
+import com.heytozzz.htzcosmetics.client.skin.Skins;
+import com.heytozzz.htzcosmetics.core.Limits;
 import com.heytozzz.htzcosmetics.core.config.ArmorPieces;
 import com.heytozzz.htzcosmetics.core.config.ClientConfig;
 import com.heytozzz.htzcosmetics.core.config.HideChoice;
 import com.heytozzz.htzcosmetics.core.config.Outfit;
 import com.heytozzz.htzcosmetics.core.config.SetPlan;
-import com.heytozzz.htzcosmetics.core.net.EquippedEntry;
-import com.heytozzz.htzcosmetics.client.render.BakedCosmetic;
-import com.heytozzz.htzcosmetics.client.render.CosmeticRenderUtil;
-import com.heytozzz.htzcosmetics.core.Limits;
+import com.heytozzz.htzcosmetics.core.config.ShareCode;
 import com.heytozzz.htzcosmetics.core.manifest.Category;
 import com.heytozzz.htzcosmetics.core.manifest.CosmeticDefinition;
 import com.heytozzz.htzcosmetics.core.manifest.CosmeticSet;
 import com.heytozzz.htzcosmetics.core.manifest.Rarity;
+import com.heytozzz.htzcosmetics.core.net.BackendClient;
+import com.heytozzz.htzcosmetics.core.net.EquippedEntry;
+import com.heytozzz.htzcosmetics.core.skin.SkinImage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -115,9 +119,6 @@ public final class CosmeticsScreen extends Screen {
         }
     }
 
-    /** Worn cosmetics that random outfits and sets leave alone (until the game closes). */
-    private static final java.util.Set<String> LOCKED = new java.util.HashSet<>();
-
     private static ListView lastView = new ListView(null, null, Sort.NAME_ASC, "", 0);
 
     private final Screen parent;
@@ -148,8 +149,15 @@ public final class CosmeticsScreen extends Screen {
     private double barGrab;
     private EditBox search;
     private boolean equippedWindow;
+    private int equippedScroll;
     /** Id of the cosmetic whose colour window is open, or null. */
     private String colorFor;
+    /** The set all of whose worn pieces ({@link #colorTargets}) that window colours, or null. */
+    private CosmeticSet colorSet;
+    private List<String> colorTargets = List.of();
+    /** The colour window shows your skin, to take a colour from it. */
+    private boolean skinPicker;
+    private boolean pickOuter = true;
     // Colour wheel state (hue 0-1, saturation 0-1, brightness 0-1) and which part is being dragged.
     private float wheelHue;
     private float wheelSat;
@@ -172,6 +180,7 @@ public final class CosmeticsScreen extends Screen {
     private EditBox nameBox;
     /** "Apply a colour" window: the colour to apply and the worn cosmetics ticked to receive it. */
     private boolean applyWindow;
+    private int applyScroll;
     /** "Armour" window: which pieces of your own armour to hide. */
     private boolean armorWindow;
     /** Cosmetic whose "cape and elytra" window is open, or null. */
@@ -194,6 +203,8 @@ public final class CosmeticsScreen extends Screen {
     private boolean emotePointedAt;
     /** Cosmetic being pointed at in the list: the preview tries it on. */
     private CosmeticDefinition tryOn;
+    /** The "+" of that cosmetic is: it is tried on together with what is worn of its type. */
+    private boolean tryOnBeside;
     /** Set being pointed at in the list: the preview tries it on. */
     private CosmeticSet tryOnSet;
     /** Id of the set the banner under the list is about, or null. */
@@ -721,6 +732,7 @@ public final class CosmeticsScreen extends Screen {
         g.enableScissor(gridX + 1, top, gridX + gridW - 1, bottom);
         emotePointedAt = false;
         tryOn = null;
+        tryOnBeside = false;
         tryOnSet = null;
         for (Group group : groups) {
             int groupY = top + group.y() - Math.round(scroll);
@@ -750,14 +762,7 @@ public final class CosmeticsScreen extends Screen {
                 gridX + gridW - 1, bottom, g.scissorStack.peek()));
         }
         g.disableScissor();
-        // Cards cut by the grid's edge are only clickable where they show.
-        for (int r = regions.size() - 1; r >= firstRegion; r--) {
-            Region c = regions.get(r);
-            int y0 = Math.max(c.y(), top);
-            int y1 = Math.min(c.y() + c.h(), bottom);
-            if (y1 <= y0) regions.remove(r);
-            else regions.set(r, new Region(c.x(), y0, c.w(), y1 - y0, c.action(), c.key(), c.alt()));
-        }
+        cutRegions(firstRegion, top, bottom);
 
         // Scroll bar.
         int max = maxScroll(groups);
@@ -784,7 +789,7 @@ public final class CosmeticsScreen extends Screen {
     private void drawSetCard(GuiGraphics g, CosmeticSet set, int x, int y, int w, int mx, int my,
                              List<ThumbnailsRenderState.Thumb> thumbs, List<OutfitsRenderState.Thumb> outfits, float seconds) {
         List<CosmeticDefinition> pieces = pieces(set);
-        SetPlan plan = OwnCosmetics.plan(set, LOCKED);
+        SetPlan plan = OwnCosmetics.plan(set, Presets.locked());
         boolean complete = plan.complete();
         boolean hover = mx >= x && mx < x + w && my >= y && my < y + cardH;
         Rarity best = Rarity.COMMON;
@@ -818,6 +823,19 @@ public final class CosmeticsScreen extends Screen {
             marquee(g, font, Component.translatable("htzcosmetics.set.progress", plan.worn().size(), plan.size()).getString(),
                 tx, y + 14, tw, TEXT_FAINT);
             iconsY = y + 25;
+        }
+
+        List<String> tintable = new ArrayList<>();
+        for (CosmeticDefinition def : plan.worn()) if (def.tint() != null) tintable.add(def.id());
+        if (!tintable.isEmpty()) {
+            int sx = x + figureW - 15;
+            int sy = y + cardH - 16;
+            boolean sHover = mx >= sx && mx < sx + 13 && my >= sy && my < sy + 13;
+            String first = tintable.get(0);
+            g.fill(sx, sy, sx + 13, sy + 13, sHover ? TEXT : 0xFF0E1015);
+            g.fill(sx + 1, sy + 1, sx + 12, sy + 12, 0xFF000000 | CosmeticLibrary.get().definition(first).tint().effective(OwnCosmetics.color(first)));
+            if (sHover) g.setTooltipForNextFrame(font, Component.translatable("htzcosmetics.set.color"), mx, my);
+            regions.add(new Region(sx, sy, 13, 13, () -> openSetColor(set, tintable), "set_color:" + set.id()));
         }
 
         // The button; what it does is also what a click on the card does.
@@ -856,7 +874,7 @@ public final class CosmeticsScreen extends Screen {
             }
             regions.add(new Region(px, py, size, size, () -> {
                 if (OwnCosmetics.isEquipped(def.id())) OwnCosmetics.unequip(def.id());
-                else OwnCosmetics.equip(def);
+                else putOn(def, false);
             }, "set:" + set.id() + ":" + def.id()));
             if (over) pointed = def;
         }
@@ -897,18 +915,21 @@ public final class CosmeticsScreen extends Screen {
      * the way it stays too, and the banner says so and offers to replace it.
      */
     private void wearSet(CosmeticSet set, boolean replaceLocked) {
-        SetPlan plan = OwnCosmetics.plan(set, LOCKED);
+        SetPlan plan = OwnCosmetics.plan(set, Presets.locked());
         String name = set.displayName(lang());
         if (plan.complete()) {
             List<String> ids = new ArrayList<>();
-            for (CosmeticDefinition def : plan.worn()) if (!LOCKED.contains(def.id())) ids.add(def.id());
+            for (CosmeticDefinition def : plan.worn()) if (!Presets.isLocked(def.id())) ids.add(def.id());
             OwnCosmetics.unequip(ids);
             offeredSet = null;
             showNotice(Component.translatable("htzcosmetics.set.taken_off", name));
             return;
         }
-        OwnCosmetics.wear(plan, replaceLocked);
-        if (replaceLocked) for (SetPlan.Blocked b : plan.blocked()) LOCKED.remove(b.by().id());
+        if (!OwnCosmetics.wear(plan, replaceLocked)) {
+            showNotice(Component.translatable("htzcosmetics.screen.full", BackendClient.MAX_EQUIPPED));
+            return;
+        }
+        if (replaceLocked) for (SetPlan.Blocked b : plan.blocked()) Presets.setLocked(b.by().id(), false);
         boolean kept = !replaceLocked && !plan.blocked().isEmpty();
         offeredSet = kept ? set.id() : null;
         showNotice(Component.translatable("htzcosmetics.set.worn", name));
@@ -917,7 +938,7 @@ public final class CosmeticsScreen extends Screen {
     /** After putting on a cosmetic by hand: offers the rest of its set. */
     private void offerSet(CosmeticDefinition def) {
         if (!ClientState.config().suggestSets) return;
-        CosmeticSet set = OwnCosmetics.suggestSet(def.id(), LOCKED);
+        CosmeticSet set = OwnCosmetics.suggestSet(def.id(), Presets.locked());
         offeredSet = set == null || declinedSets.contains(set.id()) ? null : set.id();
     }
 
@@ -948,7 +969,7 @@ public final class CosmeticsScreen extends Screen {
     private void placeBanner(int bottom) {
         bannerH = 0;
         CosmeticSet set = offered();
-        SetPlan plan = set == null ? null : OwnCosmetics.plan(set, LOCKED);
+        SetPlan plan = set == null ? null : OwnCosmetics.plan(set, Presets.locked());
         if (plan == null || plan.worn().isEmpty() && !plan.missing().isEmpty() || plan.missing().isEmpty() && plan.blocked().isEmpty()) {
             offeredSet = null;
             return;
@@ -971,7 +992,7 @@ public final class CosmeticsScreen extends Screen {
     private void drawBanner(GuiGraphics g, int mx, int my) {
         CosmeticSet set = offered();
         if (set == null) return;
-        SetPlan plan = OwnCosmetics.plan(set, LOCKED);
+        SetPlan plan = OwnCosmetics.plan(set, Presets.locked());
         g.nextStratum(); // over the 3D thumbnails
         int x = gridX + 1;
         int right = gridX + gridW - 1;
@@ -1087,11 +1108,12 @@ public final class CosmeticsScreen extends Screen {
         }
         regions.add(new Region(x, y, cardW, cardH, () -> {
             if (OwnCosmetics.isEquipped(def.id())) OwnCosmetics.unequip(def.id());
-            else {
-                OwnCosmetics.equip(def);
-                offerSet(def);
-            }
-        }, "card:" + def.id()));
+            else if (putOn(def, false)) offerSet(def);
+        }, "card:" + def.id(), worn ? null : () -> {
+            if (putOn(def, true)) offerSet(def);
+        }));
+        if (worn) drawLock(g, def, x, y, mx, my, hover);
+        else if (hover && wornBeside(def)) drawAdd(g, def, x, y, mx, my);
         if (worn && def.tint() != null) {
             // Colour square in the thumbnail's bottom-right corner: opens the colour window (added last: on top).
             int sx = x + cardW - 13;
@@ -1102,6 +1124,51 @@ public final class CosmeticsScreen extends Screen {
             if (sHover) g.setTooltipForNextFrame(font, Component.translatable("htzcosmetics.color.change"), mx, my);
             regions.add(new Region(sx, sy, 11, 11, () -> openColorWindow(def.id()), "color:" + def.id()));
         }
+    }
+
+    /** Puts a cosmetic on, instead of or ({@code beside}) together with the others of its type. */
+    private boolean putOn(CosmeticDefinition def, boolean beside) {
+        boolean done = beside ? OwnCosmetics.add(def) : OwnCosmetics.equip(def);
+        if (!done) showNotice(Component.translatable("htzcosmetics.screen.full", BackendClient.MAX_EQUIPPED));
+        return done;
+    }
+
+    /** Whether something else of its type is worn. */
+    private static boolean wornBeside(CosmeticDefinition def) {
+        for (String id : EquippedCosmetics.get(ClientState.self())) {
+            CosmeticDefinition other = CosmeticLibrary.get().definition(id);
+            if (other != null && other.category() == def.category()) return true;
+        }
+        return false;
+    }
+
+    /** A 13x13 button under the tag of a card's thumbnail. @return whether it is pointed at */
+    private boolean cornerButton(GuiGraphics g, String[] icon, int color, String tooltip, int x, int y, int mx, int my,
+                                 Runnable action, String key) {
+        int bx = x + cardW - 15;
+        int by = y + 15;
+        boolean hover = mx >= bx && mx < bx + 13 && my >= by && my < by + 13;
+        g.fill(bx, by, bx + 13, by + 13, hover ? CHIP_ON : 0xC00E1015);
+        Icons.draw(g, icon, bx + 2, by + 2, color != 0 ? color : hover ? TEXT : TEXT_DIM);
+        if (hover) g.setTooltipForNextFrame(font, Component.translatable(tooltip), mx, my);
+        regions.add(new Region(bx, by, 13, 13, action, key));
+        return hover;
+    }
+
+    /** The padlock of a worn cosmetic: shut ones always, open ones on the card being pointed at. */
+    private void drawLock(GuiGraphics g, CosmeticDefinition def, int x, int y, int mx, int my, boolean cardHover) {
+        boolean locked = Presets.isLocked(def.id());
+        if (!locked && !cardHover) return;
+        cornerButton(g, locked ? Icons.LOCK : Icons.UNLOCK, locked ? 0xFFF0B070 : 0,
+            locked ? "htzcosmetics.screen.unlock" : "htzcosmetics.screen.lock", x, y, mx, my,
+            () -> Presets.setLocked(def.id(), !locked), "lock:" + def.id());
+    }
+
+    /** The "+" that wears a cosmetic together with the others of its type, instead of in their place. */
+    private void drawAdd(GuiGraphics g, CosmeticDefinition def, int x, int y, int mx, int my) {
+        tryOnBeside = cornerButton(g, Icons.PLUS, 0, "htzcosmetics.screen.add", x, y, mx, my, () -> {
+            if (putOn(def, true)) offerSet(def);
+        }, "add:" + def.id());
     }
 
     /** A card's thumbnail background: the rarer, the more of its colour. Legendary ones glow softly. */
@@ -1160,10 +1227,11 @@ public final class CosmeticsScreen extends Screen {
     }
 
     /**
-     * The cape in the thumbnail's bottom-right corner (beside the colour square, if any): on worn cosmetics, on the
-     * card being pointed at, and lit on those where the player chose something. Opens the "cape and elytra" window.
+     * The cape in the thumbnail's bottom-right corner (beside the colour square, if any) of back cosmetics and auras: on
+     * worn ones, on the card being pointed at, and lit on those where the player chose something. Opens the "cape and elytra" window.
      */
     private void drawHideButton(GuiGraphics g, CosmeticDefinition def, int x, int y, int mx, int my) {
+        if (!HideChoice.isFor(def)) return;
         boolean chosen = !Presets.hideChoice(def.id()).isEmpty();
         boolean worn = OwnCosmetics.isEquipped(def.id());
         boolean cardHover = mx >= x && mx < x + cardW && my >= y && my < y + cardH;
@@ -1338,24 +1406,15 @@ public final class CosmeticsScreen extends Screen {
             var playerSkin = skin.get();
             var model = playerSkin.slim() ? slimModel : wideModel;
             List<CosmeticRenderUtil.Worn> worn = new ArrayList<>();
-            java.util.EnumSet<Category> used = java.util.EnumSet.noneOf(Category.class);
             BakedCosmetic trying = tryOn == null || OwnCosmetics.isEquipped(tryOn.id()) ? null
                 : CosmeticLibrary.get().baked(tryOn.id());
-            if (tryOnSet != null) { // as a click would leave it: what is locked stays
-                for (CosmeticDefinition def : OwnCosmetics.plan(tryOnSet, LOCKED).missing()) {
-                    BakedCosmetic b = CosmeticLibrary.get().baked(def.id());
-                    if (b != null && used.add(def.category())) worn.add(new CosmeticRenderUtil.Worn(b, null, null, 0));
-                }
-            }
-            if (trying != null) { // instead of what is worn in its category
-                used.add(tryOn.category());
-                worn.add(new CosmeticRenderUtil.Worn(trying, null, null, 0));
-            }
-            for (String id : EquippedCosmetics.get(ClientState.self())) {
-                BakedCosmetic b = CosmeticLibrary.get().baked(id);
-                if (b != null && used.add(b.definition().category())) {
-                    worn.add(new CosmeticRenderUtil.Worn(b, OwnCosmetics.color(id), null, 0));
-                }
+            // As a click would leave it: what is locked stays.
+            List<String> entries = tryOnSet != null ? OwnCosmetics.preview(OwnCosmetics.plan(tryOnSet, Presets.locked()), false)
+                : trying != null ? OwnCosmetics.preview(tryOn, tryOnBeside) : OwnCosmetics.entries();
+            for (String text : entries) {
+                EquippedEntry e = EquippedEntry.parse(text);
+                BakedCosmetic b = e == null ? null : CosmeticLibrary.get().baked(e.id());
+                if (b != null) worn.add(new CosmeticRenderUtil.Worn(b, e.color(), null, 0));
             }
             BakedCosmetic emote = (selectedCategory() == Category.EMOTE || emotePointedAt) && previewEmote != null
                 ? CosmeticLibrary.get().baked(previewEmote) : null;
@@ -1365,7 +1424,7 @@ public final class CosmeticsScreen extends Screen {
             g.guiRenderState.submitPicturesInPictureState(PlayerPreviewRenderState.of(model, playerSkin.texture(), worn,
                 yaw, pitch, seconds, zoom, panX, panY, previewX + 2, areaTop, previewX + previewW - 2, areaBottom,
                 g.scissorStack.peek()));
-            boolean tryingSet = tryOnSet != null && !OwnCosmetics.plan(tryOnSet, LOCKED).missing().isEmpty();
+            boolean tryingSet = tryOnSet != null && !OwnCosmetics.plan(tryOnSet, Presets.locked()).missing().isEmpty();
             drawPreviewControls(g, mx, my, trying != null || tryingSet);
             if (trying != null || tryingSet) {
                 String text = Component.translatable("htzcosmetics.screen.trying",
@@ -1403,16 +1462,20 @@ public final class CosmeticsScreen extends Screen {
 
         // Equipped and Sets buttons; next to Sets: undo, random outfit, take everything off.
         int count = EquippedCosmetics.get(ClientState.self()).size();
-        footerButton(g, bodyBottom - 70, previewW - 8, Component.translatable("htzcosmetics.screen.equipped_button", count), mx, my,
-            () -> equippedWindow = true, "equipped_button");
+        Component skins = Component.translatable("htzcosmetics.skins.button");
+        int skinsW = Math.min(font.width(skins) + 12, (previewW - 8) / 2);
+        footerButton(g, previewX + 4, bodyBottom - 70, previewW - 10 - skinsW, Component.translatable("htzcosmetics.screen.equipped_button", count), mx, my,
+            this::openEquippedWindow, "equipped_button");
+        footerButton(g, previewX + previewW - 4 - skinsW, bodyBottom - 70, skinsW, skins, mx, my,
+            () -> minecraft.setScreen(new SkinsScreen(this)), "skins_button");
         int sy = bodyBottom - 52;
-        footerButton(g, sy, previewW - 8 - 3 * 18, Component.translatable("htzcosmetics.sets.button", Presets.outfits().size()),
+        footerButton(g, previewX + 4, sy, previewW - 8 - 3 * 18, Component.translatable("htzcosmetics.sets.button", Presets.outfits().size()),
             mx, my, this::openSetsWindow, "sets_button");
         int ix = previewX + previewW - 4 - 3 * 18 + 2;
         iconButton(g, ix, sy + 1, Icons.UNDO, false, OwnCosmetics.canUndo(),
             Component.translatable("htzcosmetics.screen.undo"), mx, my, OwnCosmetics::undo, "undo");
         iconButton(g, ix + 18, sy + 1, Icons.DICE, false, !CosmeticLibrary.get().available().isEmpty(),
-            Component.translatable("htzcosmetics.screen.random"), mx, my, () -> OwnCosmetics.wearRandom(LOCKED), "random");
+            Component.translatable("htzcosmetics.screen.random"), mx, my, () -> OwnCosmetics.wearRandom(Presets.locked()), "random");
         iconButton(g, ix + 36, sy + 1, Icons.CLEAR, false, count > 0,
             Component.translatable("htzcosmetics.screen.clear"), mx, my, OwnCosmetics::unequipAll, "clear");
 
@@ -1475,8 +1538,7 @@ public final class CosmeticsScreen extends Screen {
         if (ticked) g.fill(x + 3, y + 3, x + 6, y + 6, 0xFF0E1015);
     }
 
-    private void footerButton(GuiGraphics g, int by, int w, Component label, int mx, int my, Runnable action, String key) {
-        int bx = previewX + 4;
+    private void footerButton(GuiGraphics g, int bx, int by, int w, Component label, int mx, int my, Runnable action, String key) {
         boolean hover = mx >= bx && mx < bx + w && my >= by && my < by + 16;
         g.fill(bx, by, bx + w, by + 16, hover ? CHIP_ON : CHIP);
         GuiCompat.outline(g, bx, by, w, 16, PANEL_EDGE);
@@ -1522,7 +1584,8 @@ public final class CosmeticsScreen extends Screen {
         List<String> ids = EquippedCosmetics.get(ClientState.self());
         int w = Math.min(260, width - 40);
         int rowH = 26;
-        int h = 34 + Math.max(1, ids.size()) * rowH + 6;
+        int listH = Math.max(rowH, Math.min(Math.max(1, ids.size()) * rowH, height - 60));
+        int h = 34 + listH + 6;
         int x = (width - w) / 2;
         int y = (height - h) / 2;
         panel(g, x, y, w, h);
@@ -1538,7 +1601,13 @@ public final class CosmeticsScreen extends Screen {
             chip(g, cx - 6 - cw, y + 3, colours, ACCENT, false, mx, my, () -> openApplyWindow(null), "window:colours");
         }
 
-        int ry = y + 26;
+        int top = y + 26;
+        int content = ids.size() * rowH;
+        equippedScroll = Math.max(0, Math.min(equippedScroll, content - listH));
+        int ry = top - equippedScroll;
+        int firstRegion = regions.size();
+        int listMx = my >= top && my < top + listH ? mx : -1;
+        g.enableScissor(x + 1, top, x + w - 1, top + listH);
         if (ids.isEmpty()) {
             g.drawString(font, Component.translatable("htzcosmetics.screen.equipped_empty"), x + 10, ry + 6, TEXT_DIM, false);
         }
@@ -1553,25 +1622,26 @@ public final class CosmeticsScreen extends Screen {
             Component remove = Component.translatable("htzcosmetics.screen.remove");
             int rw = font.width(remove) + 10;
             int bx = x + w - 10 - rw;
-            chip(g, bx, ry + 5, remove, 0xFFF08A8A, false, mx, my, () -> OwnCosmetics.unequip(id), "window:remove:" + id);
+            chip(g, bx, ry + 5, remove, 0xFFF08A8A, false, listMx, my, () -> OwnCosmetics.unequip(id), "window:remove:" + id);
             int nameEnd = bx;
             if (def != null) {
                 Component go = Component.translatable("htzcosmetics.screen.go");
                 int gw = font.width(go) + 10;
-                chip(g, bx - 4 - gw, ry + 5, go, TEXT, false, mx, my, () -> goTo(def), "window:go:" + id);
+                chip(g, bx - 4 - gw, ry + 5, go, TEXT, false, listMx, my, () -> goTo(def), "window:go:" + id);
                 nameEnd = bx - 4 - gw - 20;
-                boolean locked = LOCKED.contains(id);
+                boolean locked = Presets.isLocked(id);
                 iconButton(g, nameEnd, ry + 5, locked ? Icons.LOCK : Icons.UNLOCK, locked, true,
-                    Component.translatable(locked ? "htzcosmetics.screen.unlock" : "htzcosmetics.screen.lock"), mx, my, () -> {
-                        if (!LOCKED.remove(id)) LOCKED.add(id);
-                    }, "window:lock:" + id);
-                nameEnd -= 18;
-                iconButton(g, nameEnd, ry + 5, Icons.CAPE, !Presets.hideChoice(id).isEmpty(), true,
-                    Component.translatable("htzcosmetics.hide.open"), mx, my, () -> openHideWindow(id), "window:hide:" + id);
+                    Component.translatable(locked ? "htzcosmetics.screen.unlock" : "htzcosmetics.screen.lock"), listMx, my,
+                    () -> Presets.setLocked(id, !locked), "window:lock:" + id);
+                if (HideChoice.isFor(def)) {
+                    nameEnd -= 18;
+                    iconButton(g, nameEnd, ry + 5, Icons.CAPE, !Presets.hideChoice(id).isEmpty(), true,
+                        Component.translatable("htzcosmetics.hide.open"), listMx, my, () -> openHideWindow(id), "window:hide:" + id);
+                }
                 if (def.tint() != null) {
                     nameEnd -= 18;
                     int sx = nameEnd;
-                    boolean sHover = mx >= sx && mx < sx + 14 && my >= ry + 5 && my < ry + 19;
+                    boolean sHover = listMx >= sx && listMx < sx + 14 && my >= ry + 5 && my < ry + 19;
                     g.fill(sx, ry + 5, sx + 14, ry + 19, sHover ? TEXT : 0xFF0E1015);
                     g.fill(sx + 1, ry + 6, sx + 13, ry + 18, 0xFF000000 | def.tint().effective(OwnCosmetics.color(id)));
                     regions.add(new Region(sx, ry + 5, 14, 14, () -> openColorWindow(id), "window:color:" + id));
@@ -1580,6 +1650,50 @@ public final class CosmeticsScreen extends Screen {
             marquee(g, font, name, x + 12, ry + 3, nameEnd - x - 18, color);
             ry += rowH;
         }
+        g.disableScissor();
+        cutRegions(firstRegion, top, top + listH);
+        listBar(g, x + w - 4, top, listH, content, equippedScroll);
+    }
+
+    /** What was added since {@code first} in a scrolled list is only clickable where it shows. */
+    private void cutRegions(int first, int top, int bottom) {
+        for (int r = regions.size() - 1; r >= first; r--) {
+            Region c = regions.get(r);
+            int y0 = Math.max(c.y(), top);
+            int y1 = Math.min(c.y() + c.h(), bottom);
+            if (y1 <= y0) regions.remove(r);
+            else regions.set(r, new Region(c.x(), y0, c.w(), y1 - y0, c.action(), c.key(), c.alt()));
+        }
+    }
+
+    /** The scroll bar of a window's list, if it does not fit. */
+    private static void listBar(GuiGraphics g, int x, int top, int listH, int content, int scrolled) {
+        if (content <= listH) return;
+        int thumbH = Math.max(12, listH * listH / content);
+        int thumbY = top + (listH - thumbH) * scrolled / (content - listH);
+        g.fill(x, top, x + 3, top + listH, CHIP);
+        g.fill(x, thumbY, x + 3, thumbY + thumbH, TEXT_FAINT);
+    }
+
+
+    /** Opens the colour window for the worn pieces of a set: each takes the colour if it allows it. */
+    private void openSetColor(CosmeticSet set, List<String> pieces) {
+        String shown = pieces.get(0);
+        for (String id : pieces) {
+            if (CosmeticLibrary.get().definition(id).tint().free()) { // the one with most to choose from
+                shown = id;
+                break;
+            }
+        }
+        openColorWindow(shown);
+        colorSet = set;
+        colorTargets = List.copyOf(pieces);
+    }
+
+    /** A colour chosen in the colour window (null = the default one). */
+    private void pickColor(Integer rgb) {
+        if (colorSet == null) OwnCosmetics.setColor(colorFor, rgb);
+        else OwnCosmetics.applyColor(colorTargets, rgb);
     }
 
     /** Opens the colour window for a worn cosmetic whose colour players may change. */
@@ -1587,8 +1701,15 @@ public final class CosmeticsScreen extends Screen {
         CosmeticDefinition def = CosmeticLibrary.get().definition(id);
         if (def == null || def.tint() == null || !OwnCosmetics.isEquipped(id)) return;
         equippedWindow = false;
+        skinPicker = false;
+        colorSet = null;
         colorFor = id;
-        float[] hsv = toHsv(def.tint().effective(OwnCosmetics.color(id)));
+        wheelTo(def.tint().effective(OwnCosmetics.color(id)));
+    }
+
+    /** Puts the colour wheel's marks on a colour. */
+    private void wheelTo(int rgb) {
+        float[] hsv = toHsv(rgb);
         wheelHue = hsv[0];
         wheelSat = hsv[1];
         wheelVal = hsv[2];
@@ -1609,6 +1730,10 @@ public final class CosmeticsScreen extends Screen {
             colorFor = null;
             return;
         }
+        if (skinPicker) {
+            drawSkinPicker(g, mx, my);
+            return;
+        }
         var tint = def.tint();
         Integer chosen = OwnCosmetics.color(colorFor);
         int current = tint.effective(chosen);
@@ -1627,7 +1752,9 @@ public final class CosmeticsScreen extends Screen {
         int y = Math.max(2, (height - h) / 2);
         panel(g, x, y, w, h);
         g.fill(x + 1, y + 1, x + w - 1, y + 20, CHIP);
-        marquee(g, font, Component.translatable("htzcosmetics.color.title", def.displayName(lang())).getString(),
+        marquee(g, font, Component.translatable("htzcosmetics.color.title", colorSet != null
+            ? Component.translatable("htzcosmetics.color.set", colorSet.displayName(lang()), colorTargets.size()).getString()
+            : def.displayName(lang())).getString(),
             x + 8, y + 6, w - 30, TEXT);
         int cx = x + w - 16;
         boolean closeHover = mx >= cx && mx < cx + 12 && my >= y + 4 && my < y + 16;
@@ -1652,11 +1779,8 @@ public final class CosmeticsScreen extends Screen {
             }
             Integer value = i == 0 ? null : rgb;
             regions.add(new Region(px, py, sw, sw, () -> {
-                OwnCosmetics.setColor(colorFor, value);
-                float[] hsv = toHsv(value == null ? tint.defaultColor() : value);
-                wheelHue = hsv[0];
-                wheelSat = hsv[1];
-                wheelVal = hsv[2];
+                pickColor(value);
+                wheelTo(value == null ? tint.defaultColor() : value);
             }, "color:swatch:" + i));
         }
 
@@ -1691,11 +1815,83 @@ public final class CosmeticsScreen extends Screen {
             int px = valueX + 22;
             g.fill(px, top2, px + 30, top2 + 30, 0xFF0E1015);
             g.fill(px + 1, top2 + 1, px + 29, top2 + 29, 0xFF000000 | current);
-            g.drawString(font, String.format("#%06X", current), px, top2 + 36, TEXT_DIM, false);
+            g.drawString(font, String.format("#%06X", current), px, top2 + 34, TEXT_DIM, false);
+            Component pick = Component.translatable("htzcosmetics.color.from_skin");
+            int room = x + w - 8 - px;
+            boolean pHover = mx >= px && mx < px + room && my >= top2 + 45 && my < top2 + 59;
+            g.fill(px, top2 + 45, px + room, top2 + 59, pHover ? CHIP_ON : CHIP);
+            Icons.draw(g, Icons.DROPPER, px + 3, top2 + 47, ACCENT);
+            marquee(g, font, pick.getString(), px + 16, top2 + 48, room - 19, TEXT);
+            regions.add(new Region(px, top2 + 45, room, 14, () -> skinPicker = true, "color:from_skin"));
         }
         drawFavorites(g, x, y + h - 6 - favH, w, sw, perRow, favorites, tint, chosen, current, mx, my);
     }
 
+
+    /** Your skin seen from the front and from behind, pixel by pixel: a click takes that colour. */
+    private void drawSkinPicker(GuiGraphics g, int mx, int my) {
+        g.fill(0, 0, width, height, 0xB0000000);
+        int s = Math.max(3, Math.min(7, (height - 84) / 32)); // size of a pixel of the skin
+        int viewW = 16 * s;
+        int w = Math.max(200, 2 * viewW + 30);
+        int h = 26 + 32 * s + 8 + 22;
+        int x = (width - w) / 2;
+        int y = Math.max(2, (height - h) / 2);
+        panel(g, x, y, w, h);
+        g.fill(x + 1, y + 1, x + w - 1, y + 20, CHIP);
+        marquee(g, font, Component.translatable("htzcosmetics.color.pick_title").getString(), x + 8, y + 6, w - 30, TEXT);
+        int cx = x + w - 16;
+        boolean closeHover = mx >= cx && mx < cx + 12 && my >= y + 4 && my < y + 16;
+        g.drawString(font, "×", cx + 3, y + 6, closeHover ? TEXT : TEXT_DIM, false);
+        regions.add(new Region(cx, y + 2, 14, 16, () -> skinPicker = false, "pick:close"));
+
+        SkinImage pixels = Skins.ownPixels();
+        int top = y + 26;
+        int left = x + (w - 2 * viewW - 10) / 2;
+        Integer pointed = null;
+        if (pixels == null) {
+            g.drawCenteredString(font, Component.translatable("htzcosmetics.skins.loading"), x + w / 2, top + 14 * s, TEXT_DIM);
+        } else {
+            boolean slim = skin.get().slim();
+            for (int view = 0; view < 2; view++) {
+                int vx = left + view * (viewW + 10);
+                g.fill(vx, top, vx + viewW, top + 32 * s, THUMB_BG);
+                int[] flat = pixels.flat(view == 1, slim, pickOuter);
+                for (int i = 0; i < flat.length; i++) {
+                    if (flat[i] == 0) continue;
+                    int px = vx + i % 16 * s;
+                    int py = top + i / 16 * s;
+                    g.fill(px, py, px + s, py + s, flat[i]);
+                }
+                if (mx < vx || mx >= vx + viewW || my < top || my >= top + 32 * s) continue;
+                int at = (my - top) / s * 16 + (mx - vx) / s;
+                if (flat[at] == 0) continue;
+                pointed = flat[at] & 0xFFFFFF;
+                int px = vx + at % 16 * s;
+                int py = top + at / 16 * s;
+                GuiCompat.outline(g, px - 1, py - 1, s + 2, s + 2, contrast(pointed));
+            }
+            Integer rgb = pointed;
+            regions.add(new Region(left, top, 2 * viewW + 10, 32 * s, () -> {
+                if (rgb == null) return;
+                pickColor(rgb);
+                wheelTo(rgb);
+                skinPicker = false;
+            }, "pick:skin"));
+        }
+        int by = y + h - 22;
+        int used = chip(g, x + 8, by, Component.translatable(pickOuter ? "htzcosmetics.color.outer_on" : "htzcosmetics.color.outer_off"),
+            TEXT_DIM, false, mx, my, () -> pickOuter = !pickOuter, "pick:outer");
+        if (pointed != null) {
+            String hex = String.format("#%06X", pointed);
+            int hx = x + w - 10 - font.width(hex);
+            if (hx - 18 > x + 8 + used) {
+                g.fill(hx - 17, by, hx - 3, by + 14, 0xFF0E1015);
+                g.fill(hx - 16, by + 1, hx - 4, by + 13, 0xFF000000 | pointed);
+                g.drawString(font, hex, hx, by + 3, TEXT, false);
+            }
+        }
+    }
 
     /**
      * The colour window's favourites: click one to use it (if this cosmetic allows it), right click to forget it;
@@ -1730,11 +1926,8 @@ public final class CosmeticsScreen extends Screen {
             }
             regions.add(new Region(px, py, sw, sw, () -> {
                 if (!allowed) return;
-                OwnCosmetics.setColor(colorFor, rgb);
-                float[] hsv = toHsv(rgb);
-                wheelHue = hsv[0];
-                wheelSat = hsv[1];
-                wheelVal = hsv[2];
+                pickColor(rgb);
+                wheelTo(rgb);
             }, "favorite:" + i, () -> Presets.removeFavorite(rgb)));
         }
         int by = fy + 14 + Math.max(1, (favorites.size() + perRow - 1) / perRow) * (sw + 4) + 2;
@@ -1775,6 +1968,7 @@ public final class CosmeticsScreen extends Screen {
         List<Integer> favorites = Presets.favoriteColors();
         applyColor = color != null ? Integer.valueOf(color & 0xFFFFFF) : favorites.isEmpty() ? null : favorites.get(0);
         applyTicked.clear();
+        applyScroll = 0;
     }
 
     public boolean isApplyWindowOpen() {
@@ -1791,8 +1985,9 @@ public final class CosmeticsScreen extends Screen {
         int colorRows = Math.max(1, (colors.size() + perRow - 1) / perRow);
         int rowH = 16;
         int w = Math.min(280, width - 20);
-        int listH = Math.max(1, worn.size()) * rowH;
-        int h = 26 + 12 + colorRows * (sw + 4) + 14 + listH + 8 + 20;
+        int frame = 26 + 12 + colorRows * (sw + 4) + 14 + 8 + 20;
+        int listH = Math.max(rowH * 2, Math.min(Math.max(1, worn.size()) * rowH, height - 12 - frame));
+        int h = frame + listH;
         int x = (width - w) / 2;
         int y = Math.max(4, (height - h) / 2);
         panel(g, x, y, w, h);
@@ -1827,6 +2022,13 @@ public final class CosmeticsScreen extends Screen {
         if (worn.isEmpty()) {
             g.drawString(font, Component.translatable("htzcosmetics.apply.none_worn"), x + 10, cy + 4, TEXT_FAINT, false);
         }
+        int top = cy;
+        int content = worn.size() * rowH;
+        applyScroll = Math.max(0, Math.min(applyScroll, content - listH));
+        cy -= applyScroll;
+        int listMx = my >= top && my < top + listH ? mx : -1;
+        int firstRegion = regions.size();
+        g.enableScissor(x + 1, top, x + w - 1, top + listH);
         List<String> ticked = new ArrayList<>();
         List<String> allowedIds = new ArrayList<>();
         for (CosmeticDefinition def : worn) {
@@ -1834,7 +2036,7 @@ public final class CosmeticsScreen extends Screen {
             boolean isTicked = allowed && applyTicked.contains(def.id());
             if (allowed) allowedIds.add(def.id());
             if (isTicked) ticked.add(def.id());
-            boolean hover = allowed && mx >= x + 6 && mx < x + w - 6 && my >= cy && my < cy + rowH - 1;
+            boolean hover = allowed && listMx >= x + 6 && listMx < x + w - 6 && my >= cy && my < cy + rowH - 1;
             if (hover) g.fill(x + 6, cy, x + w - 6, cy + rowH - 1, CARD_HOVER);
             tickBox(g, x + 10, cy + 3, isTicked, hover, allowed);
             g.fill(x + 24, cy + 3, x + 33, cy + 12, 0xFF0E1015);
@@ -1855,6 +2057,9 @@ public final class CosmeticsScreen extends Screen {
             }
             cy += rowH;
         }
+        g.disableScissor();
+        cutRegions(firstRegion, top, top + listH);
+        listBar(g, x + w - 5, top, listH, content, applyScroll);
 
         int by = y + h - 22;
         int bx = x + 10;
@@ -1934,7 +2139,8 @@ public final class CosmeticsScreen extends Screen {
 
     /** Opens the window where the player decides whether a cosmetic hides their own cape and the elytra. */
     public void openHideWindow(String id) {
-        if (CosmeticLibrary.get().definition(id) == null) return;
+        CosmeticDefinition def = CosmeticLibrary.get().definition(id);
+        if (def == null || !HideChoice.isFor(def)) return;
         equippedWindow = false;
         hideFor = id;
     }
@@ -1950,10 +2156,9 @@ public final class CosmeticsScreen extends Screen {
             return;
         }
         g.fill(0, 0, width, height, 0xB0000000);
-        boolean optionOff = !ClientState.config().hideElytra;
         int rowH = 16;
         int w = Math.min(300, width - 20);
-        int h = 26 + 2 * rowH + 6 + (optionOff ? 22 : 11) + 6;
+        int h = 26 + 2 * rowH + 6 + 11 + 6;
         int x = (width - w) / 2;
         int y = (height - h) / 2;
         panel(g, x, y, w, h);
@@ -1974,10 +2179,6 @@ public final class CosmeticsScreen extends Screen {
             () -> chooseHide(def, choice.toggleElytra(def)));
         ry += rowH + 6;
         marquee(g, font, Component.translatable("htzcosmetics.hide.only_you").getString(), x + 10, ry, w - 20, TEXT_FAINT);
-        if (optionOff) {
-            marquee(g, font, Component.translatable("htzcosmetics.hide.option_off").getString(), x + 10, ry + 11, w - 20,
-                0xFFF0B070);
-        }
     }
 
     /** One choice of that window; {@code published} marks a value that is the cosmetic's own. */
@@ -2062,7 +2263,7 @@ public final class CosmeticsScreen extends Screen {
         List<Outfit> sets = Presets.outfits();
         boolean wearing = !EquippedCosmetics.get(ClientState.self()).isEmpty();
         int rowH = 48;
-        int w = Math.min(350, width - 20);
+        int w = Math.min(400, width - 20);
         int listMax = Math.max(rowH, height - 100);
         int listH = Math.min(listMax, Math.max(1, sets.size()) * rowH);
         int h = 26 + 22 + listH + 8;
@@ -2075,6 +2276,10 @@ public final class CosmeticsScreen extends Screen {
         int cx = x + w - 16;
         boolean closeHover = mx >= cx && mx < cx + 12 && my >= y + 4 && my < y + 16;
         g.drawString(font, "×", cx + 3, y + 6, closeHover ? TEXT : TEXT_DIM, false);
+        if (notice != null && System.currentTimeMillis() < noticeUntil) { // the one under the preview is covered now
+            int nx = x + 16 + font.width(Component.translatable("htzcosmetics.sets.title", sets.size(), Outfit.MAX_OUTFITS));
+            marquee(g, font, notice.getString(), nx, y + 6, cx - 4 - nx, ACCENT);
+        }
         regions.add(new Region(cx, y + 2, 14, 16, () -> {
             setsWindow = false;
             stopNaming();
@@ -2091,6 +2296,23 @@ public final class CosmeticsScreen extends Screen {
             chip(g, x + 10, ty, label, !full && wearing ? ACCENT : TEXT_FAINT, false, mx, my, () -> {
                 if (!full && wearing) startNaming(NEW_SET, "");
             }, "sets:new");
+            int saveEnd = x + 10 + font.width(label) + 10;
+            Component copy = Component.translatable("htzcosmetics.share.copy");
+            Component paste = Component.translatable("htzcosmetics.share.paste");
+            boolean texts = saveEnd + 12 + font.width(copy) + font.width(paste) + 24 <= x + w - 10;
+            int px = x + w - 10 - (texts ? font.width(paste) + 10 : 16);
+            int kx = px - 4 - (texts ? font.width(copy) + 10 : 16);
+            if (texts) {
+                chip(g, kx, ty, copy, wearing ? ACCENT : TEXT_FAINT, false, mx, my, this::copyCode, "share:copy");
+                chip(g, px, ty, paste, ACCENT, false, mx, my, this::pasteCode, "share:paste");
+            } else {
+                iconButton(g, kx, ty, Icons.COPY, false, wearing, copy, mx, my, this::copyCode, "share:copy");
+                iconButton(g, px, ty, Icons.PASTE, false, true, paste, mx, my, this::pasteCode, "share:paste");
+            }
+            if (mx >= kx && mx < x + w - 10 && my >= ty && my < ty + 14 && texts) {
+                g.setTooltipForNextFrame(font, Component.translatable(mx < px ? "htzcosmetics.share.copy_tooltip"
+                    : "htzcosmetics.share.paste_tooltip"), mx, my);
+            }
         }
 
         int top = y + 46;
@@ -2116,20 +2338,34 @@ public final class CosmeticsScreen extends Screen {
                 g.scissorStack.peek()));
         }
         g.disableScissor();
-        for (int r = regions.size() - 1; r >= firstRegion; r--) { // rows cut by the list's edge
-            Region c = regions.get(r);
-            int y0 = Math.max(c.y(), top);
-            int y1 = Math.min(c.y() + c.h(), bottom);
-            if (y1 <= y0) regions.remove(r);
-            else regions.set(r, new Region(c.x(), y0, c.w(), y1 - y0, c.action(), c.key(), c.alt()));
+        cutRegions(firstRegion, top, bottom);
+        listBar(g, x + w - 5, top, listH, content, setsScroll);
+    }
+
+    /** Copies a code with what you wear, to send to a friend. */
+    private void copyCode() {
+        List<String> entries = OwnCosmetics.entries();
+        if (entries.isEmpty()) return;
+        minecraft.keyboardHandler.setClipboard(ShareCode.encode(entries));
+        showNotice(Component.translatable("htzcosmetics.share.copied"));
+    }
+
+    /** Wears what a copied code says (undo brings back what was worn). */
+    private void pasteCode() {
+        List<String> ids = new ArrayList<>();
+        for (CosmeticDefinition def : CosmeticLibrary.get().available()) if (!def.category().isEmote()) ids.add(def.id());
+        ShareCode.Decoded code = ShareCode.decode(minecraft.keyboardHandler.getClipboard(), ids);
+        if (code == null) {
+            showNotice(Component.translatable("htzcosmetics.share.no_code"));
+            return;
         }
-        if (content > listH) {
-            int trackX = x + w - 5;
-            int thumbH = Math.max(12, listH * listH / content);
-            int thumbY = top + (listH - thumbH) * setsScroll / (content - listH);
-            g.fill(trackX, top, trackX + 3, bottom, CHIP);
-            g.fill(trackX, thumbY, trackX + 3, thumbY + thumbH, TEXT_FAINT);
+        if (code.entries().isEmpty()) {
+            showNotice(Component.translatable("htzcosmetics.share.nothing"));
+            return;
         }
+        int left = OwnCosmetics.wear(new Outfit("code", code.entries())) + code.unknown();
+        showNotice(left == 0 ? Component.translatable("htzcosmetics.share.worn")
+            : Component.translatable("htzcosmetics.share.worn_missing", left));
     }
 
     /** Width of a set's miniature. */
@@ -2259,7 +2495,7 @@ public final class CosmeticsScreen extends Screen {
         } else {
             return false;
         }
-        OwnCosmetics.setColor(colorFor, hsv(wheelHue, wheelSat, wheelVal));
+        pickColor(hsv(wheelHue, wheelSat, wheelVal));
         return true;
     }
 
@@ -2309,6 +2545,7 @@ public final class CosmeticsScreen extends Screen {
     /** Opens the "Equipped" window (also used by the automated in-game test). */
     public void openEquippedWindow() {
         equippedWindow = true;
+        equippedScroll = 0;
     }
 
     // --- Read-only hooks for the automated in-game test ---
@@ -2446,6 +2683,14 @@ public final class CosmeticsScreen extends Screen {
             slotPage = Math.floorMod(slotPage + (scrollY < 0 ? 1 : -1), Limits.EMOTE_PAGES);
             return true;
         }
+        if (equippedWindow && colorFor == null) {
+            equippedScroll = Math.max(0, equippedScroll - (int) Math.round(scrollY * 13));
+            return true;
+        }
+        if (applyWindow) {
+            applyScroll = Math.max(0, applyScroll - (int) Math.round(scrollY * 13));
+            return true;
+        }
         if (setsWindow) {
             setsScroll = Math.max(0, setsScroll - (int) Math.round(scrollY * 13));
             return true;
@@ -2517,7 +2762,8 @@ public final class CosmeticsScreen extends Screen {
             return true;
         }
         if (keyCode == ESCAPE && colorFor != null) { // Escape closes the window first
-            colorFor = null;
+            if (skinPicker) skinPicker = false;
+            else colorFor = null;
             return true;
         }
         if (keyCode == ESCAPE && slotFor != null) {
@@ -2543,7 +2789,7 @@ public final class CosmeticsScreen extends Screen {
     }
 
     private boolean handleClick(double mx, double my) {
-        if (colorFor != null && pickColorAt(mx, my, true)) return true;
+        if (colorFor != null && !skinPicker && pickColorAt(mx, my, true)) return true;
         if (colorFor == null && slotFor != null && clickSlotWindow(mx, my)) return true;
         if (!modalOpen() && onScrollBar(mx, my)) {
             // The handle moves from where it is grabbed; a click elsewhere on the bar brings its middle there.

@@ -3,7 +3,10 @@ package com.heytozzz.htzcosmetics.core.net;
 import java.net.URI;
 import java.util.Set;
 
-/** The only places the mod ever talks to. Anything else is refused by {@link SecureHttp}. */
+/**
+ * Our own servers. The mod talks to these and to Mojang's skin services ({@link MojangSkins}); {@link SecureHttp} refuses
+ * anything else.
+ */
 public final class Endpoints {
     /** Signed manifest + content-addressed assets (GitHub Pages). */
     public static final URI SITE = URI.create("https://heytozzz.github.io/HtzCosmetics/");
