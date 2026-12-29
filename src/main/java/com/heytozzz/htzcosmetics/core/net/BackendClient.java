@@ -24,7 +24,7 @@ public final class BackendClient {
     public static final int MAX_EQUIPPED = 24;
     /** The same up to version 0.1.0 of the mod, when only one per type could be worn. */
     public static final int MAX_EQUIPPED_BEFORE = 10;
-    private static final int MAX_RESPONSE_BYTES = 128 * 1024;
+    private static final int MAX_RESPONSE_BYTES = 256 * 1024;
     private static final java.util.regex.Pattern EMOTE_ID = java.util.regex.Pattern.compile("[a-z0-9_]{1,32}");
 
     private final SecureHttp http;
