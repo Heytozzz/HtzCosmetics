@@ -50,6 +50,12 @@ class SkinTest {
         assertEquals(skin.pixel(44, 20), skin.pixel(39, 52), "front of the arm, mirrored");
         assertEquals(skin.pixel(40, 20), skin.pixel(43, 52), "outer side of the arm");
         assertFalse(skin.looksSlim());
+        assertEquals(0, skin.pixel(40, 8), "a hat with no holes is no hat");
+        assertEquals(skin.pixel(8, 8), skin.flat(false, false, true)[4], "so the face shows");
+        int[] real = pixels(32);
+        real[32] = 0;
+        assertEquals(real[8 * 64 + 40], SkinImage.of(real, 32).pixel(40, 8), "one with holes stays");
+        assertEquals(pixels(64)[8 * 64 + 40], SkinImage.of(pixels(64), 64).pixel(40, 8), "and so do those of new skins");
     }
 
     @Test

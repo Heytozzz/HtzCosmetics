@@ -47,7 +47,19 @@ public record SkinImage(int[] argb) {
         int[] out = Arrays.copyOf(argb, SIZE * SIZE);
         mirrorLimb(out, 0, 16, 16, 48);  // leg
         mirrorLimb(out, 40, 16, 32, 48); // arm
+        clearOpaqueHat(out);
         return new SkinImage(out);
+    }
+
+    /**
+     * Many skins from when the hat could not be seen through fill it with one colour; Minecraft shows no hat then, if
+     * nothing in the right half of the picture is see-through.
+     */
+    private static void clearOpaqueHat(int[] p) {
+        for (int y = 0; y < SIZE / 2; y++) {
+            for (int x = SIZE / 2; x < SIZE; x++) if (p[y * SIZE + x] >>> 24 < 128) return;
+        }
+        for (int y = 0; y < 16; y++) Arrays.fill(p, y * SIZE + SIZE / 2, (y + 1) * SIZE, 0);
     }
 
     /** Copies a 4x12x4 limb mirrored: its two sides also change places. */
