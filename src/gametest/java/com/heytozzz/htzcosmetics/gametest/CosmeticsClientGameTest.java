@@ -423,7 +423,7 @@ public final class CosmeticsClientGameTest implements FabricClientGameTest {
             click(context, "equipped_button");
             check(context, mc -> ((CosmeticsScreen) mc.screen).isEquippedWindowOpen(), "Equipped button opens the window");
             context.takeScreenshot("htz_equipped_window");
-            click(context, "window:remove:top_hat");
+            clickInList(context, "window:remove:top_hat");
             check(context, mc -> !OwnCosmetics.isEquipped("top_hat"), "Remove takes the cosmetic off");
             clickAt(context, 3, 3);
             check(context, mc -> !((CosmeticsScreen) mc.screen).isEquippedWindowOpen(), "click outside closes the window");
@@ -434,7 +434,7 @@ public final class CosmeticsClientGameTest implements FabricClientGameTest {
                 click(context, "card:angel_halo");
                 check(context, mc -> OwnCosmetics.isEquipped("angel_halo"), "clicking a card equips it");
                 click(context, "equipped_button");
-                click(context, "window:go:angel_halo");
+                clickInList(context, "window:go:angel_halo");
                 check(context, mc -> {
                     CosmeticsScreen s = (CosmeticsScreen) mc.screen;
                     return !s.isEquippedWindowOpen() && s.selectedCategory() == com.heytozzz.htzcosmetics.core.manifest.Category.HEAD;
@@ -779,6 +779,18 @@ public final class CosmeticsClientGameTest implements FabricClientGameTest {
         int[] p = context.computeOnClient(mc -> ((CosmeticsScreen) mc.screen).regionCenter(key));
         if (p == null) throw new AssertionError("nothing clickable named " + key);
         clickAt(context, p[0], p[1]);
+    }
+
+    /** Clicks something in the open window's list, scrolling down to it if needed. */
+    private static void clickInList(ClientGameTestContext context, String key) {
+        double scale = context.computeOnClient(mc -> mc.getWindow().getGuiScale());
+        int[] middle = context.computeOnClient(mc -> new int[]{mc.screen.width / 2, mc.screen.height / 2});
+        context.getInput().setCursorPos(middle[0] * scale, middle[1] * scale);
+        for (int i = 0; i < 20 && context.computeOnClient(mc -> ((CosmeticsScreen) mc.screen).regionCenter(key)) == null; i++) {
+            context.getInput().scroll(-1);
+            context.waitTicks(2);
+        }
+        click(context, key);
     }
 
     private static void clickAt(ClientGameTestContext context, int guiX, int guiY) {

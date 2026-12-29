@@ -58,7 +58,9 @@ public final class GuiCompat {
 
     /** Opens a page in the browser. */
     public static void openUri(String uri) {
-        //? if >=1.21.11 {
+        //? if >=26.3 {
+        /*com.mojang.blaze3d.Blaze3D.openUri(java.net.URI.create(uri));
+        *///?} else if >=1.21.11 {
         /*net.minecraft.util.Util.getPlatform().openUri(uri);
         *///?} else {
         net.minecraft.Util.getPlatform().openUri(uri);
@@ -67,7 +69,9 @@ public final class GuiCompat {
 
     /** Opens a folder in the system's file browser. */
     public static void openPath(java.nio.file.Path path) {
-        //? if >=1.21.11 {
+        //? if >=26.3 {
+        /*com.mojang.blaze3d.Blaze3D.openPath(path);
+        *///?} else if >=1.21.11 {
         /*net.minecraft.util.Util.getPlatform().openPath(path);
         *///?} else {
         net.minecraft.Util.getPlatform().openPath(path);

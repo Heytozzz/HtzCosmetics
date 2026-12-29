@@ -190,7 +190,7 @@ public final class SkinsScreen extends Screen {
             ResourceLocation texture = s == null ? own.get().texture() : s.texture();
             boolean thin = s == null ? own.get().slim() : s.slim();
             players.add(new ThumbnailsRenderState.PlayerThumb(thin ? slim : wide, texture, null, x + cardW / 2,
-                y + (cardH - 13) / 2, Math.min(cardW * 3 / 2, (cardH - 13) * 5 / 4), hover ? seconds * 90 % 360 : 25));
+                y + (cardH - 13) / 2, Math.min(cardW * 3 / 2, (cardH - 13) * 11 / 10), hover ? seconds * 90 % 360 : 25));
             int y0 = Math.max(y, top);
             int y1 = Math.min(y + cardH, bottom);
             String pick = s == null ? null : s.name();
