@@ -424,6 +424,9 @@ public final class CosmeticsClientGameTest implements FabricClientGameTest {
             clickAt(context, 3, 3);
             check(context, mc -> !((CosmeticsScreen) mc.screen).isEquippedWindowOpen(), "click outside closes the window");
             if (hasHalo) {
+                // The wardrobe opens at the sets: go to the hats first.
+                context.runOnClient(mc -> ((CosmeticsScreen) mc.screen).selectCategory(com.heytozzz.htzcosmetics.core.manifest.Category.HEAD));
+                context.waitTicks(2);
                 click(context, "card:angel_halo");
                 check(context, mc -> OwnCosmetics.isEquipped("angel_halo"), "clicking a card equips it");
                 click(context, "equipped_button");
