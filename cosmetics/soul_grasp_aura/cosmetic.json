@@ -1,0 +1,37 @@
+{
+  "name": {
+    "en_us": "Grasping souls",
+    "es_es": "Almas en pena",
+    "es_mx": "Almas en pena"
+  },
+  "category": "AURA",
+  "rarity": "LEGENDARY",
+  "tint": {
+    "default": "#5FE8DC",
+    "palette": [
+      "#5FE8DC",
+      "#7FA8FF",
+      "#B58CFF",
+      "#8CF59A",
+      "#FF7A7A",
+      "#FFFFFF"
+    ],
+    "free": true,
+    "glow": true
+  },
+  "glow": {
+    "colors": [
+      "#5FE8DC"
+    ],
+    "cycle": 4,
+    "emissive": true,
+    "bloom": 0.3,
+    "radius": 1.1,
+    "pulse": 4
+  },
+  "aura": {
+    "outline": 1.6,
+    "outlineStrength": 0.25,
+    "fill": 0.03
+  }
+}
