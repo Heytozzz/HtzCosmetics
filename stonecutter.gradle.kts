@@ -60,6 +60,7 @@ stonecutter parameters {
         string(current.parsed >= "26.1") { replace("LightTexture.FULL_BRIGHT", "LightCoordsUtil.FULL_BRIGHT") }
         string(current.parsed >= "26.1") { replace("import net.minecraft.client.gui.GuiGraphics;", "import net.minecraft.client.gui.GuiGraphicsExtractor;") }
         string(current.parsed >= "26.1") { replace("GuiGraphics g,", "GuiGraphicsExtractor g,") }
+        string(current.parsed >= "26.1") { replace("GuiGraphics g)", "GuiGraphicsExtractor g)") }
         // 26.2: screens are managed by Minecraft.gui; 26.3: PoseStack.mulPose(Quaternion) became rotate(...).
         string(current.parsed >= "26.2") { replace("minecraft.setScreen(", "minecraft.gui.setScreen(") }
         string(current.parsed >= "26.2") { replace("Minecraft.getInstance().setScreen(", "Minecraft.getInstance().gui.setScreen(") }
