@@ -16,6 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SkinTest {
@@ -127,5 +128,13 @@ class SkinTest {
 
     private static SkinLibrary.Entry entry(SkinLibrary lib, String name) throws Exception {
         return lib.list().stream().filter(e -> e.name().equals(name)).findFirst().orElseThrow();
+    }
+
+    @Test
+    void findsTheFileMinecraftKeeps() {
+        // Same as Guava's Hashing.sha1().hashUnencodedChars("abc123"), which the game names its files with.
+        assertEquals(java.nio.file.Path.of("skins", "68", "689307d2fc53af0fb941bc1bb42737ce4f3ef540"),
+            SkinTextures.gameFile(java.nio.file.Path.of("skins"), "abc123"));
+        assertThrows(IllegalArgumentException.class, () -> SkinTextures.gameFile(java.nio.file.Path.of("skins"), "../x"));
     }
 }

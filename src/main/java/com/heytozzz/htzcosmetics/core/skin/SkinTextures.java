@@ -5,7 +5,11 @@ import com.heytozzz.htzcosmetics.core.json.Json;
 import com.heytozzz.htzcosmetics.core.json.StrictJsonParser;
 
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.Base64;
+import java.util.HexFormat;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -47,6 +51,19 @@ public record SkinTextures(long timestamp, String skin, boolean slim, String cap
     public static String hashOf(String url) {
         Matcher m = URL.matcher(url);
         return m.matches() ? m.group(1) : null;
+    }
+
+    /** Where Minecraft keeps a texture it has downloaded, in its folder of skins. */
+    public static Path gameFile(Path skins, String hash) {
+        if (!HASH.matcher(hash).matches()) throw new IllegalArgumentException("bad texture name");
+        String name;
+        try {
+            // Guava's hashUnencodedChars, which the game uses: two bytes per letter, the low one first.
+            name = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-1").digest(hash.getBytes(StandardCharsets.UTF_16LE)));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+        return skins.resolve(name.substring(0, 2)).resolve(name);
     }
 
     /** The same profile with another skin. */

@@ -13,6 +13,7 @@ import com.heytozzz.htzcosmetics.core.skin.SkinImage;
 import com.heytozzz.htzcosmetics.core.skin.SkinLibrary;
 import com.heytozzz.htzcosmetics.core.skin.SkinTextures;
 import com.mojang.blaze3d.platform.NativeImage;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -62,7 +63,7 @@ public final class Skins {
     private static boolean busy;
     private static int nextTexture;
     // The pixels of your own skin, and the skin they belong to.
-    private static ResourceLocation pixelsOf;
+    private static String pixelsOf;
     private static SkinImage pixels;
     private static boolean loadingPixels;
     private static long retryPixelsAt;
@@ -259,14 +260,17 @@ public final class Skins {
 
     /** The pixels of the skin you wear, or null while they load. */
     public static SkinImage ownPixels() {
-        ResourceLocation now = GuiCompat.accountSkin(Minecraft.getInstance()).get().texture();
+        String hash = ownHash();
+        String now = hash != null ? hash : GuiCompat.accountSkin(Minecraft.getInstance()).get().texture().toString();
         if (now.equals(pixelsOf)) return pixels;
         if (!loadingPixels && System.currentTimeMillis() >= retryPixelsAt) {
             loadingPixels = true;
             ownPixels(image -> {
                 loadingPixels = false;
-                retryPixelsAt = System.currentTimeMillis() + 10_000; // only matters if it failed
-                if (image == null) return;
+                if (image == null) {
+                    retryPixelsAt = System.currentTimeMillis() + 2_000;
+                    return;
+                }
                 pixelsOf = now;
                 pixels = image;
             });
@@ -290,7 +294,8 @@ public final class Skins {
             try {
                 byte[] png;
                 if (hash != null) {
-                    png = mojang.download(hash);
+                    png = downloadedByGame(hash);
+                    if (png == null || !SkinImage.looksLikeSkin(png)) png = mojang.download(hash);
                 } else {
                     try (InputStream in = mc.getResourceManager().open(builtIn)) {
                         png = in.readNBytes(SkinImage.MAX_FILE_BYTES + 1);
@@ -303,6 +308,29 @@ public final class Skins {
             SkinImage result = image;
             mc.execute(() -> then.accept(result));
         });
+    }
+
+    /** The skin's file as Minecraft keeps it once it has shown it, or null; so there is no need to download it again. */
+    private static byte[] downloadedByGame(String hash) {
+        try {
+            Path file = SkinTextures.gameFile(assets().resolve("skins"), hash);
+            if (!Files.isRegularFile(file)) return null;
+            try (InputStream in = Files.newInputStream(file)) {
+                return in.readNBytes(SkinImage.MAX_FILE_BYTES + 1);
+            }
+        } catch (IOException | RuntimeException e) {
+            return null;
+        }
+    }
+
+    /** The folder given to the game with --assetsDir, or the one it uses without it. */
+    private static Path assets() {
+        String[] args = FabricLoader.getInstance().getLaunchArguments(true);
+        for (int i = 0; i < args.length; i++) {
+            if (args[i].equals("--assetsDir") && i + 1 < args.length) return Path.of(args[i + 1]);
+            if (args[i].startsWith("--assetsDir=")) return Path.of(args[i].substring("--assetsDir=".length()));
+        }
+        return Minecraft.getInstance().gameDirectory.toPath().resolve("assets");
     }
 
     // ------------------------------------------------------------------ outside the game

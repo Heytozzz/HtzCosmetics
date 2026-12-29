@@ -267,6 +267,7 @@ public final class CosmeticsScreen extends Screen {
             // The preview always draws the account's skin with the worn cosmetics on a plain player model
             // (works the same in every Minecraft version, with or without a world).
             skin = GuiCompat.accountSkin(minecraft);
+            Skins.ownPixels(); // ready by the time the eyedropper is opened
             var models = minecraft.getEntityModels();
             wideModel = new net.minecraft.client.model.PlayerModel(
                 models.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER), false);
