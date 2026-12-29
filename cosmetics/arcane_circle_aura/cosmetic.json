@@ -1,0 +1,37 @@
+{
+  "name": {
+    "en_us": "Arcane circle",
+    "es_es": "Círculo arcano",
+    "es_mx": "Círculo arcano"
+  },
+  "category": "AURA",
+  "rarity": "LEGENDARY",
+  "tint": {
+    "default": "#A98CFF",
+    "palette": [
+      "#A98CFF",
+      "#8FDCFF",
+      "#FFD45A",
+      "#FFFFFF",
+      "#FF8CC0",
+      "#7FE8A8"
+    ],
+    "free": true,
+    "glow": true
+  },
+  "glow": {
+    "colors": [
+      "#A98CFF"
+    ],
+    "cycle": 4,
+    "emissive": true,
+    "bloom": 0.35,
+    "radius": 1.1,
+    "pulse": 4
+  },
+  "aura": {
+    "outline": 1.6,
+    "outlineStrength": 0.25,
+    "fill": 0.03
+  }
+}
