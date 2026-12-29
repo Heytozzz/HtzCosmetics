@@ -206,9 +206,10 @@ public final class CosmeticLibrary {
                 }
                 CosmeticBaker.Baked model = CosmeticBaker.bake(p.model(), def.anchor(), p.image(),
                     def.textureAnimation() != null ? def.textureAnimation().frameHeight() : p.image().height());
-                next.put(def.id(), new BakedCosmetic(def, model.main(), p.model().animations(), location,
+                BakedCosmetic baked = new BakedCosmetic(def, model.main(), p.model().animations(), location,
                     translucentByTexture.get(location), model.center(), model.size(), aura,
-                    def.tint() != null ? p.image() : null, def.tint() != null ? p.model().tintMask() : null));
+                    def.tint() != null ? p.image() : null, def.tint() != null ? p.model().tintMask() : null);
+                next.put(def.id(), aura != null ? baked.framedWithBody() : baked);
             } catch (Exception e) {
                 HtzCosmetics.LOGGER.warn("Ignoring cosmetic '{}': {}", p.definition().id(), e.toString());
             }
