@@ -57,33 +57,35 @@ class CosmeticSetTest {
 
     @Test
     void severalOfOneTypeWorkToo() {
-        // A piece that is on already leaves what is worn beside it alone.
-        assertEquals(Set.of("top_hat", "halo", "wings", "robe"), wear(List.of("top_hat", "halo"), false));
+        // Every piece of the set goes on, also the two of one type; what is not of the set leaves their types.
+        assertEquals(Set.of("halo:ff0000", "sun_halo", "wings", "robe"), wear(List.of("top_hat", "halo:ff0000"), false));
+        assertEquals(Set.of("halo", "sun_halo", "wings", "robe"), wear(List.of("halo"), false, "halo"), "a locked piece of the set is not in the way");
+        assertEquals(Set.of("halo", "top_hat", "wings", "robe"), wear(List.of("halo", "top_hat"), false, "top_hat"));
         assertEquals(Set.of("top_hat", "jeans", "wings", "robe"), wear(List.of("top_hat", "jeans"), false, "top_hat"));
-        assertEquals(1, plan(List.of("jeans", "top_hat"), "top_hat").blocked().size());
+        assertEquals(2, plan(List.of("jeans", "top_hat"), "top_hat").blocked().size());
         assertEquals(List.of("halo"), plan(List.of("top_hat", "halo"), "top_hat").worn().stream().map(CosmeticDefinition::id).toList());
     }
 
     @Test
     void putsOnTheRestAndKeepsOtherCategories() {
-        assertEquals(Set.of("wings:ff0000", "jeans", "halo", "robe"), wear(List.of("wings:ff0000", "top_hat", "jeans"), false));
-        assertEquals(Set.of("sun_halo", "wings", "robe"), wear(List.of("sun_halo"), false), "either halo is fine");
-        assertTrue(plan(List.of("halo", "wings", "robe")).complete());
+        assertEquals(Set.of("wings:ff0000", "jeans", "halo", "sun_halo", "robe"), wear(List.of("wings:ff0000", "top_hat", "jeans"), false));
+        assertFalse(plan(List.of("halo", "wings", "robe")).complete());
+        assertTrue(plan(List.of("halo", "wings", "robe", "sun_halo", "jeans")).complete());
         assertFalse(plan(List.of()).complete());
-        assertEquals(3, plan(List.of()).size(), "one per category, only what is published");
+        assertEquals(4, plan(List.of()).size(), "only what is published");
     }
 
     @Test
     void lockedPiecesStayUnlessAskedOtherwise() {
         List<String> worn = List.of("top_hat:00ff00", "robe");
         SetPlan plan = plan(worn, "top_hat");
-        assertEquals(1, plan.blocked().size());
+        assertEquals(2, plan.blocked().size());
         assertEquals("halo", plan.blocked().get(0).piece().id());
         assertEquals("top_hat", plan.blocked().get(0).by().id());
         assertEquals(Set.of("top_hat:00ff00", "robe", "wings"), wear(worn, false, "top_hat"));
-        assertEquals(Set.of("halo", "robe", "wings"), wear(worn, true, "top_hat"));
+        assertEquals(Set.of("halo", "sun_halo", "robe", "wings"), wear(worn, true, "top_hat"));
         assertFalse(plan(List.of("top_hat", "robe", "wings"), "top_hat").complete());
-        assertTrue(plan(List.of("halo", "wings", "robe"), "halo").complete(), "a locked piece of the set is not in the way");
+        assertTrue(plan(List.of("halo", "sun_halo", "wings", "robe"), "halo").complete());
     }
 
     @Test

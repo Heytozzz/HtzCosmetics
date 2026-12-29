@@ -9,6 +9,7 @@ import com.heytozzz.htzcosmetics.client.OwnCosmetics;
 import com.heytozzz.htzcosmetics.client.Presets;
 import com.heytozzz.htzcosmetics.client.render.BakedCosmetic;
 import com.heytozzz.htzcosmetics.client.render.CosmeticRenderUtil;
+import com.heytozzz.htzcosmetics.client.render.TintCache;
 import com.heytozzz.htzcosmetics.client.skin.Skins;
 import com.heytozzz.htzcosmetics.core.Limits;
 import com.heytozzz.htzcosmetics.core.config.ArmorPieces;
@@ -152,6 +153,8 @@ public final class CosmeticsScreen extends Screen {
     private int equippedScroll;
     /** Id of the cosmetic whose colour window is open, or null. */
     private String colorFor;
+    /** Which of its colours: 0 = the main one, 1 and up = the secondary ones. */
+    private int colorPart;
     /** The set all of whose worn pieces ({@link #colorTargets}) that window colours, or null. */
     private CosmeticSet colorSet;
     private List<String> colorTargets = List.of();
@@ -869,7 +872,7 @@ public final class CosmeticsScreen extends Screen {
             if (worn) GuiCompat.outline(g, px, py, size, size, WORN);
             BakedCosmetic baked = CosmeticLibrary.get().baked(def.id());
             if (baked != null) {
-                thumbs.add(new ThumbnailsRenderState.Thumb(baked, worn ? OwnCosmetics.color(def.id()) : null, px + size / 2,
+                thumbs.add(new ThumbnailsRenderState.Thumb(baked, worn ? OwnCosmetics.colors(def.id()) : null, px + size / 2,
                     py + size / 2, def.category() == Category.AURA ? size * 3 / 4 : size + 2, over ? seconds * 90 % 360 : 30));
             }
             regions.add(new Region(px, py, size, size, () -> {
@@ -1084,7 +1087,7 @@ public final class CosmeticsScreen extends Screen {
         BakedCosmetic baked = CosmeticLibrary.get().baked(def.id());
         if (baked != null) {
             float spin = hover ? (seconds * 90) % 360 : 30 + (float) Math.sin(seconds * 0.8) * 20;
-            thumbs.add(new ThumbnailsRenderState.Thumb(baked, worn ? OwnCosmetics.color(def.id()) : null,
+            thumbs.add(new ThumbnailsRenderState.Thumb(baked, worn ? OwnCosmetics.colors(def.id()) : null,
                 x + cardW / 2, y + cardW / 2, cardW - 6, spin));
         }
 
@@ -1358,6 +1361,9 @@ public final class CosmeticsScreen extends Screen {
             EmoteRing.paragraphs(g, font, text.getString(), 8, y, room, hovered < 0 ? TEXT_DIM : ACCENT);
         }
         EmoteRing.drawPages(g, font, width - 8, 6, slotPage, mx, my);
+        Component saved = Component.translatable("htzcosmetics.pages.button");
+        slotButton(g, width - 8 - EmoteRing.buttonWidth(font, saved.getString()), 6 + EmoteRing.BAR_H + 4, saved, TEXT_DIM, mx, my,
+            () -> minecraft.setScreen(new EmotePagesScreen(this, slotPage, to -> slotPage = to)), "slot:saved_pages");
         int by = height - EmoteRing.BAR_H - 6;
         if (current >= 0) {
             slotButton(g, 8, by, Component.translatable("htzcosmetics.screen.wheel_remove"), 0xFFF08A8A, mx, my, () -> {
@@ -1414,7 +1420,7 @@ public final class CosmeticsScreen extends Screen {
             for (String text : entries) {
                 EquippedEntry e = EquippedEntry.parse(text);
                 BakedCosmetic b = e == null ? null : CosmeticLibrary.get().baked(e.id());
-                if (b != null) worn.add(new CosmeticRenderUtil.Worn(b, e.color(), null, 0));
+                if (b != null) worn.add(new CosmeticRenderUtil.Worn(b, e.colors(), null, 0));
             }
             BakedCosmetic emote = (selectedCategory() == Category.EMOTE || emotePointedAt) && previewEmote != null
                 ? CosmeticLibrary.get().baked(previewEmote) : null;
@@ -1688,11 +1694,12 @@ public final class CosmeticsScreen extends Screen {
         openColorWindow(shown);
         colorSet = set;
         colorTargets = List.copyOf(pieces);
+        chooseColorPart(0); // a set only changes the main colours
     }
 
     /** A colour chosen in the colour window (null = the default one). */
     private void pickColor(Integer rgb) {
-        if (colorSet == null) OwnCosmetics.setColor(colorFor, rgb);
+        if (colorSet == null) OwnCosmetics.setColor(colorFor, colorPart, rgb);
         else OwnCosmetics.applyColor(colorTargets, rgb);
     }
 
@@ -1704,7 +1711,34 @@ public final class CosmeticsScreen extends Screen {
         skinPicker = false;
         colorSet = null;
         colorFor = id;
-        wheelTo(def.tint().effective(OwnCosmetics.color(id)));
+        chooseColorPart(0);
+    }
+
+    /** The colours of the open cosmetic that players can change: the main one, then what its secondary ones look like. */
+    private int[] colorParts(CosmeticDefinition def) {
+        int[] more = colorSet != null ? new int[0] : TintCache.zones(CosmeticLibrary.get().baked(def.id())).colors();
+        int[] all = new int[1 + more.length];
+        all[0] = def.tint().defaultColor();
+        System.arraycopy(more, 0, all, 1, more.length);
+        return all;
+    }
+
+    /** Chooses which colour of the cosmetic the colour window changes. */
+    private void chooseColorPart(int part) {
+        CosmeticDefinition def = CosmeticLibrary.get().definition(colorFor);
+        int[] parts = colorParts(def);
+        colorPart = part < parts.length ? part : 0;
+        Integer chosen = OwnCosmetics.colors(colorFor).get(colorPart);
+        wheelTo(colorPart == 0 ? def.tint().effective(chosen) : chosen != null ? chosen : parts[colorPart]);
+    }
+
+    /** Darkens the menu around an open window, but not the player in the preview, to see the colours change. */
+    private void dimAroundPreview(GuiGraphics g) {
+        int bottom = bodyBottom - FOOTER;
+        g.fill(0, 0, width, bodyY, 0xB0000000);
+        g.fill(0, bodyY, previewX, bottom, 0xB0000000);
+        g.fill(previewX + previewW, bodyY, width, bottom, 0xB0000000);
+        g.fill(0, bottom, width, height, 0xB0000000);
     }
 
     /** Puts the colour wheel's marks on a colour. */
@@ -1735,9 +1769,12 @@ public final class CosmeticsScreen extends Screen {
             return;
         }
         var tint = def.tint();
-        Integer chosen = OwnCosmetics.color(colorFor);
-        int current = tint.effective(chosen);
-        g.fill(0, 0, width, height, 0xB0000000);
+        int[] parts = colorParts(def);
+        if (colorPart >= parts.length) colorPart = 0; // the cosmetic was published again with other colours
+        var colors = OwnCosmetics.colors(colorFor);
+        Integer chosen = colors.get(colorPart);
+        int byDefault = parts[colorPart];
+        int current = colorPart == 0 ? tint.effective(chosen) : chosen != null ? chosen : byDefault;
 
         int sw = 16; // swatch size
         int perRow = 8;
@@ -1747,8 +1784,15 @@ public final class CosmeticsScreen extends Screen {
         List<Integer> favorites = Presets.favoriteColors();
         int favRows = Math.max(1, (favorites.size() + perRow - 1) / perRow);
         int favH = 14 + favRows * (sw + 4) + 22;
-        int h = 30 + rows * (sw + 4) + 8 + (tint.free() ? WHEEL_R * 2 + 26 : 0) + favH + 6;
-        int x = (width - w) / 2;
+        int partsH = parts.length > 1 ? 20 : 0;
+        int h = 30 + partsH + rows * (sw + 4) + 8 + (tint.free() ? WHEEL_R * 2 + 26 : 0) + favH + 6;
+        int x = Math.min((width - w) / 2, previewX - w - 4);
+        if (x >= 4) {
+            dimAroundPreview(g);
+        } else {
+            x = (width - w) / 2;
+            g.fill(0, 0, width, height, 0xB0000000);
+        }
         int y = Math.max(2, (height - h) / 2);
         panel(g, x, y, w, h);
         g.fill(x + 1, y + 1, x + w - 1, y + 20, CHIP);
@@ -1763,9 +1807,10 @@ public final class CosmeticsScreen extends Screen {
 
         // Swatches: the default colour first (marked), then the palette.
         int sx0 = x + 10;
-        int sy = y + 28;
+        int sy = y + 28 + partsH;
+        if (parts.length > 1) drawColorParts(g, parts, tint.effective(colors.main()), sx0, y + 26, w - 20, mx, my);
         for (int i = 0; i < swatches; i++) {
-            int rgb = i == 0 ? tint.defaultColor() : tint.palette()[i - 1];
+            int rgb = i == 0 ? byDefault : tint.palette()[i - 1];
             int px = sx0 + (i % perRow) * (sw + 4);
             int py = sy + (i / perRow) * (sw + 4);
             boolean selected = i == 0 ? chosen == null : chosen != null && chosen == rgb;
@@ -1780,7 +1825,7 @@ public final class CosmeticsScreen extends Screen {
             Integer value = i == 0 ? null : rgb;
             regions.add(new Region(px, py, sw, sw, () -> {
                 pickColor(value);
-                wheelTo(value == null ? tint.defaultColor() : value);
+                wheelTo(value == null ? byDefault : value);
             }, "color:swatch:" + i));
         }
 
@@ -1827,6 +1872,32 @@ public final class CosmeticsScreen extends Screen {
         drawFavorites(g, x, y + h - 6 - favH, w, sw, perRow, favorites, tint, chosen, current, mx, my);
     }
 
+
+    /** A button per colour of the cosmetic: the main one and its secondary ones, each with how it is now. */
+    private void drawColorParts(GuiGraphics g, int[] parts, int main, int x, int y, int room, int mx, int my) {
+        int gap = 3;
+        int need = -gap;
+        for (int i = 0; i < parts.length; i++) need += 20 + font.width(partName(i)) + gap;
+        boolean names = need <= room;
+        for (int i = 0; i < parts.length; i++) {
+            Integer chosen = i == 0 ? Integer.valueOf(main) : OwnCosmetics.colors(colorFor).get(i);
+            int w = names ? 20 + font.width(partName(i)) : (room + gap) / parts.length - gap;
+            boolean hover = mx >= x && mx < x + w && my >= y && my < y + 16;
+            g.fill(x, y, x + w, y + 16, i == colorPart || hover ? CHIP_ON : CHIP);
+            GuiCompat.outline(g, x, y, w, 16, i == colorPart ? ACCENT : PANEL_EDGE);
+            g.fill(x + 3, y + 3, x + (names ? 13 : w - 3), y + 13, 0xFF0E1015);
+            g.fill(x + 4, y + 4, x + (names ? 12 : w - 4), y + 12, 0xFF000000 | (chosen != null ? chosen : parts[i]));
+            if (names) g.drawString(font, partName(i), x + 16, y + 4, i == colorPart ? TEXT : TEXT_DIM, false);
+            else if (hover) g.setTooltipForNextFrame(font, partName(i), mx, my);
+            int part = i;
+            regions.add(new Region(x, y, w, 16, () -> chooseColorPart(part), "color:part:" + i));
+            x += w + gap;
+        }
+    }
+
+    private static Component partName(int part) {
+        return part == 0 ? Component.translatable("htzcosmetics.color.main") : Component.translatable("htzcosmetics.color.part", part + 1);
+    }
 
     /** Your skin seen from the front and from behind, pixel by pixel: a click takes that colour. */
     private void drawSkinPicker(GuiGraphics g, int mx, int my) {
@@ -2377,7 +2448,7 @@ public final class CosmeticsScreen extends Screen {
         for (String text : set.resolve(CosmeticLibrary.get()::definition)) {
             EquippedEntry e = EquippedEntry.parse(text);
             BakedCosmetic b = e == null ? null : CosmeticLibrary.get().baked(e.id());
-            if (b != null) worn.add(new CosmeticRenderUtil.Worn(b, e.color(), null, 0));
+            if (b != null) worn.add(new CosmeticRenderUtil.Worn(b, e.colors(), null, 0));
         }
         var playerSkin = skin.get();
         return new OutfitsRenderState.Thumb(playerSkin.slim() ? slimModel : wideModel, playerSkin.texture(), worn, cx, cy,

@@ -53,10 +53,11 @@ public final class BackendClient {
      *                   players who hide any
      * @param armorKnown false when the backend is older than armour hiding (then {@code hideArmor} is always empty and
      *                   says nothing about anyone)
+     * @param accentsKnown false when the backend is older than secondary colours (then nobody seems to have any)
      * @param skins      players who changed their skin in the last days
      */
     public record Batch(Map<UUID, List<String>> players, Map<UUID, Integer> hideArmor, boolean armorKnown,
-                        Map<UUID, SkinChange> skins) {
+                        boolean accentsKnown, Map<UUID, SkinChange> skins) {
     }
 
     public Batch fetchBatch(Collection<UUID> players) throws IOException, ValidationException {
@@ -112,12 +113,33 @@ public final class BackendClient {
         }
         if (ids.size() > MAX_EQUIPPED) throw new IllegalArgumentException("too many ids");
         StringBuilder body = new StringBuilder("{\"ids\":[");
+        StringBuilder accents = new StringBuilder(); // apart, so older versions of the mod still see the rest
         for (int i = 0; i < ids.size(); i++) {
-            if (EquippedEntry.parse(ids.get(i)) == null) throw new IllegalArgumentException("bad id");
-            body.append(i == 0 ? "" : ",").append('"').append(ids.get(i)).append('"');
+            EquippedEntry e = EquippedEntry.parse(ids.get(i));
+            if (e == null) throw new IllegalArgumentException("bad id");
+            body.append(i == 0 ? "" : ",").append('"').append(e.base()).append('"');
+            if (e.accents() != null) accents.append(accents.isEmpty() ? "" : ",").append('"').append(e.accents()).append('"');
         }
+        if (!accents.isEmpty()) body.append("],\"accents\":[").append(accents);
         body.append("],\"hideArmor\":").append(hideArmor).append('}');
         http.send("PUT", base.resolve("v1/me/equipped"), body.toString().getBytes(StandardCharsets.US_ASCII), token, 4096);
+    }
+
+    /**
+     * The secondary colours of one player's cosmetics by cosmetic id, which newer backends list apart:
+     * {@code {"accents": {"<uuid>": ["top_hat:-:ff0000"]}}}.
+     */
+    private static Map<String, String> accents(Map<String, Object> root, String player) throws ValidationException {
+        Map<String, String> out = new HashMap<>();
+        if (!Json.has(root, "accents")) return out;
+        Map<String, Object> all = Json.object(root, "accents");
+        if (!Json.has(all, player)) return out;
+        for (Object v : Json.array(all, player, MAX_EQUIPPED)) {
+            String text = Json.asString(v, "accents", EquippedEntry.MAX_LENGTH);
+            EquippedEntry e = EquippedEntry.parse(text);
+            if (e != null) out.put(e.id(), text);
+        }
+        return out;
     }
 
     /** @param emoteOut if not null, receives the emote of the (single) requested player from a fresh lookup */
@@ -137,12 +159,15 @@ public final class BackendClient {
         for (Map.Entry<String, Object> e : playersObj.entrySet()) {
             UUID uuid = requested.get(e.getKey());
             if (uuid == null) continue; // never accept data for players we did not ask about
+            Map<String, String> accents = accents(root, e.getKey());
             List<String> ids = new ArrayList<>();
             java.util.Set<String> seen = new java.util.HashSet<>();
             for (Object v : Json.asArray(e.getValue(), "ids")) {
                 // "id" or "id:rrggbb"; anything else is dropped, and each cosmetic counts once.
                 EquippedEntry entry = EquippedEntry.parse(Json.asString(v, "id", EquippedEntry.MAX_LENGTH));
-                if (entry != null && ids.size() < MAX_EQUIPPED && seen.add(entry.id())) ids.add(entry.format());
+                if (entry != null && ids.size() < MAX_EQUIPPED && seen.add(entry.id())) {
+                    ids.add(entry.withAccents(accents.get(entry.id())).format());
+                }
             }
             result.put(uuid, List.copyOf(ids));
         }
@@ -179,6 +204,6 @@ public final class BackendClient {
                 skins.put(uuid, new SkinChange(hash, Json.boolOr(skin, "slim", false), Json.integer(skin, "at", 0, 1L << 50)));
             }
         }
-        return new Batch(result, Map.copyOf(hideArmor), armorKnown, Map.copyOf(skins));
+        return new Batch(result, Map.copyOf(hideArmor), armorKnown, Json.has(root, "accents"), Map.copyOf(skins));
     }
 }

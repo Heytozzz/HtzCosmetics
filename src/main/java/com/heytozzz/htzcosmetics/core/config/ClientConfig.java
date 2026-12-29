@@ -20,7 +20,7 @@ import java.util.Map;
  * unknown keys are ignored and anything invalid falls back to the default.
  */
 public final class ClientConfig {
-    private static final int MAX_FILE_BYTES = 64 * 1024;
+    private static final int MAX_FILE_BYTES = 256 * 1024;
     /** Most favourite colours a player can keep. */
     public static final int MAX_FAVORITE_COLORS = 16;
     /** Most cosmetics a player can mark with a star. */
@@ -66,6 +66,8 @@ public final class ClientConfig {
     public int cardSize = 1;
     /** Saved sets of cosmetics, at most {@link Outfit#MAX_OUTFITS}. */
     public List<Outfit> outfits = new ArrayList<>();
+    /** Saved pages of the emote wheel, at most {@link EmotePage#MAX_PAGES}. */
+    public List<EmotePage> emotePages = new ArrayList<>();
     /** Pieces of your own armour you hide ({@link ArmorPieces} mask; synced: other players with the mod see it too). */
     public int hiddenArmor = 0;
     /** Always show other players' armour, even when they chose to hide it (e.g. for PvP). */
@@ -143,6 +145,17 @@ public final class ClientConfig {
                     List<String> items = new ArrayList<>();
                     for (Object item : raw) if (item instanceof String text) items.add(text);
                     config.outfits.add(new Outfit(name, items));
+                }
+            }
+            if (root.get("emotePages") instanceof List<?> pages) {
+                for (Object v : pages) {
+                    if (config.emotePages.size() == EmotePage.MAX_PAGES) break;
+                    if (!(v instanceof Map<?, ?> obj) || !(obj.get("slots") instanceof List<?> raw)) continue;
+                    String name = obj.get("name") instanceof String n ? Outfit.cleanName(n) : null;
+                    if (name == null) continue;
+                    List<String> slots = new ArrayList<>();
+                    for (Object id : raw) slots.add(id instanceof String text ? text : "");
+                    config.emotePages.add(new EmotePage(name, slots));
                 }
             }
             readWheel(root, "emoteWheel", config.emoteWheel, 0, Limits.EMOTE_SLOTS);
@@ -261,6 +274,15 @@ public final class ClientConfig {
             sb.append("]}");
         }
         sb.append(sets == 0 ? "],\n" : "\n  ],\n");
+        sb.append("  \"emotePages\": [");
+        int pages = 0;
+        for (EmotePage p : emotePages) {
+            String name = p == null ? null : Outfit.cleanName(p.name());
+            if (name == null || pages == EmotePage.MAX_PAGES) continue;
+            sb.append(pages++ == 0 ? "\n    " : ",\n    ").append("{\"name\": ").append(quote(name)).append(", \"slots\": [\"")
+                .append(String.join("\", \"", p.slots())).append("\"]}"); // [a-z0-9_] only: no escaping needed
+        }
+        sb.append(pages == 0 ? "],\n" : "\n  ],\n");
         // The first ones apart: builds with one cosmetic per type reject the whole file if "equipped" is longer.
         List<String> worn = new ArrayList<>();
         for (String id : equipped) {

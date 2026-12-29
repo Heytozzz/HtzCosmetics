@@ -239,9 +239,22 @@ public final class Emotes {
         ClientState.saveConfig();
     }
 
-    /** Removes {@code id} from the wheel. */
+    /** Removes {@code id} from the wheel (saved pages may have put it on several). */
     public static void unassign(String id) {
-        int slot = slotOf(id);
-        if (slot >= 0) assign(slot, null);
+        for (int slot = slotOf(id); slot >= 0; slot = slotOf(id)) assign(slot, null);
+    }
+
+    /** The emote ids on one page of the wheel ("" = empty). */
+    public static List<String> page(int page) {
+        return List.copyOf(wheel().subList(page * Limits.EMOTE_SLOTS, (page + 1) * Limits.EMOTE_SLOTS));
+    }
+
+    /** Replaces a whole page of the wheel; the other pages stay as they are. */
+    public static void setPage(int page, List<String> ids) {
+        if (page < 0 || page >= Limits.EMOTE_PAGES) return;
+        List<String> slots = wheel();
+        for (int i = 0; i < Limits.EMOTE_SLOTS; i++) slots.set(page * Limits.EMOTE_SLOTS + i, i < ids.size() ? ids.get(i) : "");
+        ClientState.config().emoteWheel = slots;
+        ClientState.saveConfig();
     }
 }

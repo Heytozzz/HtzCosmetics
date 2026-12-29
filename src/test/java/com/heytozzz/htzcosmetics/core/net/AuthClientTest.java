@@ -93,6 +93,9 @@ class AuthClientTest {
             String[] req = server.lastRequest.get("/v1/me/equipped");
             assertEquals("PUT", req[0]);
             assertEquals("{\"ids\":[\"top_hat\",\"wings\"],\"hideArmor\":0}", req[1]);
+            backend.putEquipped(TOKEN, List.of("top_hat:ff0000:-:00ff00", "wings:-:010203", "cape"));
+            assertEquals("{\"ids\":[\"top_hat:ff0000\",\"wings\",\"cape\"],\"accents\":[\"top_hat:-:00ff00\",\"wings:010203\"],\"hideArmor\":0}",
+                server.lastRequest.get("/v1/me/equipped")[1]);
             backend.putEquipped(TOKEN, List.of(), 9);
             assertEquals("{\"ids\":[],\"hideArmor\":9}", server.lastRequest.get("/v1/me/equipped")[1]);
             assertThrows(IllegalArgumentException.class, () -> backend.putEquipped(TOKEN, List.of(), 16));

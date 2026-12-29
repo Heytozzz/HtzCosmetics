@@ -14,12 +14,13 @@ import java.util.Set;
 import java.util.function.Function;
 
 /**
- * What wearing a {@link CosmeticSet} changes, given what is worn now. One piece per category: one worn already, if
- * it belongs to the set, else the first of the set that is published, instead of what is worn there. Categories the set does not use stay as they are.
+ * What wearing a {@link CosmeticSet} changes, given what is worn now. All its published
+ * pieces are worn, also several of one category, instead of anything else worn in their categories. Categories the set
+ * does not use stay as they are.
  *
  * @param worn    pieces of the set worn now
  * @param missing pieces that can be put on without touching anything locked
- * @param blocked pieces whose place is taken by a locked cosmetic
+ * @param blocked pieces whose place is taken by a locked cosmetic that is not of the set
  */
 public record SetPlan(List<CosmeticDefinition> worn, List<CosmeticDefinition> missing, List<Blocked> blocked) {
     /** {@code piece} would have to replace the locked cosmetic {@code by}. */
@@ -38,24 +39,26 @@ public record SetPlan(List<CosmeticDefinition> worn, List<CosmeticDefinition> mi
             CosmeticDefinition def = definition(text, definitions);
             if (def != null) now.computeIfAbsent(def.category(), c -> new ArrayList<>()).add(def);
         }
-        Map<Category, CosmeticDefinition> wanted = new EnumMap<>(Category.class);
+        Map<Category, List<CosmeticDefinition>> wanted = new EnumMap<>(Category.class);
         for (String id : set.pieces()) {
             CosmeticDefinition def = definitions.apply(id);
             if (def == null || def.category().isEmote()) continue;
-            CosmeticDefinition chosen = wanted.get(def.category());
-            List<CosmeticDefinition> there = now.getOrDefault(def.category(), List.of());
-            if (chosen == null || there.contains(def) && !there.contains(chosen)) wanted.put(def.category(), def);
+            wanted.computeIfAbsent(def.category(), c -> new ArrayList<>()).add(def);
         }
         List<CosmeticDefinition> worn = new ArrayList<>();
         List<CosmeticDefinition> missing = new ArrayList<>();
         List<Blocked> blocked = new ArrayList<>();
-        for (CosmeticDefinition piece : wanted.values()) {
-            List<CosmeticDefinition> there = now.getOrDefault(piece.category(), List.of());
+        for (Map.Entry<Category, List<CosmeticDefinition>> e : wanted.entrySet()) {
+            List<CosmeticDefinition> there = now.getOrDefault(e.getKey(), List.of());
             CosmeticDefinition by = null;
-            for (CosmeticDefinition def : there) if (by == null && locked.contains(def.id())) by = def;
-            if (there.contains(piece)) worn.add(piece);
-            else if (by != null) blocked.add(new Blocked(piece, by));
-            else missing.add(piece);
+            for (CosmeticDefinition def : there) {
+                if (by == null && locked.contains(def.id()) && !e.getValue().contains(def)) by = def;
+            }
+            for (CosmeticDefinition piece : e.getValue()) {
+                if (there.contains(piece)) worn.add(piece);
+                else if (by != null) blocked.add(new Blocked(piece, by));
+                else missing.add(piece);
+            }
         }
         return new SetPlan(worn, missing, blocked);
     }
@@ -82,7 +85,7 @@ public record SetPlan(List<CosmeticDefinition> worn, List<CosmeticDefinition> mi
         List<String> out = new ArrayList<>();
         for (String text : entries) {
             CosmeticDefinition def = definition(text, definitions);
-            if (def == null || !taken.contains(def.category())) out.add(text);
+            if (def == null || !taken.contains(def.category()) || worn.contains(def)) out.add(text);
         }
         for (CosmeticDefinition def : add) out.add(def.id());
         return out;

@@ -12,6 +12,7 @@ import com.heytozzz.htzcosmetics.client.OwnCosmetics;
 import com.heytozzz.htzcosmetics.client.gui.EmoteWheelScreen;
 import com.heytozzz.htzcosmetics.client.gui.CosmeticsOptionsScreen;
 import com.heytozzz.htzcosmetics.client.gui.CosmeticsScreen;
+import com.heytozzz.htzcosmetics.client.gui.EmotePagesScreen;
 import com.heytozzz.htzcosmetics.client.gui.SkinsScreen;
 import com.heytozzz.htzcosmetics.client.skin.SkinOverrides;
 import com.heytozzz.htzcosmetics.client.skin.Skins;
@@ -371,6 +372,28 @@ public final class CosmeticsClientGameTest implements FabricClientGameTest {
                 click(context, "slot:2");
                 check(context, mc -> Emotes.slotOf("test_emote") == 2 && Emotes.wheel().get(0).isEmpty(),
                     "choosing a slot moves the emote there");
+                // Saved pages: keep this one, empty it, put it back, undo that.
+                click(context, "card:test_emote");
+                click(context, "slot:saved_pages");
+                click(context, "pages:new");
+                context.getInput().typeChars("Baile día");
+                context.waitTicks(2);
+                context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN);
+                context.waitTicks(2);
+                check(context, mc -> Presets.emotePages().size() == 1 && Presets.emotePages().get(0).name().equals("Baile día")
+                    && Presets.emotePages().get(0).slots().equals(Emotes.page(0)), "Enter saves the page of emotes");
+                context.takeScreenshot("htz_emote_pages");
+                context.runOnClient(mc -> Emotes.setPage(0, List.of()));
+                context.waitTicks(2);
+                click(context, "pages:use:0");
+                check(context, mc -> Emotes.slotOf("test_emote") == 2, "Use puts the saved page back");
+                click(context, "pages:undo");
+                check(context, mc -> Emotes.slotOf("test_emote") == -1, "and Undo takes it away");
+                click(context, "pages:delete:0");
+                click(context, "pages:delete:0");
+                check(context, mc -> Presets.emotePages().isEmpty(), "a saved page is deleted with two clicks");
+                click(context, "pages:close");
+                check(context, mc -> mc.screen instanceof CosmeticsScreen, "closing goes back to the wardrobe");
                 context.setScreen(() -> null);
                 context.runOnClient(mc -> Emotes.unassign("test_emote"));
                 context.waitTicks(2);
@@ -528,6 +551,14 @@ public final class CosmeticsClientGameTest implements FabricClientGameTest {
         context.waitTicks(3);
         rightClick(context, "favorite:2");
         check(context, mc -> !Presets.isFavorite(0x123456), "right click removes a favourite");
+        // Secondary colours: the shirt's brown can change apart from its main colour.
+        click(context, "color:part:1");
+        click(context, "color:swatch:2");
+        check(context, mc -> OwnCosmetics.entries().contains("test_shirt:ff4040:3070ff"), "a secondary colour changes apart");
+        context.waitTicks(3);
+        context.takeScreenshot("htz_color_secondary");
+        click(context, "color:swatch:0");
+        check(context, mc -> OwnCosmetics.entries().contains("test_shirt:ff4040"), "and goes back to the texture's own");
         click(context, "color:close");
 
         // Sets: save what is worn, take everything off, wear the set again (one save), rename, delete.
@@ -713,7 +744,8 @@ public final class CosmeticsClientGameTest implements FabricClientGameTest {
     }
 
     private static void rightClick(ClientGameTestContext context, String key) {
-        int[] p = context.computeOnClient(mc -> ((CosmeticsScreen) mc.screen).regionCenter(key));
+        int[] p = context.computeOnClient(mc -> mc.screen instanceof EmotePagesScreen pages ? pages.regionCenter(key)
+            : ((CosmeticsScreen) mc.screen).regionCenter(key));
         if (p == null) throw new AssertionError("nothing clickable named " + key);
         double scale = context.computeOnClient(mc -> mc.getWindow().getGuiScale());
         context.getInput().setCursorPos(p[0] * scale + scale / 2, p[1] * scale + scale / 2);
@@ -777,7 +809,8 @@ public final class CosmeticsClientGameTest implements FabricClientGameTest {
     }
 
     private static void click(ClientGameTestContext context, String key) {
-        int[] p = context.computeOnClient(mc -> ((CosmeticsScreen) mc.screen).regionCenter(key));
+        int[] p = context.computeOnClient(mc -> mc.screen instanceof EmotePagesScreen pages ? pages.regionCenter(key)
+            : ((CosmeticsScreen) mc.screen).regionCenter(key));
         if (p == null) throw new AssertionError("nothing clickable named " + key);
         clickAt(context, p[0], p[1]);
     }

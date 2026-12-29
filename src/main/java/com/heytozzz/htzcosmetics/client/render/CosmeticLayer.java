@@ -77,7 +77,7 @@ public final class CosmeticLayer extends RenderLayer<PlayerRenderState, PlayerMo
             BakedCosmetic cosmetic = CosmeticLibrary.get().baked(id);
             if (cosmetic == null) continue; // not loaded yet, or rejected by validation
             if (cosmetic.definition().category().isEmote()) continue; // emotes are played, not worn
-            worn.add(CosmeticRenderUtil.Worn.playing(cosmetic, EquippedCosmetics.color(uuid, id), id, motion, tracker,
+            worn.add(CosmeticRenderUtil.Worn.playing(cosmetic, EquippedCosmetics.colors(uuid, id), id, motion, tracker,
                 seconds));
         }
         if (emote != null) worn.add(emote);

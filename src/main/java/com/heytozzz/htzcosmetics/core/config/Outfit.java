@@ -3,6 +3,7 @@ package com.heytozzz.htzcosmetics.core.config;
 import com.heytozzz.htzcosmetics.core.manifest.CosmeticDefinition;
 import com.heytozzz.htzcosmetics.core.net.BackendClient;
 import com.heytozzz.htzcosmetics.core.net.EquippedEntry;
+import com.heytozzz.htzcosmetics.core.net.WornColors;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -83,7 +84,8 @@ public record Outfit(String name, List<String> items) {
             CosmeticDefinition def = e == null ? null : definitions.apply(e.id());
             if (def == null || def.category().isEmote()) continue;
             Integer color = e.color() != null && def.tint() != null && def.tint().allows(e.color()) ? e.color() : null;
-            out.add(new EquippedEntry(e.id(), color).format());
+            List<Integer> more = def.tint() != null && def.tint().free() ? e.colors().more() : List.of();
+            out.add(new EquippedEntry(e.id(), new WornColors(color, more)).format());
         }
         return out;
     }

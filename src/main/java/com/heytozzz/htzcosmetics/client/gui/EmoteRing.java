@@ -136,7 +136,7 @@ final class EmoteRing {
     }
 
     /** The player doing {@code def} (null = standing), with the body centred at (x, y). */
-    private static OutfitsRenderState.Thumb thumb(Player player, CosmeticDefinition def, float x, float y, float size,
+    static OutfitsRenderState.Thumb thumb(Player player, CosmeticDefinition def, float x, float y, float size,
                                                   float yaw) {
         BakedCosmetic emote = def == null ? null : CosmeticLibrary.get().baked(def.id());
         EmoteFraming framing = EmoteFraming.of(emote, player.model());

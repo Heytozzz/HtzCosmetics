@@ -142,8 +142,20 @@ class NewCosmeticTypesTest {
         var coloured = com.heytozzz.htzcosmetics.core.net.EquippedEntry.parse("top_hat:3070ff");
         assertEquals(0x3070FF, coloured.color());
         assertEquals("top_hat:3070ff", coloured.format());
+        var more = com.heytozzz.htzcosmetics.core.net.EquippedEntry.parse("top_hat:-:-:ff0000");
+        assertNull(more.color());
+        assertEquals(0xFF0000, more.colors().get(2));
+        assertEquals("top_hat:-:-:ff0000", more.format());
+        assertEquals("top_hat", more.base());
+        assertEquals("top_hat:-:ff0000", more.accents());
+        assertNull(coloured.accents());
+        assertEquals("top_hat:3070ff:-:ff0000", coloured.withAccents("top_hat:-:ff0000").format());
+        assertEquals(coloured, coloured.withAccents("other:ff0000"));
+        assertEquals(coloured, coloured.withAccents(null));
+        assertEquals("top_hat:3070ff", coloured.withAccents("top_hat:ff0000").colors().with(1, null).equals(coloured.colors())
+            ? coloured.format() : "");
         for (String bad : new String[]{"top_hat:3070FF", "top_hat:3070f", "top_hat:", "../x", "a:b:c", "x".repeat(33),
-            "top_hat:#3070ff", ""}) {
+            "top_hat:#3070ff", "", "top_hat:-", "top_hat:3070ff:-", "a:ffffff:ffffff:ffffff:ffffff:ffffff"}) {
             assertNull(com.heytozzz.htzcosmetics.core.net.EquippedEntry.parse(bad), bad);
         }
     }

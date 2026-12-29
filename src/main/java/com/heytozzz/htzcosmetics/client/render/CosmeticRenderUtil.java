@@ -6,6 +6,7 @@ import com.heytozzz.htzcosmetics.core.manifest.Aura;
 import com.heytozzz.htzcosmetics.core.manifest.Glow;
 import com.heytozzz.htzcosmetics.core.model.AnimationClip;
 import com.heytozzz.htzcosmetics.mixin.ModelPartAccessor;
+import com.heytozzz.htzcosmetics.core.net.WornColors;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.PlayerModel;
@@ -103,7 +104,7 @@ public final class CosmeticRenderUtil {
      * @param gui        true in menus (orthographic view), false in the world
      * @param silhouette draw a plain body under an aura (thumbnails, where no player is drawn)
      */
-    private static void draw(BakedCosmetic c, Integer color, PoseStack pose, AnchorPoser poser, GeometrySink sink,
+    private static void draw(BakedCosmetic c, WornColors color, PoseStack pose, AnchorPoser poser, GeometrySink sink,
                             float seconds, AnimationClip clip, float clipTime, int light, int overlay, boolean slim,
                             boolean gui, boolean silhouette) {
         if (c.definition().category().isEmote()
@@ -122,9 +123,9 @@ public final class CosmeticRenderUtil {
      * One worn cosmetic, the colour its wearer chose (null = default) and its animation: {@code clip} at
      * {@code clipTime} seconds (see {@link #draw}).
      */
-    public record Worn(BakedCosmetic cosmetic, Integer color, AnimationClip clip, float clipTime) {
+    public record Worn(BakedCosmetic cosmetic, WornColors color, AnimationClip clip, float clipTime) {
         /** In a menu: the idle clip (an emote's own clip), repeating on the menu clock so it can always be seen. */
-        public static Worn preview(BakedCosmetic cosmetic, Integer color, float seconds) {
+        public static Worn preview(BakedCosmetic cosmetic, WornColors color, float seconds) {
             if (cosmetic.definition().category().isEmote()) {
                 AnimationClip clip = com.heytozzz.htzcosmetics.client.Emotes.clip(cosmetic);
                 return new Worn(cosmetic, color, clip, clip == null ? -1 : com.heytozzz.htzcosmetics.client.Emotes.menuTime(clip, seconds));
@@ -134,7 +135,7 @@ public final class CosmeticRenderUtil {
         }
 
         /** In the world: the clip for what the player does, timed by the player's own tracker. */
-        public static Worn playing(BakedCosmetic cosmetic, Integer color, String id, AnimationClip.Trigger motion,
+        public static Worn playing(BakedCosmetic cosmetic, WornColors color, String id, AnimationClip.Trigger motion,
                                    AnimationTracker tracker, float now) {
             AnimationClip clip = CosmeticAnimator.choose(cosmetic, motion);
             if (clip == null) {
@@ -329,7 +330,7 @@ public final class CosmeticRenderUtil {
     }
 
     /** Draws the cosmetic alone with its idle animation at {@code seconds}, pieces laid out like on a player. */
-    public static void drawIdle(BakedCosmetic c, Integer color, PoseStack pose, GeometrySink sink, float seconds,
+    public static void drawIdle(BakedCosmetic c, WornColors color, PoseStack pose, GeometrySink sink, float seconds,
                                 int light, int overlay) {
         var anchor = c.definition().anchor();
         Worn w = Worn.preview(c, color, seconds);

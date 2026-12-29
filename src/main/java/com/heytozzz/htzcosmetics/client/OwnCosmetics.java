@@ -12,6 +12,7 @@ import com.heytozzz.htzcosmetics.core.net.AuthClient;
 import com.heytozzz.htzcosmetics.core.net.BackendClient;
 import com.heytozzz.htzcosmetics.core.net.EquippedEntry;
 import com.heytozzz.htzcosmetics.core.net.SecureHttp;
+import com.heytozzz.htzcosmetics.core.net.WornColors;
 import net.minecraft.client.Minecraft;
 import com.heytozzz.htzcosmetics.mixin.UserApiAccessor;
 import net.minecraft.client.multiplayer.AccountProfileKeyPairManager;
@@ -70,7 +71,8 @@ public final class OwnCosmetics {
         ClientState.NETWORK.execute(() -> {
             try {
                 BackendClient.Batch batch = backend.fetchBatch(List.of(self));
-                List<String> saved = batch.players().getOrDefault(self, List.of());
+                List<String> found = batch.players().getOrDefault(self, List.of());
+                List<String> saved = batch.accentsKnown() ? found : withLocalAccents(found);
                 Minecraft.getInstance().execute(() -> {
                     if (dirty || saving) return; // the player already changed something: keep that
                     EquippedCosmetics.set(self, saved);
@@ -83,6 +85,16 @@ public final class OwnCosmetics {
                 HtzCosmetics.LOGGER.debug("Could not load saved cosmetics: {}", e.toString());
             }
         });
+    }
+
+    /** An older backend does not keep the secondary colours: takes them from the ones last worn on this computer. */
+    private static List<String> withLocalAccents(List<String> entries) {
+        java.util.Map<String, String> local = new java.util.HashMap<>();
+        for (String text : List.copyOf(ClientState.config().equipped)) {
+            EquippedEntry e = EquippedEntry.parse(text);
+            if (e != null && e.accents() != null) local.put(e.id(), e.accents());
+        }
+        return entries.stream().map(EquippedEntry::parse).map(e -> e.withAccents(local.get(e.id())).format()).toList();
     }
 
     /** Puts a cosmetic on instead of the others of its type (the locked ones stay). */
@@ -112,6 +124,11 @@ public final class OwnCosmetics {
     /** Changes the colour of a worn cosmetic (null = its default colour). */
     public static void setColor(String id, Integer color) {
         applyColor(List.of(id), color);
+    }
+
+    /** Changes a colour of a worn cosmetic: part 0 is the main one, 1 and up the secondary ones ({@code null} = as published). */
+    public static void setColor(String id, int part, Integer color) {
+        applyColor(List.of(id), part, color);
     }
 
     /** What you wear, as {@code "id"} or {@code "id:rrggbb"}. */
@@ -157,7 +174,12 @@ public final class OwnCosmetics {
 
     /** The colour chosen for a worn cosmetic, or null for its default. */
     public static Integer color(String id) {
-        return EquippedCosmetics.color(ClientState.self(), id);
+        return colors(id).main();
+    }
+
+    /** Every colour chosen for a worn cosmetic. */
+    public static WornColors colors(String id) {
+        return EquippedCosmetics.colors(ClientState.self(), id);
     }
 
     /**
@@ -208,15 +230,19 @@ public final class OwnCosmetics {
      * @return how many cosmetics changed colour
      */
     public static int applyColor(List<String> ids, Integer rgb) {
+        return applyColor(ids, 0, rgb);
+    }
+
+    private static int applyColor(List<String> ids, int part, Integer rgb) {
         List<String> before = entries();
         int applied = 0;
         for (String id : ids) {
             CosmeticDefinition def = CosmeticLibrary.get().definition(id);
-            if (def == null || def.tint() == null || rgb != null && !def.tint().allows(rgb) || !isEquipped(id)) continue;
-            if (EquippedCosmetics.setColor(ClientState.self(), id, rgb)) applied++;
+            if (def == null || def.tint() == null || rgb != null && !def.tint().allows(rgb) || part > 0 && !def.tint().free() || !isEquipped(id)) continue;
+            if (EquippedCosmetics.setColor(ClientState.self(), id, part, rgb)) applied++;
         }
         if (applied > 0) {
-            String key = String.join(",", ids); // dragging on the colour wheel is one change
+            String key = part + ":" + String.join(",", ids); // dragging on the colour wheel is one change
             long now = System.currentTimeMillis();
             if (key.equals(lastColored) && now - lastColoredAt < SAME_CHANGE_MS) markDirty(SAVE_DELAY_MS);
             else changed(before);

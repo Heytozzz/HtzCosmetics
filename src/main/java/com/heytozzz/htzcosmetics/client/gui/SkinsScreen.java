@@ -220,7 +220,7 @@ public final class SkinsScreen extends Screen {
         for (String text : OwnCosmetics.entries()) {
             EquippedEntry e = EquippedEntry.parse(text);
             BakedCosmetic b = e == null ? null : CosmeticLibrary.get().baked(e.id());
-            if (b != null) worn.add(new CosmeticRenderUtil.Worn(b, e.color(), null, 0));
+            if (b != null) worn.add(new CosmeticRenderUtil.Worn(b, e.colors(), null, 0));
         }
         int top = bodyY + 16;
         g.fillGradient(sideX + 1, bodyY + 1, sideX + sideW - 1, buttonsY - 3, 0xFF161922, 0xFF2B3244);

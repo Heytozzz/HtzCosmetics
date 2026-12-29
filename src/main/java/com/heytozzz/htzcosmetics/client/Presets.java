@@ -1,6 +1,7 @@
 package com.heytozzz.htzcosmetics.client;
 
 import com.heytozzz.htzcosmetics.core.config.ClientConfig;
+import com.heytozzz.htzcosmetics.core.config.EmotePage;
 import com.heytozzz.htzcosmetics.core.config.HideChoice;
 import com.heytozzz.htzcosmetics.core.config.Outfit;
 
@@ -10,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The player's favourite colours and cosmetics, and saved sets ("outfits"). They live only in {@code config/htzcosmetics.json}
+ * The player's favourite colours and cosmetics, saved sets ("outfits") and saved pages of emotes. They live only in {@code config/htzcosmetics.json}
  * on this computer; nothing here is sent anywhere. Client thread only.
  */
 public final class Presets {
@@ -152,6 +153,54 @@ public final class Presets {
         next.remove(index);
         ClientState.config().outfits = next;
         ClientState.saveConfig();
+    }
+
+    // ------------------------------------------------------------------ pages of the emote wheel
+
+    public static List<EmotePage> emotePages() {
+        return List.copyOf(ClientState.config().emotePages);
+    }
+
+    /** Saves emotes as a new page. @return false if the name is not usable, there are none, or the list is full */
+    public static boolean saveEmotePage(String name, List<String> slots) {
+        String clean = Outfit.cleanName(name);
+        List<EmotePage> next = new ArrayList<>(ClientState.config().emotePages);
+        if (clean == null || next.size() >= EmotePage.MAX_PAGES) return false;
+        EmotePage page = new EmotePage(clean, slots);
+        if (page.size() == 0) return false;
+        next.add(page);
+        return setEmotePages(next);
+    }
+
+    /** Changes the emotes of a saved page (keeps its name). */
+    public static boolean updateEmotePage(int index, List<String> slots) {
+        List<EmotePage> next = new ArrayList<>(ClientState.config().emotePages);
+        if (index < 0 || index >= next.size()) return false;
+        EmotePage page = new EmotePage(next.get(index).name(), slots);
+        if (page.size() == 0) return false;
+        next.set(index, page);
+        return setEmotePages(next);
+    }
+
+    public static boolean renameEmotePage(int index, String name) {
+        String clean = Outfit.cleanName(name);
+        List<EmotePage> next = new ArrayList<>(ClientState.config().emotePages);
+        if (clean == null || index < 0 || index >= next.size()) return false;
+        next.set(index, new EmotePage(clean, next.get(index).slots()));
+        return setEmotePages(next);
+    }
+
+    public static void deleteEmotePage(int index) {
+        List<EmotePage> next = new ArrayList<>(ClientState.config().emotePages);
+        if (index < 0 || index >= next.size()) return;
+        next.remove(index);
+        setEmotePages(next);
+    }
+
+    private static boolean setEmotePages(List<EmotePage> pages) {
+        ClientState.config().emotePages = pages;
+        ClientState.saveConfig();
+        return true;
     }
 
     /** True if you wear exactly this set now (same cosmetics, same colours, any order). */

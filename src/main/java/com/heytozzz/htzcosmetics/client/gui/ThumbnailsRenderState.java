@@ -1,6 +1,7 @@
 package com.heytozzz.htzcosmetics.client.gui;
 
 import com.heytozzz.htzcosmetics.client.render.BakedCosmetic;
+import com.heytozzz.htzcosmetics.core.net.WornColors;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.state.pip.PictureInPictureRenderState;
 import net.minecraft.client.model.PlayerModel;
@@ -20,7 +21,7 @@ public record ThumbnailsRenderState(List<Thumb> thumbs, List<PlayerThumb> player
     implements PictureInPictureRenderState {
 
     /** One cosmetic in {@code color} (null = default) drawn centered at (cx, cy), fitted into {@code size} GUI pixels. */
-    public record Thumb(BakedCosmetic cosmetic, Integer color, int cx, int cy, int size, float yawDegrees) {
+    public record Thumb(BakedCosmetic cosmetic, WornColors color, int cx, int cy, int size, float yawDegrees) {
     }
 
     /** An emote: the player (with {@code skin}) doing it (null = just standing), centered at (cx, cy) and fitted into {@code size} GUI pixels. */

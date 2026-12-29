@@ -22,6 +22,7 @@ import java.util.List;
 public final class EmoteWheelScreen extends Screen {
     private static final int HOTBAR = 23; // the wheel stays above it
     private static final int BAR_Y = 6;
+    private static final int SAVED_Y = BAR_Y + EmoteRing.BAR_H + 4;
 
     private static int page; // stays on the last one used
 
@@ -101,6 +102,8 @@ public final class EmoteWheelScreen extends Screen {
         EmoteRing.button(g, font, propsLabel(), 8, BAR_Y,
             onProps(mouseX, mouseY) ? CosmeticsScreen.ACCENT : CosmeticsScreen.TEXT);
         EmoteRing.drawPages(g, font, width - 8, BAR_Y, page, mouseX, mouseY);
+        EmoteRing.button(g, font, savedLabel(), width - 8 - EmoteRing.buttonWidth(font, savedLabel()), SAVED_Y,
+            onSaved(mouseX, mouseY) ? CosmeticsScreen.ACCENT : CosmeticsScreen.TEXT);
         int room = ring.left() - 12;
         if (room >= 50) {
             Component hint = Emotes.wheel().stream().allMatch(String::isEmpty)
@@ -128,8 +131,22 @@ public final class EmoteWheelScreen extends Screen {
         return mx >= 8 && mx < 8 + EmoteRing.buttonWidth(font, propsLabel()) && my >= BAR_Y && my < BAR_Y + EmoteRing.BAR_H;
     }
 
+    private static String savedLabel() {
+        return Component.translatable("htzcosmetics.pages.button").getString();
+    }
+
+    private boolean onSaved(double mx, double my) {
+        return mx >= width - 8 - EmoteRing.buttonWidth(font, savedLabel()) && mx < width - 8 && my >= SAVED_Y
+            && my < SAVED_Y + EmoteRing.BAR_H;
+    }
+
+    /** Opens the saved pages, to keep this one or put another here. */
+    public void openSavedPages() {
+        minecraft.setScreen(new EmotePagesScreen(this, page, to -> page = to));
+    }
+
     private boolean onBar(double mx, double my) {
-        return onProps(mx, my) || EmoteRing.pageAt(width - 8, BAR_Y, page, mx, my) >= 0;
+        return onProps(mx, my) || onSaved(mx, my) || EmoteRing.pageAt(width - 8, BAR_Y, page, mx, my) >= 0;
     }
 
     /** Shows another page ({@code by} pages further; after the last comes the first). */
@@ -160,6 +177,8 @@ public final class EmoteWheelScreen extends Screen {
         int target = EmoteRing.pageAt(width - 8, BAR_Y, page, mx, my);
         if (target >= 0) {
             page = target;
+        } else if (onSaved(mx, my)) {
+            openSavedPages();
         } else if (onProps(mx, my)) {
             ClientState.config().showEmoteProps = !ClientState.config().showEmoteProps;
             ClientState.saveConfig();

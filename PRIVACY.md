@@ -33,7 +33,7 @@ which pieces of your armour you chose to hide, and when you last changed them; w
 **Changing your cosmetics** also flips one unused bit of your skin settings so nearby players with the mod
 refresh at once. Servers can see that bit, which tells them you use the mod.
 
-Favourite colours, locks and saved sets stay in `config/htzcosmetics.json`, and saved skins in `htzcosmetics/skins`, on your
+Favourite colours, locks, saved sets and saved emote pages stay in `config/htzcosmetics.json`, and saved skins in `htzcosmetics/skins`, on your
 computer. They are never sent; a skin is only sent, to Mojang, when you put it on. The "Edit online" button opens
 `heytozzz.github.io/HtzSkins` in your browser with the name of your skin's texture in the address.
 
@@ -72,7 +72,7 @@ tu armadura decidiste ocultar y cuándo los cambiaste por última vez; mientras 
 **Al cambiar de cosméticos** se activa un bit sin uso de tus ajustes de skin para que los jugadores cercanos
 con el mod se actualicen al momento. Los servidores pueden ver ese bit y saber que usas el mod.
 
-Los colores favoritos, los candados y los sets guardados se quedan en `config/htzcosmetics.json`, y las skins guardadas en
+Los colores favoritos, los candados, los sets y las páginas de emotes guardadas se quedan en `config/htzcosmetics.json`, y las skins guardadas en
 `htzcosmetics/skins`, en tu PC. Nunca se envían; una skin solo se envía, a Mojang, cuando te la pones. El botón «Editar en la
 web» abre `heytozzz.github.io/HtzSkins` en tu navegador con el nombre de la textura de tu skin en la dirección.
 
