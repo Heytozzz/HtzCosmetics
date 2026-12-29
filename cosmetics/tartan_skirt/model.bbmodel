@@ -1,0 +1,208 @@
+{
+ "meta": {
+  "format_version": "4.10",
+  "model_format": "modded_entity",
+  "box_uv": true
+ },
+ "name": "tartan_skirt",
+ "resolution": {
+  "width": 64,
+  "height": 64
+ },
+ "elements": [
+  {
+   "name": "waist",
+   "type": "cube",
+   "box_uv": true,
+   "from": [
+    -4,
+    11.2,
+    -2
+   ],
+   "to": [
+    4,
+    13.2,
+    2
+   ],
+   "origin": [
+    0,
+    24,
+    0
+   ],
+   "uuid": "c00e64c6-c035-5159-b62a-0e3d4eeed78b",
+   "inflate": 0.64,
+   "uv_offset": [
+    22,
+    0
+   ]
+  },
+  {
+   "name": "k0",
+   "type": "cube",
+   "box_uv": true,
+   "from": [
+    -0.1,
+    5.4,
+    -2
+   ],
+   "to": [
+    3.9,
+    12.4,
+    2
+   ],
+   "origin": [
+    1.9,
+    12,
+    0
+   ],
+   "uuid": "c29bf6ae-9173-5fa5-a27b-bb5d84cb30d9",
+   "inflate": 0.72,
+   "uv_offset": [
+    0,
+    0
+   ]
+  },
+  {
+   "name": "flap",
+   "type": "cube",
+   "box_uv": true,
+   "from": [
+    1,
+    6,
+    -3.5
+   ],
+   "to": [
+    3,
+    12,
+    -2.5
+   ],
+   "origin": [
+    1.9,
+    12,
+    0
+   ],
+   "uuid": "879d064e-5bc4-587d-8165-3afbae52b06e",
+   "inflate": -0.05,
+   "uv_offset": [
+    16,
+    0
+   ]
+  },
+  {
+   "name": "pin",
+   "type": "cube",
+   "box_uv": true,
+   "from": [
+    1.5,
+    7.6,
+    -3.9
+   ],
+   "to": [
+    2.5,
+    9.6,
+    -2.9
+   ],
+   "origin": [
+    1.9,
+    12,
+    0
+   ],
+   "uuid": "314ecf54-cac0-531c-a561-d93114756801",
+   "inflate": -0.22,
+   "uv_offset": [
+    46,
+    0
+   ]
+  },
+  {
+   "name": "k0",
+   "type": "cube",
+   "box_uv": true,
+   "from": [
+    -3.9,
+    5.4,
+    -2
+   ],
+   "to": [
+    0.1,
+    12.4,
+    2
+   ],
+   "origin": [
+    -1.9,
+    12,
+    0
+   ],
+   "uuid": "352af052-dae6-5ea9-91d4-8ab0e49faa5d",
+   "inflate": 0.69,
+   "mirror_uv": true,
+   "uv_offset": [
+    0,
+    0
+   ]
+  }
+ ],
+ "outliner": [
+  {
+   "name": "body",
+   "origin": [
+    0,
+    24,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "uuid": "3c043f19-00f9-5c33-b5fb-c7cf696b0a43",
+   "children": [
+    "c00e64c6-c035-5159-b62a-0e3d4eeed78b"
+   ]
+  },
+  {
+   "name": "right_leg",
+   "origin": [
+    1.9,
+    12,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "uuid": "4b369c9d-416e-597d-ad23-974b5c015c5a",
+   "children": [
+    "c29bf6ae-9173-5fa5-a27b-bb5d84cb30d9",
+    "879d064e-5bc4-587d-8165-3afbae52b06e",
+    "314ecf54-cac0-531c-a561-d93114756801"
+   ]
+  },
+  {
+   "name": "left_leg",
+   "origin": [
+    -1.9,
+    12,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "uuid": "2fec26c9-f6a7-5042-abc8-876ed4b57df9",
+   "children": [
+    "352af052-dae6-5ea9-91d4-8ab0e49faa5d"
+   ]
+  }
+ ],
+ "textures": [
+  {
+   "name": "texture.png",
+   "id": "0",
+   "uuid": "2bb44d73-0e00-5d51-bd0e-886c8c4e2252",
+   "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADSUlEQVR4nO3VzWtjVRjH8e99yc1NSl9Cuyk0Sd+g44CDQ1XciLiwnRnFwYUgdqEuZ6fOvyC4EFyJ6EYGXDiOyogbd4kWNwpWklSrppa2QhFTWtI29/3c4yIYpHXs2KkOA89nee55ec6Pc841OKTVammATCaDUorh4WHjcJ/D6vW6VkpRr9exbZuFhYVjx5wG/dML+tv67zz47OcnXu/IwGazqU3TJJvNopSiXC7/4+Srq6s6TVMMo9stjmNM0+TMmTP/aQhx/Tlt2zZpmmJaFsZ9759oPftIg21j2zZRFKG1PnaCqeC1o43pSUr5d379zcOyLCzLuq06b+VIAJubm8RxjOM4RFF07ARfbr8IgOM4GIZBHMdkMhng2omLuh2Tc5+dygkztra2dLVaZWZmhsnJSZIkYXFxkYmJCUqlEkopqtUqU1NTFItFstkslUqF8fFxxsbGWF5exnEckiTBNE0sy8IwDG6+/gqe52GaJrlcjiiKSNOUTCbDm2/cD8DLV2tA99QFQUA2myUMQ7TW5HI5DMMgDEPiOO59y+fzeJ7HO1/8cCoB2JVKhUajQavVYtZ9iw/qc9RqNdbX17l6YZkb31+k0Wiwvb3NQ/m3ud6Yp1arsbGxwavzDerp8717n6YpSilM06TthZhmhjBJ2N/dQymF67rsHuzx0pVvSNMUrXUvlCiKMDoBruvi+wF7fjcwx3GwLIvA6wYTdQKiKDmNvXcDmJ2dxfd9isUiK+Yc586leJ5HuVxmLfcMZ896tNttpqenWctd4vz5mE6nQ6lU4hf3Mk887P3txI9X6//Ln+BO2YZhYBhG74jGcYzWGt/3CYIA27YxTROlFFEUEccxSZIQBAEHBwcY0w/cExu9FTsMQ5Ik6T1if4Zh2933USlFGIZ0Oh1830drjda6d9fvdfbS0hLNZpOdnR3mx65z7bvHWFtbY3d3l4ulG7z71SM0m0329/e5PP0p7339KCsrK7TbbS6VP7rb9d8xM5/P09fXR6FQ4JMfn6JQKOC6LiMjI9z8+WlGR0cZGhpicHCQj1eepL+/n4GBAXK5HB8uX7jb9QshhBBCCCGEEEIIIYQQQgghhBBCCCGEEEIIIYQQQgghhPirPwDT2m77b6to9AAAAABJRU5ErkJggg=="
+  }
+ ]
+}

@@ -1,0 +1,221 @@
+{
+ "meta": {
+  "format_version": "4.10",
+  "model_format": "modded_entity",
+  "box_uv": true
+ },
+ "name": "high_boots",
+ "resolution": {
+  "width": 64,
+  "height": 64
+ },
+ "elements": [
+  {
+   "name": "shaft",
+   "type": "cube",
+   "box_uv": true,
+   "from": [
+    -0.1,
+    1,
+    -2
+   ],
+   "to": [
+    3.9,
+    9,
+    2
+   ],
+   "origin": [
+    1.9,
+    12,
+    0
+   ],
+   "uuid": "9cecbf01-2920-528d-ac34-d607199f4cca",
+   "inflate": 0.4,
+   "uv_offset": [
+    0,
+    0
+   ]
+  },
+  {
+   "name": "foot",
+   "type": "cube",
+   "box_uv": true,
+   "from": [
+    -0.1,
+    0,
+    -3
+   ],
+   "to": [
+    3.9,
+    2,
+    2
+   ],
+   "origin": [
+    1.9,
+    12,
+    0
+   ],
+   "uuid": "c24ed700-51e1-55da-99ed-23ed10908581",
+   "inflate": 0.44,
+   "uv_offset": [
+    16,
+    0
+   ]
+  },
+  {
+   "name": "ank",
+   "type": "cube",
+   "box_uv": true,
+   "from": [
+    -0.1,
+    2.4,
+    -2
+   ],
+   "to": [
+    3.9,
+    3.4,
+    2
+   ],
+   "origin": [
+    1.9,
+    12,
+    0
+   ],
+   "uuid": "f0ebf810-2265-555f-9a67-290e82b0cf91",
+   "inflate": 0.52,
+   "uv_offset": [
+    34,
+    0
+   ]
+  },
+  {
+   "name": "shaft",
+   "type": "cube",
+   "box_uv": true,
+   "from": [
+    -3.9,
+    1,
+    -2
+   ],
+   "to": [
+    0.1,
+    9,
+    2
+   ],
+   "origin": [
+    -1.9,
+    12,
+    0
+   ],
+   "uuid": "7a61be78-a71f-5eb0-955b-6ffbe883f7de",
+   "inflate": 0.38,
+   "mirror_uv": true,
+   "uv_offset": [
+    0,
+    0
+   ]
+  },
+  {
+   "name": "foot",
+   "type": "cube",
+   "box_uv": true,
+   "from": [
+    -3.9,
+    0,
+    -3
+   ],
+   "to": [
+    0.1,
+    2,
+    2
+   ],
+   "origin": [
+    -1.9,
+    12,
+    0
+   ],
+   "uuid": "981209b5-5ae2-5117-aeea-2f12b4bc977e",
+   "inflate": 0.42,
+   "mirror_uv": true,
+   "uv_offset": [
+    16,
+    0
+   ]
+  },
+  {
+   "name": "ank",
+   "type": "cube",
+   "box_uv": true,
+   "from": [
+    -3.9,
+    2.4,
+    -2
+   ],
+   "to": [
+    0.1,
+    3.4,
+    2
+   ],
+   "origin": [
+    -1.9,
+    12,
+    0
+   ],
+   "uuid": "428d02ef-f926-5ad8-9d92-bd226b2b269d",
+   "inflate": 0.5,
+   "mirror_uv": true,
+   "uv_offset": [
+    34,
+    0
+   ]
+  }
+ ],
+ "outliner": [
+  {
+   "name": "right_leg",
+   "origin": [
+    1.9,
+    12,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "uuid": "5777e950-cee6-5182-b261-071b514d4157",
+   "children": [
+    "9cecbf01-2920-528d-ac34-d607199f4cca",
+    "c24ed700-51e1-55da-99ed-23ed10908581",
+    "f0ebf810-2265-555f-9a67-290e82b0cf91"
+   ]
+  },
+  {
+   "name": "left_leg",
+   "origin": [
+    -1.9,
+    12,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "uuid": "37b0946f-b61d-563f-b920-1d532f2fa5da",
+   "children": [
+    "7a61be78-a71f-5eb0-955b-6ffbe883f7de",
+    "981209b5-5ae2-5117-aeea-2f12b4bc977e",
+    "428d02ef-f926-5ad8-9d92-bd226b2b269d"
+   ]
+  }
+ ],
+ "textures": [
+  {
+   "name": "texture.png",
+   "id": "0",
+   "uuid": "185a3c7e-c204-5b17-a29b-8d9176ba42b9",
+   "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAACvklEQVR4nO3WzWosRRTA8X999ly8CBfnBSIRQRQ3ghvBd8gLyN2ISwVBX8CN+gTiQ/gGYlDcuVIvErMKJJts1O6eqaquOi4m00JyNZMhcK9wfjAw09VzOFV96nQZrnnjzXeltYYxhlIKvz350Vy/5zavvf6OAFhrqbUy9H/MYzFGfj/56daYFxcX4pyjlEIIgePjY7quI6WEtZajo6M75/U09vqFaZoQEaZp2jtoKQVjDOv1GgBjDCJCjHHnuMMw0Pc9rTWGYcAYQ85575z+zY0FqLVircUYQ61178DGGJxz8+QBUkq01nb6f9d186RFhMViQYwRYwxd1+2d13X+5qVKzitaa3uvuHNuTtx7j3OOWivOuZ0r4OTkhGmaiDGSc+b8/Hz+vesi7sJfXl7KLff85/hyubyxF1MaCSGQc6K1QmsTKa0xxhBCeGqcs7MzyTkzTRPee1priMhcCYeHh4QQGMeRxWLB6empbCtVRDg4ONirJ5hXXn1bHjx4Aessq3GYy35bbpunGBERSknAprltqyOEgIjMnxgjpZTNyl1VwHY7ee/nplZrnb8bY/j15+/vpandlW+tblbdeFqreO/4+qsvAHjv8YcYYzDGATBNBREhhEAIHmst3337zb0kslwu7yXOXZmXD9+Shw9fZKoTrW7eAI8evcS4WjH0f+K9x4eIs45x7Oenaa0lhMCTX354Jk/uvviuiwhCDIE+rRARvvz8UwDe/+ATSin4q/cxbMs8XG2V29rH889vJmaxMeKcw1rLRx9/hrTNWWB7Lohdx2o10HXd3IW3e/3/zDrniDGyTmlubK01rLVYuzkmpJwpV2OllHnMOffMEr8vPucV4/gX3ntqrfR9mhtdKWugkVNPhnmBav2n8yullFJKKaWUUkoppZRSSimllFJKKaWUUkoppZRSSiml1PPkb+yZcmgqQH8lAAAAAElFTkSuQmCC"
+  }
+ ]
+}

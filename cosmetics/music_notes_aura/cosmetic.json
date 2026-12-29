@@ -1,0 +1,37 @@
+{
+  "name": {
+    "en_us": "Music notes",
+    "es_es": "Notas musicales",
+    "es_mx": "Notas musicales"
+  },
+  "category": "AURA",
+  "rarity": "LEGENDARY",
+  "tint": {
+    "default": "#FFA9D8",
+    "palette": [
+      "#FFA9D8",
+      "#C9A2FF",
+      "#FFFFFF",
+      "#FFE27A",
+      "#9CC4FF",
+      "#FF9A8A"
+    ],
+    "free": true,
+    "glow": true
+  },
+  "glow": {
+    "colors": [
+      "#FFA9D8"
+    ],
+    "cycle": 4,
+    "emissive": true,
+    "bloom": 0.35,
+    "radius": 1.1,
+    "pulse": 2
+  },
+  "aura": {
+    "outline": 1.6,
+    "outlineStrength": 0.25,
+    "fill": 0.03
+  }
+}
