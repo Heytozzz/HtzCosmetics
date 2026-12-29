@@ -1,7 +1,7 @@
 {
   "format": 1,
-  "manifestVersion": 1798495915,
-  "expiresAt": 1814047915,
+  "manifestVersion": 1798516969,
+  "expiresAt": 1814068969,
   "cosmetics": [
     {
       "id": "adventurer_belt",
@@ -77,6 +77,39 @@
       }
     },
     {
+      "id": "angel_belt",
+      "name": {
+        "en_us": "Golden rope belt",
+        "es_es": "Cord\u00f3n dorado",
+        "es_mx": "Cord\u00f3n dorado"
+      },
+      "category": "WAIST",
+      "rarity": "RARE",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "6c970e2562920cbb9bd772f66a8e9b92200970d8f47d9e2073d6d9cbf407c50e",
+        "size": 9117
+      },
+      "texture": {
+        "sha256": "8c60977c342bc8431b2d1aa14d5cf79d35a81356adfeb4dafda912df135d7014",
+        "size": 489
+      },
+      "tint": {
+        "default": "#FFFFFF",
+        "palette": [
+          "#FFFFFF",
+          "#FFE6A6",
+          "#9CCBF5",
+          "#F7B7D2",
+          "#B79CF0",
+          "#2B2B33"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
       "id": "angel_halo",
       "name": {
         "en_us": "Angel halo",
@@ -86,24 +119,136 @@
       "category": "HEAD",
       "rarity": "EPIC",
       "anchor": "HEAD",
-      "minFormat": 3,
+      "minFormat": 2,
       "model": {
-        "sha256": "9ec605f5cae78e1d1bc669a382ff8eb2a5f7a8728fdba60823e21a7d303ff726",
-        "size": 5375
+        "sha256": "9e54a086c65f7b2e8e80a968d0fed2f335a748e45432e8ee09bf996755aad1c0",
+        "size": 23541
       },
       "texture": {
-        "sha256": "b6ad746b8c38329516e793b3fed6267715d563f7de3d2bac84e3804166fefe40",
-        "size": 494
+        "sha256": "ac2dde51ef8f4bd66a7fb22269d6d293cd2490bdd92ca41d4bc37e2633b213a3",
+        "size": 423
       },
       "glow": {
         "colors": [
-          "#FFD24A"
+          "#FFD45A"
         ],
         "cycle": 4,
         "emissive": true,
-        "bloom": 0.67,
-        "radius": 1,
-        "pulse": 2
+        "bloom": 0.45,
+        "radius": 1.6,
+        "pulse": 3
+      },
+      "tint": {
+        "default": "#FFD45A",
+        "palette": [
+          "#FFD45A",
+          "#FFFFFF",
+          "#8FDCFF",
+          "#FFA6C9",
+          "#C79BFF",
+          "#FF6A5A"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "angel_necklace",
+      "name": {
+        "en_us": "Winged gem necklace",
+        "es_es": "Collar de gema alada",
+        "es_mx": "Collar de gema alada"
+      },
+      "category": "NECKLACE",
+      "rarity": "RARE",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "929eea26b6fa8796e8decab74f21d8b776e0ea7c7c6a5e43588907e1e675aa42",
+        "size": 7471
+      },
+      "texture": {
+        "sha256": "ffcab58f9e9e4ad6320aa720b1750c99fdf73a358a2cfe1527420fc3192ad6bf",
+        "size": 386
+      },
+      "tint": {
+        "default": "#78CCFF",
+        "palette": [
+          "#78CCFF",
+          "#FF6A8C",
+          "#8FE39A",
+          "#C79BFF",
+          "#FFD45A",
+          "#FFFFFF"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "angel_robe",
+      "name": {
+        "en_us": "Celestial robe",
+        "es_es": "T\u00fanica celestial",
+        "es_mx": "T\u00fanica celestial"
+      },
+      "category": "COAT",
+      "rarity": "LEGENDARY",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "7c7ff9e2fb21e065c92a6a239f6695f21fa578df174fc849ed43555cb7920707",
+        "size": 2678
+      },
+      "texture": {
+        "sha256": "61e4ae9354717a5be881eb042f38076eb985a7a19cb0ef646a27c0d9cdffebf0",
+        "size": 1896
+      },
+      "tint": {
+        "default": "#FFFFFF",
+        "palette": [
+          "#FFFFFF",
+          "#FFF0D2",
+          "#BFE0FF",
+          "#F9CFE0",
+          "#D9C8FF",
+          "#3A3A46"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "angel_sandals",
+      "name": {
+        "en_us": "Angel sandals",
+        "es_es": "Sandalias de \u00e1ngel",
+        "es_mx": "Sandalias de \u00e1ngel"
+      },
+      "category": "SHOES",
+      "rarity": "EPIC",
+      "anchor": "RIGHT_LEG",
+      "minFormat": 2,
+      "model": {
+        "sha256": "2d3f133938aad7039f6c7303404fb32ff814368c12c80e031c24bf6a0349de00",
+        "size": 7670
+      },
+      "texture": {
+        "sha256": "a6398fa050a9ecafc56c5490e62c04fc3f21254f5f58f4d4fd787b36c3e8633c",
+        "size": 677
+      },
+      "tint": {
+        "default": "#FFFFFF",
+        "palette": [
+          "#FFFFFF",
+          "#FFE6A6",
+          "#9CCBF5",
+          "#F7B7D2",
+          "#B79CF0",
+          "#2B2B33"
+        ],
+        "free": true,
+        "glow": true
       }
     },
     {
@@ -118,12 +263,12 @@
       "anchor": "BODY",
       "minFormat": 2,
       "model": {
-        "sha256": "9b2e14f8c0cb281630682ecc6d565df629883072b786a27ea8bca80e1dae27e6",
-        "size": 10322
+        "sha256": "b22589f5c8025dc0f0f0fd7cfa77e36fc744e42e85970c949e054e5478e4638d",
+        "size": 24008
       },
       "texture": {
-        "sha256": "c691642e75eebe69a29df7846dfe6a72ee4a7f22d8f59fa99b3c085266ae9f34",
-        "size": 1247
+        "sha256": "c702121612c76e43ceab5b0cf5c64132bcb9a47c17735d7cc3522e9a5cc286ec",
+        "size": 2374
       },
       "tint": {
         "default": "#FFFFFF",
@@ -174,6 +319,120 @@
       }
     },
     {
+      "id": "arcane_circle_aura",
+      "name": {
+        "en_us": "Arcane circle",
+        "es_es": "C\u00edrculo arcano",
+        "es_mx": "C\u00edrculo arcano"
+      },
+      "category": "AURA",
+      "rarity": "LEGENDARY",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "4bbefba41b91c9a6af8ebd43476fba11270d873dc53e95655e8a55bede498be7",
+        "size": 25176
+      },
+      "texture": {
+        "sha256": "c2f555b58fbb2bde5980c54ec2cb39a64a027c0b4ab2e7f11247baf47a7fcd25",
+        "size": 500
+      },
+      "glow": {
+        "colors": [
+          "#A98CFF"
+        ],
+        "cycle": 4,
+        "emissive": true,
+        "bloom": 0.35,
+        "radius": 1.1,
+        "pulse": 4
+      },
+      "aura": {
+        "outline": 1.6,
+        "outlineStrength": 0.25,
+        "fill": 0.03
+      },
+      "tint": {
+        "default": "#A98CFF",
+        "palette": [
+          "#A98CFF",
+          "#8FDCFF",
+          "#FFD45A",
+          "#FFFFFF",
+          "#FF8CC0",
+          "#7FE8A8"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "arcane_hood",
+      "name": {
+        "en_us": "Arcane hood",
+        "es_es": "Capucha arcana",
+        "es_mx": "Capucha arcana"
+      },
+      "category": "HEAD",
+      "rarity": "EPIC",
+      "anchor": "HEAD",
+      "minFormat": 2,
+      "model": {
+        "sha256": "8365c261a69693a1eb8b342cd002466a30d19b6b5dd49effcaf6a6709aa4872d",
+        "size": 9041
+      },
+      "texture": {
+        "sha256": "f40db6f0b9c20602033e31958ffa61fc59090848e6ad5b1e0347d3065f2a57e3",
+        "size": 1322
+      },
+      "tint": {
+        "default": "#5B34B8",
+        "palette": [
+          "#5B34B8",
+          "#2B4FC0",
+          "#8E2440",
+          "#1F7F5A",
+          "#3E3E4C",
+          "#E6E2F4"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "arcane_staff",
+      "name": {
+        "en_us": "Arcane staff",
+        "es_es": "B\u00e1culo arcano",
+        "es_mx": "B\u00e1culo arcano"
+      },
+      "category": "BACK",
+      "rarity": "LEGENDARY",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "6996cccc5105f46aee17dc17ff1ca0f99e72529032a239ef72d1aa1d2243cdab",
+        "size": 17723
+      },
+      "texture": {
+        "sha256": "9fe0fb8bf83f1055b8d6d2679e10447cfda5f5916c19f5a573bc7e0cb476f5ea",
+        "size": 872
+      },
+      "tint": {
+        "default": "#8C5CFF",
+        "palette": [
+          "#8C5CFF",
+          "#4FC8FF",
+          "#FF5C9A",
+          "#5CE08A",
+          "#FFC04A",
+          "#FFFFFF"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
       "id": "archdemon_tail",
       "name": {
         "en_us": "Archdemon tail",
@@ -201,6 +460,105 @@
           "#E8E4E4",
           "#2566C8",
           "#E0559A"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "archmage_hat",
+      "name": {
+        "en_us": "Archmage hat",
+        "es_es": "Sombrero de archimago",
+        "es_mx": "Sombrero de archimago"
+      },
+      "category": "HEAD",
+      "rarity": "LEGENDARY",
+      "anchor": "HEAD",
+      "minFormat": 2,
+      "model": {
+        "sha256": "3bb1691ea7f9e37a7fe3578529998e7321b21bc35444b7e03f30f8b57f5d8e0c",
+        "size": 13023
+      },
+      "texture": {
+        "sha256": "b30f9ce9170f897efaae183a03a556544143157b7c6e616fb937f0415e79873b",
+        "size": 2523
+      },
+      "tint": {
+        "default": "#5B34B8",
+        "palette": [
+          "#5B34B8",
+          "#2B4FC0",
+          "#8E2440",
+          "#1F7F5A",
+          "#3E3E4C",
+          "#E6E2F4"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "archmage_robe",
+      "name": {
+        "en_us": "Archmage robe",
+        "es_es": "T\u00fanica de archimago",
+        "es_mx": "T\u00fanica de archimago"
+      },
+      "category": "COAT",
+      "rarity": "LEGENDARY",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "94e10ef0e614698bdd0cb176388ee50232a6f2c1b5709871798df7838e8c8bf1",
+        "size": 2789
+      },
+      "texture": {
+        "sha256": "f3a9e286723573ebcd88ed7e02a6f137bf27d2a257377ae4483f7c34b16b51f3",
+        "size": 2355
+      },
+      "tint": {
+        "default": "#5B34B8",
+        "palette": [
+          "#5B34B8",
+          "#2B4FC0",
+          "#8E2440",
+          "#1F7F5A",
+          "#3E3E4C",
+          "#E6E2F4"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "astral_amulet",
+      "name": {
+        "en_us": "Astral amulet",
+        "es_es": "Amuleto astral",
+        "es_mx": "Amuleto astral"
+      },
+      "category": "NECKLACE",
+      "rarity": "RARE",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "fae7643b2d3fff7dfd465fb6e9ad627937b89f429e5e3bf0ac055be944cfddd2",
+        "size": 7888
+      },
+      "texture": {
+        "sha256": "3279422313b1e0dc9ac3ba2229cf9253dbdece054cffc01aa14a785b3d98b91e",
+        "size": 528
+      },
+      "tint": {
+        "default": "#7FD8FF",
+        "palette": [
+          "#7FD8FF",
+          "#C79BFF",
+          "#FF8CB4",
+          "#8FE39A",
+          "#FF9A4A",
+          "#FFFFFF"
         ],
         "free": true,
         "glow": true
@@ -430,6 +788,39 @@
       "texture": {
         "sha256": "a418bfaa45174d075c804387cc3088c36dfb091c3912f78822a321f335c0ce27",
         "size": 1776
+      }
+    },
+    {
+      "id": "bottled_soul",
+      "name": {
+        "en_us": "Bottled soul",
+        "es_es": "Alma embotellada",
+        "es_mx": "Alma embotellada"
+      },
+      "category": "NECKLACE",
+      "rarity": "RARE",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "3f6472f8b3865771d5bc781cfc089b0a0174d9b4952c66e54864243579b6a075",
+        "size": 7330
+      },
+      "texture": {
+        "sha256": "4602c5d1002369c425a0acd58bc8f55572ad0c3dde1c7f629492908bdbcaf0bd",
+        "size": 467
+      },
+      "tint": {
+        "default": "#5FE8DC",
+        "palette": [
+          "#5FE8DC",
+          "#7FA8FF",
+          "#B58CFF",
+          "#8CF59A",
+          "#FF7A7A",
+          "#FFFFFF"
+        ],
+        "free": true,
+        "glow": true
       }
     },
     {
@@ -928,6 +1319,105 @@
       }
     },
     {
+      "id": "demon_armor",
+      "name": {
+        "en_us": "Infernal armor",
+        "es_es": "Armadura infernal",
+        "es_mx": "Armadura infernal"
+      },
+      "category": "COAT",
+      "rarity": "LEGENDARY",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "8909027be0fe0e0657fbaf4655352e428937a412f8d5619a5853b089d67f4dc5",
+        "size": 8377
+      },
+      "texture": {
+        "sha256": "3ad55fdfc11c7a0801685a57be36739ae0aba62d1e0e8b3588dcdc7b24ef4627",
+        "size": 2331
+      },
+      "tint": {
+        "default": "#5A4652",
+        "palette": [
+          "#5A4652",
+          "#7E1C28",
+          "#4A4A54",
+          "#52307A",
+          "#D9CDB8",
+          "#23505A"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "demon_boots",
+      "name": {
+        "en_us": "Claw boots",
+        "es_es": "Botas de garras",
+        "es_mx": "Botas de garras"
+      },
+      "category": "SHOES",
+      "rarity": "EPIC",
+      "anchor": "RIGHT_LEG",
+      "minFormat": 2,
+      "model": {
+        "sha256": "cb58cb76dfa2f917f77a3490b43b15a1a5960a377a8a1032e9c7c4fa0cbe423d",
+        "size": 6232
+      },
+      "texture": {
+        "sha256": "1df60eba5d1262aaff1d8d9907cf1ed1334ce6b65d5460d404570201f211dc75",
+        "size": 880
+      },
+      "tint": {
+        "default": "#5A4652",
+        "palette": [
+          "#5A4652",
+          "#7E1C28",
+          "#4A4A54",
+          "#52307A",
+          "#D9CDB8",
+          "#23505A"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "demon_eye_necklace",
+      "name": {
+        "en_us": "Demon eye necklace",
+        "es_es": "Collar del ojo demoniaco",
+        "es_mx": "Collar del ojo demoniaco"
+      },
+      "category": "NECKLACE",
+      "rarity": "RARE",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "f8e91ef9189a50d41d96b5eba20eadf2f4bb7177a894b7980a0a8392ba6259d8",
+        "size": 9526
+      },
+      "texture": {
+        "sha256": "5e0beab776015f32c64fccb81b9b5e4cb624680964f08d9171cbd4dba93604ca",
+        "size": 686
+      },
+      "tint": {
+        "default": "#F03A2E",
+        "palette": [
+          "#F03A2E",
+          "#FFC02E",
+          "#8A3FF0",
+          "#3FC46A",
+          "#3F9FF0",
+          "#F06AB0"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
       "id": "demon_goat_horns",
       "name": {
         "en_us": "Demon goat horns",
@@ -994,6 +1484,39 @@
       }
     },
     {
+      "id": "demon_mask",
+      "name": {
+        "en_us": "Demon mask",
+        "es_es": "M\u00e1scara de demonio",
+        "es_mx": "M\u00e1scara de demonio"
+      },
+      "category": "HEAD",
+      "rarity": "EPIC",
+      "anchor": "HEAD",
+      "minFormat": 2,
+      "model": {
+        "sha256": "300e6201f4178bc5aa5f9a9f52b775ed9ad263f7363df578e523637dac2907a4",
+        "size": 3646
+      },
+      "texture": {
+        "sha256": "0dfd2a390d2ccf6e5b65fbf73d0e97a7d1a59d9378aaf281e9fa0e4670dba014",
+        "size": 729
+      },
+      "tint": {
+        "default": "#D8283A",
+        "palette": [
+          "#D8283A",
+          "#5A4652",
+          "#6A2FC0",
+          "#F2EDE4",
+          "#2F6FD0",
+          "#2E8F5A"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
       "id": "demon_tail",
       "name": {
         "en_us": "Demon tail",
@@ -1025,6 +1548,40 @@
         "free": true,
         "glow": true
       }
+    },
+    {
+      "id": "demon_wings",
+      "name": {
+        "en_us": "Demon wings",
+        "es_es": "Alas de demonio",
+        "es_mx": "Alas de demonio"
+      },
+      "category": "BACK",
+      "rarity": "LEGENDARY",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "328ea7e78ca779e29c4824a538389d353d535a68891227e5ef90cb68955f73d5",
+        "size": 33568
+      },
+      "texture": {
+        "sha256": "0379e6dc0701a1906c75540d005433a0ca30b7132c73472d53fde1530adecff8",
+        "size": 5049
+      },
+      "tint": {
+        "default": "#C4243A",
+        "palette": [
+          "#C4243A",
+          "#6A2FC0",
+          "#5A5A66",
+          "#D9CDB8",
+          "#2F6FD0",
+          "#D8608E"
+        ],
+        "free": true,
+        "glow": true
+      },
+      "hideElytra": true
     },
     {
       "id": "denim_vest",
@@ -1110,6 +1667,39 @@
       "texture": {
         "sha256": "007b946d424c4524f47286c5dc20c72512bf52a3af5c90267d06838c1f329df8",
         "size": 1210
+      }
+    },
+    {
+      "id": "dove_buddy",
+      "name": {
+        "en_us": "Dove of peace",
+        "es_es": "Paloma de la paz",
+        "es_mx": "Paloma de la paz"
+      },
+      "category": "SHOULDER",
+      "rarity": "EPIC",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "572d15245a300ae4075176e03b96ea4376b97a681971154bf0747e8fa298e749",
+        "size": 20234
+      },
+      "texture": {
+        "sha256": "23df48e0d3be5b8e5a618b0ffb999016598cf838091edb61fa340a2b4216d462",
+        "size": 841
+      },
+      "tint": {
+        "default": "#FFFFFF",
+        "palette": [
+          "#FFFFFF",
+          "#FFE9C9",
+          "#BFD8FF",
+          "#F9CFE0",
+          "#8A8FA3",
+          "#3A3A46"
+        ],
+        "free": true,
+        "glow": true
       }
     },
     {
@@ -1276,6 +1866,52 @@
         "glow": true
       },
       "hideElytra": true
+    },
+    {
+      "id": "feather_aura",
+      "name": {
+        "en_us": "Feathers of light",
+        "es_es": "Plumas de luz",
+        "es_mx": "Plumas de luz"
+      },
+      "category": "AURA",
+      "rarity": "LEGENDARY",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "18e261f4a6a48509921ccf21eee8647fa9c1e21dee9e02f1189a8a2217edc127",
+        "size": 37685
+      },
+      "texture": {
+        "sha256": "a911fdb94b68f96eba879d1fd7305842521aae86471661ebd520d40c954c0028",
+        "size": 141
+      },
+      "glow": {
+        "colors": [
+          "#FFF1BF"
+        ],
+        "cycle": 4,
+        "emissive": true,
+        "bloom": 0.35,
+        "radius": 1.2,
+        "pulse": 4
+      },
+      "aura": {
+        "outline": 1.6,
+        "outlineStrength": 0.25,
+        "fill": 0.03
+      },
+      "tint": {
+        "default": "#FFF1BF",
+        "palette": [
+          "#FFF1BF",
+          "#FFFFFF",
+          "#A9DEFF",
+          "#FFC2DC"
+        ],
+        "free": true,
+        "glow": true
+      }
     },
     {
       "id": "fire_cape",
@@ -1538,6 +2174,39 @@
       }
     },
     {
+      "id": "giant_spring_onion",
+      "name": {
+        "en_us": "Giant spring onion",
+        "es_es": "Cebolleta gigante",
+        "es_mx": "Ceboll\u00edn gigante"
+      },
+      "category": "BACK",
+      "rarity": "EPIC",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "6fa78ea67c4ff7338f6fc54033149a815ec7dd8a9139f0b7ce961d53d0fbc3f8",
+        "size": 21499
+      },
+      "texture": {
+        "sha256": "f4c5050301f4ad9a022f733323ac2530921611d7c374d45ae2b69158f093c21d",
+        "size": 1440
+      },
+      "tint": {
+        "default": "#F2D24A",
+        "palette": [
+          "#F2D24A",
+          "#E8504A",
+          "#5B7FE8",
+          "#FFB7D5",
+          "#3FAE6A",
+          "#8A8A98"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
       "id": "giant_sunglasses",
       "name": {
         "en_us": "Giant sunglasses",
@@ -1764,6 +2433,87 @@
       }
     },
     {
+      "id": "hellfire_aura",
+      "name": {
+        "en_us": "Hellfire",
+        "es_es": "Fuego infernal",
+        "es_mx": "Fuego infernal"
+      },
+      "category": "AURA",
+      "rarity": "LEGENDARY",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "a434f2bd9b6507283c2031112ee41fdb56a2bf18c294bc1c8f27e9a9833d1dd3",
+        "size": 93488
+      },
+      "texture": {
+        "sha256": "0a925064c28c345e1c6a3ba34ce5e6a183c0708f1989cc5d5d12ab26a6b11914",
+        "size": 612
+      },
+      "glow": {
+        "colors": [
+          "#FF6A2A"
+        ],
+        "cycle": 4,
+        "emissive": true,
+        "bloom": 0.3,
+        "radius": 1.1,
+        "pulse": 2.5
+      },
+      "aura": {
+        "outline": 1.6,
+        "outlineStrength": 0.25,
+        "fill": 0.03
+      },
+      "tint": {
+        "default": "#FF6A2A",
+        "palette": [
+          "#FF6A2A",
+          "#FF3A4A",
+          "#FFC84A",
+          "#8FDCFF",
+          "#B06AFF",
+          "#FFFFFF"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "hellfire_crown",
+      "name": {
+        "en_us": "Hellfire crown",
+        "es_es": "Corona infernal",
+        "es_mx": "Corona infernal"
+      },
+      "category": "HEAD",
+      "rarity": "LEGENDARY",
+      "anchor": "HEAD",
+      "minFormat": 2,
+      "model": {
+        "sha256": "21df1584c81b8ed91241102843e0489ab6525ab01f245a358e7bd4cb58c1b68f",
+        "size": 25706
+      },
+      "texture": {
+        "sha256": "5bef390093b69d1b01b7750519ee3b0eff14e9d768b41b1678509200cb25e657",
+        "size": 878
+      },
+      "tint": {
+        "default": "#5A4652",
+        "palette": [
+          "#5A4652",
+          "#7E1C28",
+          "#4A4A54",
+          "#52307A",
+          "#D9CDB8",
+          "#23505A"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
       "id": "hero_cape",
       "name": {
         "en_us": "Hero's cape",
@@ -1796,6 +2546,39 @@
         "glow": true
       },
       "hideElytra": true
+    },
+    {
+      "id": "high_boots",
+      "name": {
+        "en_us": "High boots",
+        "es_es": "Botas altas",
+        "es_mx": "Botas altas"
+      },
+      "category": "SHOES",
+      "rarity": "UNCOMMON",
+      "anchor": "RIGHT_LEG",
+      "minFormat": 2,
+      "model": {
+        "sha256": "51a0d351cbf4473917e5a1b16fe96e46da7fb23bea2d28924a0eedb57013adf0",
+        "size": 1238
+      },
+      "texture": {
+        "sha256": "16275951e3fdd785221fd10b6c59e06f50f1abbfc6e4ba17c93258ea7daa6848",
+        "size": 716
+      },
+      "tint": {
+        "default": "#E8504A",
+        "palette": [
+          "#E8504A",
+          "#5B7FE8",
+          "#A06BE0",
+          "#F2B53A",
+          "#3FAE6A",
+          "#8A8A98"
+        ],
+        "free": true,
+        "glow": true
+      }
     },
     {
       "id": "hobby_horse_emote",
@@ -1869,6 +2652,39 @@
       "texture": {
         "sha256": "ca057c06893514be353b84c7eecbac607f018553a0468c261a97cfbf8413bab6",
         "size": 356
+      }
+    },
+    {
+      "id": "imp_buddy",
+      "name": {
+        "en_us": "Little imp",
+        "es_es": "Diablillo",
+        "es_mx": "Diablillo"
+      },
+      "category": "SHOULDER",
+      "rarity": "EPIC",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "476b2e3e194df5fd8ee7d31dd7f176d5b88c3d835f86d25cd840f036ef6106bb",
+        "size": 25296
+      },
+      "texture": {
+        "sha256": "be081a0de3a7d953d480fcc4ff45ef1a8e8a04ed6931f753a7d6086097db2061",
+        "size": 1000
+      },
+      "tint": {
+        "default": "#D8283A",
+        "palette": [
+          "#D8283A",
+          "#7A3FE0",
+          "#4A4A54",
+          "#F27CB0",
+          "#2F8FE0",
+          "#3FA85A"
+        ],
+        "free": true,
+        "glow": true
       }
     },
     {
@@ -2011,6 +2827,72 @@
       "hideElytra": true
     },
     {
+      "id": "knit_vest_shirt",
+      "name": {
+        "en_us": "Shirt with knit vest",
+        "es_es": "Camisa con chaleco de punto",
+        "es_mx": "Camisa con chaleco de punto"
+      },
+      "category": "SHIRT",
+      "rarity": "RARE",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "aa16229d23053cd55e4bed4d1c6d9c3d71449af3962731c1f7bdf4b8df11b11b",
+        "size": 2583
+      },
+      "texture": {
+        "sha256": "386ed241118ddc5940f6d13d2903462c8b7537447fb95cb69ca4cb3a462a0744",
+        "size": 1357
+      },
+      "tint": {
+        "default": "#B0485C",
+        "palette": [
+          "#B0485C",
+          "#4F6FB8",
+          "#3F8A62",
+          "#8A62B8",
+          "#D08A3A",
+          "#6A6A78"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "laced_boots",
+      "name": {
+        "en_us": "Laced boots",
+        "es_es": "Botas con agujetas",
+        "es_mx": "Botas con agujetas"
+      },
+      "category": "SHOES",
+      "rarity": "UNCOMMON",
+      "anchor": "RIGHT_LEG",
+      "minFormat": 2,
+      "model": {
+        "sha256": "b1c42aba74086ca208218acb458f247501ac16fb62e4dbeadc27452d7b7547a0",
+        "size": 1841
+      },
+      "texture": {
+        "sha256": "5dff49a7c05d474cc5a6e4a3e14ed39423f0d9746b8d6b694e86f2a1d25a7cc0",
+        "size": 936
+      },
+      "tint": {
+        "default": "#B0485C",
+        "palette": [
+          "#B0485C",
+          "#4F6FB8",
+          "#3F8A62",
+          "#8A62B8",
+          "#D08A3A",
+          "#6A6A78"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
       "id": "laugh_emote",
       "name": {
         "en_us": "Belly laugh",
@@ -2063,6 +2945,39 @@
         "glow": true
       },
       "hideElytra": true
+    },
+    {
+      "id": "light_stick_belt",
+      "name": {
+        "en_us": "Light stick belt",
+        "es_es": "Cintur\u00f3n con varitas de luz",
+        "es_mx": "Cintur\u00f3n con varitas de luz"
+      },
+      "category": "WAIST",
+      "rarity": "RARE",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "f12208f75bf3c089422546d5ac483e34cbf86358c766d5222b7a07a1864de8da",
+        "size": 12785
+      },
+      "texture": {
+        "sha256": "c211d39a40716f7e37118a51cbabe954bace20b7d5af33566f71a4d378874ce7",
+        "size": 581
+      },
+      "tint": {
+        "default": "#FF8FC4",
+        "palette": [
+          "#FF8FC4",
+          "#A98CFF",
+          "#6FC4FF",
+          "#FF9A6A",
+          "#E8485E",
+          "#7ED8A0"
+        ],
+        "free": true,
+        "glow": true
+      }
     },
     {
       "id": "magic_carpet_emote",
@@ -2169,6 +3084,54 @@
       }
     },
     {
+      "id": "music_notes_aura",
+      "name": {
+        "en_us": "Music notes",
+        "es_es": "Notas musicales",
+        "es_mx": "Notas musicales"
+      },
+      "category": "AURA",
+      "rarity": "LEGENDARY",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "34ae2ba288509a3044806c06fae6a5416a0fa255d5985956bde340b8d2a9768b",
+        "size": 87369
+      },
+      "texture": {
+        "sha256": "86880a9d80e4b5529b8ef63896ec429ff230f5b742b247b3f7b6d9124f5c4ae7",
+        "size": 249
+      },
+      "glow": {
+        "colors": [
+          "#FFA9D8"
+        ],
+        "cycle": 4,
+        "emissive": true,
+        "bloom": 0.35,
+        "radius": 1.1,
+        "pulse": 2
+      },
+      "aura": {
+        "outline": 1.6,
+        "outlineStrength": 0.25,
+        "fill": 0.03
+      },
+      "tint": {
+        "default": "#FFA9D8",
+        "palette": [
+          "#FFA9D8",
+          "#C9A2FF",
+          "#FFFFFF",
+          "#FFE27A",
+          "#9CC4FF",
+          "#FF9A8A"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
       "id": "nine_fox_tails",
       "name": {
         "en_us": "Nine fox tails",
@@ -2262,6 +3225,39 @@
       }
     },
     {
+      "id": "pleated_skirt",
+      "name": {
+        "en_us": "Pleated skirt",
+        "es_es": "Falda plisada",
+        "es_mx": "Falda plisada"
+      },
+      "category": "PANTS",
+      "rarity": "UNCOMMON",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "c311a49c4289b975a0543ec5782bce0f90dd5b5e7583999eb4902582edede961",
+        "size": 1224
+      },
+      "texture": {
+        "sha256": "5553ce48d8e6c536a729adb18b796dd9afe5b42b72e7a04e067cd580eab49c63",
+        "size": 531
+      },
+      "tint": {
+        "default": "#E8504A",
+        "palette": [
+          "#E8504A",
+          "#5B7FE8",
+          "#A06BE0",
+          "#F2B53A",
+          "#3FAE6A",
+          "#8A8A98"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
       "id": "pompom_beanie",
       "name": {
         "en_us": "Pompom beanie",
@@ -2328,6 +3324,39 @@
       }
     },
     {
+      "id": "potion_belt",
+      "name": {
+        "en_us": "Potion belt",
+        "es_es": "Cintur\u00f3n de pociones",
+        "es_mx": "Cintur\u00f3n de pociones"
+      },
+      "category": "WAIST",
+      "rarity": "RARE",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "3bb710cf19a8493edccadc0ac9c8ff3d92ccc359f36f0071cdaad5c02a85e6d6",
+        "size": 12986
+      },
+      "texture": {
+        "sha256": "99c7e6e8635e07e94119cb8653e01073131d72558d1c2745a75bc5d483c6c4d1",
+        "size": 942
+      },
+      "tint": {
+        "default": "#8A5A3C",
+        "palette": [
+          "#8A5A3C",
+          "#5B34B8",
+          "#8E2440",
+          "#2B4FC0",
+          "#1F7F5A",
+          "#3E3E4C"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
       "id": "puffer_jacket",
       "name": {
         "en_us": "Puffer jacket",
@@ -2388,6 +3417,49 @@
           "#F28CB8",
           "#6FA8E8",
           "#7FC26A"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "radiant_halo",
+      "name": {
+        "en_us": "Radiant halo",
+        "es_es": "Aureola radiante",
+        "es_mx": "Aureola radiante"
+      },
+      "category": "HEAD",
+      "rarity": "LEGENDARY",
+      "anchor": "HEAD",
+      "minFormat": 2,
+      "model": {
+        "sha256": "c2b8e794906bef7c05be9032616ec6ffc62028b6394a8a63cf700ee9ce27a11b",
+        "size": 11937
+      },
+      "texture": {
+        "sha256": "0fdc75f41cfd18b2438a855b1ce3ac55b8c5e334a61c497719f6f0ec671107ab",
+        "size": 236
+      },
+      "glow": {
+        "colors": [
+          "#FFD45A"
+        ],
+        "cycle": 4,
+        "emissive": true,
+        "bloom": 0.45,
+        "radius": 1.6,
+        "pulse": 3
+      },
+      "tint": {
+        "default": "#FFD45A",
+        "palette": [
+          "#FFD45A",
+          "#FFFFFF",
+          "#8FDCFF",
+          "#FFA6C9",
+          "#C79BFF",
+          "#FF6A5A"
         ],
         "free": true,
         "glow": true
@@ -2842,6 +3914,39 @@
       }
     },
     {
+      "id": "skull_belt",
+      "name": {
+        "en_us": "Skull belt",
+        "es_es": "Cintur\u00f3n de calavera",
+        "es_mx": "Cintur\u00f3n de calavera"
+      },
+      "category": "WAIST",
+      "rarity": "RARE",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "9beed2332e5fb3aec8040aea354bf7bc21f8ba2b53d6dd14894e37580a20f974",
+        "size": 10750
+      },
+      "texture": {
+        "sha256": "bc3dec9871a9f640c6e58462a6db69721b1c96813ad21564872cf1aa497bb218",
+        "size": 754
+      },
+      "tint": {
+        "default": "#6A4A3A",
+        "palette": [
+          "#6A4A3A",
+          "#5A4652",
+          "#7E1C28",
+          "#52307A",
+          "#D9CDB8",
+          "#23505A"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
       "id": "sleep_emote",
       "name": {
         "en_us": "Nap time",
@@ -2994,6 +4099,252 @@
       }
     },
     {
+      "id": "soul_boots",
+      "name": {
+        "en_us": "Soul reaper boots",
+        "es_es": "Botas de segador",
+        "es_mx": "Botas de segador"
+      },
+      "category": "SHOES",
+      "rarity": "EPIC",
+      "anchor": "RIGHT_LEG",
+      "minFormat": 2,
+      "model": {
+        "sha256": "bad75418e9b6a933a364cf1431ffc12d3bdcadd2ad1725eb4c45ed48ecb28627",
+        "size": 12373
+      },
+      "texture": {
+        "sha256": "1fd73f104aaaed9ec3e7b9aec108e1c5bfd94bf6b3d06cdde208038aeb191b3b",
+        "size": 965
+      },
+      "tint": {
+        "default": "#5FE8DC",
+        "palette": [
+          "#5FE8DC",
+          "#7FA8FF",
+          "#B58CFF",
+          "#8CF59A",
+          "#FF7A7A",
+          "#FFFFFF"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "soul_grasp_aura",
+      "name": {
+        "en_us": "Grasping souls",
+        "es_es": "Almas en pena",
+        "es_mx": "Almas en pena"
+      },
+      "category": "AURA",
+      "rarity": "LEGENDARY",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "8baf222bf862d0434a0797f82ce6d12dc8b83edb781ffaf9ce729fb561b93944",
+        "size": 74802
+      },
+      "texture": {
+        "sha256": "4cf77c93c95f3e9e088ba5f4413465631c16ba1df07f987576acd1d72e9812db",
+        "size": 878
+      },
+      "glow": {
+        "colors": [
+          "#5FE8DC"
+        ],
+        "cycle": 4,
+        "emissive": true,
+        "bloom": 0.3,
+        "radius": 1.1,
+        "pulse": 4
+      },
+      "aura": {
+        "outline": 1.6,
+        "outlineStrength": 0.25,
+        "fill": 0.03
+      },
+      "tint": {
+        "default": "#5FE8DC",
+        "palette": [
+          "#5FE8DC",
+          "#7FA8FF",
+          "#B58CFF",
+          "#8CF59A",
+          "#FF7A7A",
+          "#FFFFFF"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "soul_lantern_belt",
+      "name": {
+        "en_us": "Soul lantern belt",
+        "es_es": "Cintur\u00f3n con farol de almas",
+        "es_mx": "Cintur\u00f3n con farol de almas"
+      },
+      "category": "WAIST",
+      "rarity": "RARE",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "4d8d7f16c1dfedaab58c18faaec6ef715a0c9ac8dad6ca4599c6fbf479dbad46",
+        "size": 16108
+      },
+      "texture": {
+        "sha256": "301451bcd57bbf68e4fb4364d6ea0eb8aaf869c32d30cfbf5d67af8ebde3437e",
+        "size": 972
+      },
+      "tint": {
+        "default": "#5FE8DC",
+        "palette": [
+          "#5FE8DC",
+          "#7FA8FF",
+          "#B58CFF",
+          "#8CF59A",
+          "#FF7A7A",
+          "#FFFFFF"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "soul_reaper_hood",
+      "name": {
+        "en_us": "Soul reaper hood",
+        "es_es": "Capucha de segador",
+        "es_mx": "Capucha de segador"
+      },
+      "category": "HEAD",
+      "rarity": "EPIC",
+      "anchor": "HEAD",
+      "minFormat": 2,
+      "model": {
+        "sha256": "fa70244446faaa93c3afd5b5e194e11527ee549238837adcd03f76cec4a450d4",
+        "size": 18325
+      },
+      "texture": {
+        "sha256": "57c479111f5be1b2966d9a531a6d91fafe35e4bbdc86aafc534e4b4ddaf0ae2b",
+        "size": 1896
+      },
+      "tint": {
+        "default": "#5FE8DC",
+        "palette": [
+          "#5FE8DC",
+          "#7FA8FF",
+          "#B58CFF",
+          "#8CF59A",
+          "#FF7A7A",
+          "#FFFFFF"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "soul_reaper_robe",
+      "name": {
+        "en_us": "Soul reaper robe",
+        "es_es": "T\u00fanica de segador",
+        "es_mx": "T\u00fanica de segador"
+      },
+      "category": "COAT",
+      "rarity": "LEGENDARY",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "85ed6c3b96eac81ddfd283eb91e425d4f2d5218e6c8a7dcce6071bb2627f1eb8",
+        "size": 2823
+      },
+      "texture": {
+        "sha256": "e1b6a894d02b8e527f8ab0f3d4df6107fcbb6e638bfe101e9131133741179bc0",
+        "size": 2781
+      },
+      "tint": {
+        "default": "#5FE8DC",
+        "palette": [
+          "#5FE8DC",
+          "#7FA8FF",
+          "#B58CFF",
+          "#8CF59A",
+          "#FF7A7A",
+          "#FFFFFF"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "soul_scythe",
+      "name": {
+        "en_us": "Soul scythe",
+        "es_es": "Guada\u00f1a de almas",
+        "es_mx": "Guada\u00f1a de almas"
+      },
+      "category": "BACK",
+      "rarity": "LEGENDARY",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "2e2c38340007b15383e684049dec7184117d57d2c7240a0d84216f3af350b9c2",
+        "size": 18669
+      },
+      "texture": {
+        "sha256": "244edc0d329336314f976c111f72adde03757f8b12fc08c4b8f430e67b1091a8",
+        "size": 1301
+      },
+      "tint": {
+        "default": "#5FE8DC",
+        "palette": [
+          "#5FE8DC",
+          "#7FA8FF",
+          "#B58CFF",
+          "#8CF59A",
+          "#FF7A7A",
+          "#FFFFFF"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "soul_skull_buddy",
+      "name": {
+        "en_us": "Burning skull",
+        "es_es": "Calavera en llamas",
+        "es_mx": "Calavera en llamas"
+      },
+      "category": "SHOULDER",
+      "rarity": "EPIC",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "aab98a3936cff6e96189c5711d290ed724ac129a8f8e1f6717a17462a65e1a5b",
+        "size": 35012
+      },
+      "texture": {
+        "sha256": "c5a2e66366d6622f74ba5865e54a30809db8c14e8457e8a57cbbf9d6a295c5a1",
+        "size": 814
+      },
+      "tint": {
+        "default": "#5FE8DC",
+        "palette": [
+          "#5FE8DC",
+          "#7FA8FF",
+          "#B58CFF",
+          "#8CF59A",
+          "#FF7A7A",
+          "#FFFFFF"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
       "id": "spellbook_belt",
       "name": {
         "en_us": "Spellbook belt",
@@ -3130,6 +4481,237 @@
           "#E8783A",
           "#4FB7C9",
           "#A56BEB"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "star_choker",
+      "name": {
+        "en_us": "Star choker",
+        "es_es": "Gargantilla estelar",
+        "es_mx": "Gargantilla estelar"
+      },
+      "category": "NECKLACE",
+      "rarity": "UNCOMMON",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "a7c5f8ee8cd6c8ee75ea14ff633b091739abf8c8f0b603a88dbb16eda905734d",
+        "size": 3202
+      },
+      "texture": {
+        "sha256": "7b5f856eaf901f69d03c7a4fa4d0ef2a6bc48e69dff2e899db6b92b545bcfbdc",
+        "size": 322
+      },
+      "tint": {
+        "default": "#FF8FC4",
+        "palette": [
+          "#FF8FC4",
+          "#A98CFF",
+          "#6FC4FF",
+          "#FF9A6A",
+          "#E8485E",
+          "#7ED8A0"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "star_idol_boots",
+      "name": {
+        "en_us": "Star idol boots",
+        "es_es": "Botines idol estelares",
+        "es_mx": "Botines idol estelares"
+      },
+      "category": "SHOES",
+      "rarity": "RARE",
+      "anchor": "RIGHT_LEG",
+      "minFormat": 2,
+      "model": {
+        "sha256": "817e72589e4bfd57b1fa6e31b774fafbd94ca71159ae02f021074482fe31a513",
+        "size": 3344
+      },
+      "texture": {
+        "sha256": "1863b47725f9cfacc8a8fb0e5f4c7b1c5ef5797574295be811337b8e608a2781",
+        "size": 772
+      },
+      "tint": {
+        "default": "#FF8FC4",
+        "palette": [
+          "#FF8FC4",
+          "#A98CFF",
+          "#6FC4FF",
+          "#FF9A6A",
+          "#E8485E",
+          "#7ED8A0"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "star_idol_jacket",
+      "name": {
+        "en_us": "Star idol jacket",
+        "es_es": "Chaqueta idol estelar",
+        "es_mx": "Chaqueta idol estelar"
+      },
+      "category": "SHIRT",
+      "rarity": "EPIC",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "65b2f726bc642889fd4dd3714795aceda8e2e6bc0e5d0a0ec765d83c7764f34e",
+        "size": 7695
+      },
+      "texture": {
+        "sha256": "1999a15607f52fbb35bbb925b31772ba135d47631a5d7eb808f64e7134c40570",
+        "size": 1613
+      },
+      "tint": {
+        "default": "#FF8FC4",
+        "palette": [
+          "#FF8FC4",
+          "#A98CFF",
+          "#6FC4FF",
+          "#FF9A6A",
+          "#E8485E",
+          "#7ED8A0"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "star_idol_plush",
+      "name": {
+        "en_us": "Star idol plush",
+        "es_es": "Peluche idol",
+        "es_mx": "Peluche idol"
+      },
+      "category": "SHOULDER",
+      "rarity": "EPIC",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "ab8affe21507c02a38ad490608dabb79ff90bb462b6c07448627c9cb7309d06d",
+        "size": 10301
+      },
+      "texture": {
+        "sha256": "45e5b3605bfa24d71fcdaf1be4e8c80cd958cc49ebbacd6d77edb081c3c96945",
+        "size": 966
+      },
+      "tint": {
+        "default": "#B9A0FF",
+        "palette": [
+          "#B9A0FF",
+          "#FFB08F",
+          "#F6E3A8",
+          "#8A5A48",
+          "#F08AB4",
+          "#5C5A78"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "star_idol_skirt",
+      "name": {
+        "en_us": "Star idol skirt",
+        "es_es": "Falda idol estelar",
+        "es_mx": "Falda idol estelar"
+      },
+      "category": "PANTS",
+      "rarity": "RARE",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "fc3ef7468e9f4a50d932ea0c0cdd88a59560eccfbe43d785bb6f8f81fb79bd60",
+        "size": 1526
+      },
+      "texture": {
+        "sha256": "f2e5c20027e1b3f4b35ca010d73481cf4ecd72dc37e80788c9cabf5ca0418936",
+        "size": 708
+      },
+      "tint": {
+        "default": "#FF8FC4",
+        "palette": [
+          "#FF8FC4",
+          "#A98CFF",
+          "#6FC4FF",
+          "#FF9A6A",
+          "#E8485E",
+          "#7ED8A0"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "star_idol_wig",
+      "name": {
+        "en_us": "Star idol wig",
+        "es_es": "Peluca idol estelar",
+        "es_mx": "Peluca idol estelar"
+      },
+      "category": "HEAD",
+      "rarity": "LEGENDARY",
+      "anchor": "HEAD",
+      "minFormat": 2,
+      "model": {
+        "sha256": "694213a1e3c8b589c37dd133c95c3400d859625d21bb643563fb93da780e160b",
+        "size": 21913
+      },
+      "texture": {
+        "sha256": "52a5ba2b03bd469663b75a6809f54acf1138c08028e9736242485f5402b6704c",
+        "size": 1550
+      },
+      "tint": {
+        "default": "#B9A0FF",
+        "palette": [
+          "#B9A0FF",
+          "#FFB08F",
+          "#F6E3A8",
+          "#8A5A48",
+          "#F08AB4",
+          "#5C5A78"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "star_microphone",
+      "name": {
+        "en_us": "Star microphone",
+        "es_es": "Micr\u00f3fono estelar",
+        "es_mx": "Micr\u00f3fono estelar"
+      },
+      "category": "BACK",
+      "rarity": "EPIC",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "ecd0fd68b8aaa8caa496c75c2a841271ded3c9987aae24e5b4158285ac9b2f05",
+        "size": 9396
+      },
+      "texture": {
+        "sha256": "560f58e9843cead109b102d13dc99f7103c85737b42ea7438d275868f5db600e",
+        "size": 1109
+      },
+      "tint": {
+        "default": "#FF8FC4",
+        "palette": [
+          "#FF8FC4",
+          "#A98CFF",
+          "#6FC4FF",
+          "#FF9A6A",
+          "#E8485E",
+          "#7ED8A0"
         ],
         "free": true,
         "glow": true
@@ -3316,6 +4898,72 @@
           "#4F9BE0",
           "#F2B52E",
           "#7BC86C"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "tartan_skirt",
+      "name": {
+        "en_us": "Tartan skirt",
+        "es_es": "Falda de cuadros",
+        "es_mx": "Falda de cuadros"
+      },
+      "category": "PANTS",
+      "rarity": "RARE",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "56457775907c7f36d5592a289034d991116f02088e6e45bcd19f626b2d4be370",
+        "size": 1212
+      },
+      "texture": {
+        "sha256": "70d93447c9a3351c7562d6f3138ea21d8d99343b6fa51a598fa1da55516b8930",
+        "size": 827
+      },
+      "tint": {
+        "default": "#B0485C",
+        "palette": [
+          "#B0485C",
+          "#4F6FB8",
+          "#3F8A62",
+          "#8A62B8",
+          "#D08A3A",
+          "#6A6A78"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "tie_blouse",
+      "name": {
+        "en_us": "Blouse with tie",
+        "es_es": "Blusa con corbata",
+        "es_mx": "Blusa con corbata"
+      },
+      "category": "SHIRT",
+      "rarity": "RARE",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "233b98cf129ec9a66ce0aa845d9fecbc4eaac009e085285300201d5b36e241b4",
+        "size": 4354
+      },
+      "texture": {
+        "sha256": "da8db3ae914d316272717520d8372885f034af5ecb48914749eb61646d0e15ac",
+        "size": 1227
+      },
+      "tint": {
+        "default": "#E8504A",
+        "palette": [
+          "#E8504A",
+          "#5B7FE8",
+          "#A06BE0",
+          "#F2B53A",
+          "#3FAE6A",
+          "#8A8A98"
         ],
         "free": true,
         "glow": true
@@ -3568,6 +5216,72 @@
           "#FFD75E",
           "#B08CFF",
           "#3A3A46"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "wise_owl_buddy",
+      "name": {
+        "en_us": "Wise owl",
+        "es_es": "B\u00faho sabio",
+        "es_mx": "B\u00faho sabio"
+      },
+      "category": "SHOULDER",
+      "rarity": "EPIC",
+      "anchor": "BODY",
+      "minFormat": 2,
+      "model": {
+        "sha256": "d91596b0473fd73020c65c131c79155530167c293e8e3a50ee261bb746e7d6c6",
+        "size": 20881
+      },
+      "texture": {
+        "sha256": "ce63396dac279b4df3212eae78080a67725e7a64e3d6757b061fbd0e4a9fc1a1",
+        "size": 1078
+      },
+      "tint": {
+        "default": "#9A6B45",
+        "palette": [
+          "#9A6B45",
+          "#E8E4EC",
+          "#6A6A78",
+          "#C98A4A",
+          "#6B5AA8",
+          "#4A7FA8"
+        ],
+        "free": true,
+        "glow": true
+      }
+    },
+    {
+      "id": "wizard_boots",
+      "name": {
+        "en_us": "Wizard boots",
+        "es_es": "Botas de mago",
+        "es_mx": "Botas de mago"
+      },
+      "category": "SHOES",
+      "rarity": "EPIC",
+      "anchor": "RIGHT_LEG",
+      "minFormat": 2,
+      "model": {
+        "sha256": "0c49313dc2d7333116655278dd28025c9ddcb3e3b206c9f8bf40c76c6c008439",
+        "size": 7601
+      },
+      "texture": {
+        "sha256": "9478e45e154ce94f9d5fe5279bb21422a24be2a4035f4458b9c4fa1ed395ee27",
+        "size": 1061
+      },
+      "tint": {
+        "default": "#5B34B8",
+        "palette": [
+          "#5B34B8",
+          "#2B4FC0",
+          "#8E2440",
+          "#1F7F5A",
+          "#3E3E4C",
+          "#E6E2F4"
         ],
         "free": true,
         "glow": true
