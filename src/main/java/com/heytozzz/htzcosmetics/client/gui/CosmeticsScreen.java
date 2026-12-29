@@ -11,12 +11,14 @@ import com.heytozzz.htzcosmetics.core.config.ArmorPieces;
 import com.heytozzz.htzcosmetics.core.config.ClientConfig;
 import com.heytozzz.htzcosmetics.core.config.HideChoice;
 import com.heytozzz.htzcosmetics.core.config.Outfit;
+import com.heytozzz.htzcosmetics.core.config.SetPlan;
 import com.heytozzz.htzcosmetics.core.net.EquippedEntry;
 import com.heytozzz.htzcosmetics.client.render.BakedCosmetic;
 import com.heytozzz.htzcosmetics.client.render.CosmeticRenderUtil;
 import com.heytozzz.htzcosmetics.core.Limits;
 import com.heytozzz.htzcosmetics.core.manifest.Category;
 import com.heytozzz.htzcosmetics.core.manifest.CosmeticDefinition;
+import com.heytozzz.htzcosmetics.core.manifest.CosmeticSet;
 import com.heytozzz.htzcosmetics.core.manifest.Rarity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -34,7 +36,7 @@ import java.util.Locale;
  * Wardrobe screen: categories on the left, search / rarity / sort on top, cosmetic cards with live 3D thumbnails in
  * the middle, and a rotatable player preview on the right with an "Equipped" window.
  *
- * <p>The cards are one long list: the favourites, then every category. The list on the left marks the group being
+ * <p>The cards are one long list: the favourites, the sets, then every category. The list on the left marks the group being
  * looked at, and clicking one there scrolls to it. Pointing at a card tries the cosmetic on in the preview.
  *
  * <p>Everything except the search box is drawn and hit-tested here (see {@link #regions}), so the version-specific
@@ -83,28 +85,37 @@ public final class CosmeticsScreen extends Screen {
     private record ListView(Shelf shelf, Rarity rarity, Sort sort, String query, int scroll) {
     }
 
-    /** What a group of cards holds: a category, or the favourites ({@code category} null). */
-    private record Shelf(Category category) {
-        static final Shelf FAVORITES = new Shelf(null);
+    /** What a group of cards holds: a category or ({@code category} null) the sets or the favourites. */
+    private record Shelf(Category category, boolean sets) {
+        static final Shelf FAVORITES = new Shelf(null, false);
+        static final Shelf SETS = new Shelf(null, true);
+
+        Shelf(Category category) {
+            this(category, false);
+        }
 
         String key() {
-            return category == null ? "FAVORITES" : category.name();
+            return sets ? "SETS" : category == null ? "FAVORITES" : category.name();
         }
 
         Component title() {
-            return category == null ? Component.translatable("htzcosmetics.category.favorites") : categoryName(category);
+            return sets ? Component.translatable("htzcosmetics.category.sets")
+                : category == null ? Component.translatable("htzcosmetics.category.favorites") : categoryName(category);
         }
 
         String[] icon() {
-            return category == null ? Icons.STAR : Icons.of(category);
+            return sets ? Icons.HANGER : category == null ? Icons.STAR : Icons.of(category);
         }
     }
 
     /** The cards of one shelf; {@code y} and {@code height} (title included) are in the scrolled content. */
-    private record Group(Shelf shelf, List<CosmeticDefinition> items, int y, int height) {
+    private record Group(Shelf shelf, List<CosmeticDefinition> items, List<CosmeticSet> sets, int y, int height) {
+        int size() {
+            return items.size() + sets.size();
+        }
     }
 
-    /** Worn cosmetics a random outfit leaves alone (until the game closes). */
+    /** Worn cosmetics that random outfits and sets leave alone (until the game closes). */
     private static final java.util.Set<String> LOCKED = new java.util.HashSet<>();
 
     private static ListView lastView = new ListView(null, null, Sort.NAME_ASC, "", 0);
@@ -183,6 +194,14 @@ public final class CosmeticsScreen extends Screen {
     private boolean emotePointedAt;
     /** Cosmetic being pointed at in the list: the preview tries it on. */
     private CosmeticDefinition tryOn;
+    /** Set being pointed at in the list: the preview tries it on. */
+    private CosmeticSet tryOnSet;
+    /** Id of the set the banner under the list is about, or null. */
+    private String offeredSet;
+    /** Sets whose banner was closed: not suggested again until the wardrobe is opened again. */
+    private final java.util.Set<String> declinedSets = new java.util.HashSet<>();
+    // The banner's place in this frame (height 0 = none).
+    private int bannerY, bannerH;
     /** New cosmetics shown since the wardrobe was opened: they keep their tag until it closes. */
     private final java.util.Set<String> shownNew = new java.util.HashSet<>();
     private long highlightUntil;
@@ -313,16 +332,62 @@ public final class CosmeticsScreen extends Screen {
             if (Presets.isFavoriteCosmetic(def.id())) favorites.add(def);
             byCategory.computeIfAbsent(def.category(), c -> new ArrayList<>()).add(def);
         }
-        java.util.Map<Shelf, List<CosmeticDefinition>> byShelf = new java.util.LinkedHashMap<>();
-        if (!favorites.isEmpty()) byShelf.put(Shelf.FAVORITES, favorites);
-        byCategory.forEach((c, items) -> byShelf.put(new Shelf(c), items));
         List<Group> out = new ArrayList<>();
         int y = 0;
-        for (var entry : byShelf.entrySet()) {
-            int lines = (entry.getValue().size() + cols - 1) / cols;
-            int h = GROUP_TITLE + lines * (cardH + GAP) + GAP;
-            out.add(new Group(entry.getKey(), entry.getValue(), y, h));
+        List<CosmeticSet> sets = listedSets();
+        if (!favorites.isEmpty()) {
+            out.add(cardGroup(Shelf.FAVORITES, favorites, y));
+            y += out.get(0).height();
+        }
+        if (!sets.isEmpty()) {
+            int perLine = setsPerLine();
+            int h = GROUP_TITLE + (sets.size() + perLine - 1) / perLine * (cardH + GAP) + GAP;
+            out.add(new Group(Shelf.SETS, List.of(), sets, y, h));
             y += h;
+        }
+        for (var entry : byCategory.entrySet()) {
+            Group group = cardGroup(new Shelf(entry.getKey()), entry.getValue(), y);
+            out.add(group);
+            y += group.height();
+        }
+        return out;
+    }
+
+    private Group cardGroup(Shelf in, List<CosmeticDefinition> items, int y) {
+        int lines = (items.size() + cols - 1) / cols;
+        return new Group(in, items, List.of(), y, GROUP_TITLE + lines * (cardH + GAP) + GAP);
+    }
+
+    /** A set's card is two cards wide: the player wearing it, and its pieces. */
+    private int setsPerLine() {
+        return Math.max(1, cols / 2);
+    }
+
+    private int setCardW() {
+        int perLine = setsPerLine();
+        return (cols * (cardW + GAP) - perLine * GAP) / perLine;
+    }
+
+    /** The sets with at least two published pieces, by the search (the set's name or a piece's) and the rarity. */
+    private List<CosmeticSet> listedSets() {
+        List<CosmeticSet> out = new ArrayList<>();
+        for (CosmeticSet set : CosmeticLibrary.get().sets()) {
+            List<CosmeticDefinition> pieces = pieces(set);
+            if (pieces.stream().map(CosmeticDefinition::category).distinct().count() < 2) continue;
+            if (rarity != null && pieces.stream().noneMatch(d -> d.rarity() == rarity)) continue;
+            if (!query.isEmpty() && !set.displayName(lang()).toLowerCase(Locale.ROOT).contains(query)
+                && pieces.stream().noneMatch(d -> d.displayName(lang()).toLowerCase(Locale.ROOT).contains(query))) continue;
+            out.add(set);
+        }
+        return out;
+    }
+
+    /** The published pieces of a set. */
+    private static List<CosmeticDefinition> pieces(CosmeticSet set) {
+        List<CosmeticDefinition> out = new ArrayList<>();
+        for (String id : set.pieces()) {
+            CosmeticDefinition def = CosmeticLibrary.get().definition(id);
+            if (def != null && !def.category().isEmote()) out.add(def);
         }
         return out;
     }
@@ -564,9 +629,10 @@ public final class CosmeticsScreen extends Screen {
         panel(g, leftX, bodyY, leftW, bodyBottom - bodyY);
         int y = bodyY + 4;
         // Rows shrink a little on small screens so every category fits above "Options".
-        int rows = Category.values().length + 1;
+        int rows = Category.values().length + 2;
         categoryStep = Math.max(11, Math.min(17, (bodyBottom - 44 - y) / rows));
         y = shelfRow(g, Shelf.FAVORITES, y, mx, my);
+        y = shelfRow(g, Shelf.SETS, y, mx, my);
         for (Category c : Category.values()) y = shelfRow(g, new Shelf(c), y, mx, my);
 
         // Card size: small, medium, large.
@@ -604,7 +670,7 @@ public final class CosmeticsScreen extends Screen {
         int color = on ? TEXT : group != null ? TEXT_DIM : TEXT_FAINT;
         Icons.draw(g, row.icon(), leftX + 6, y + (h - Icons.SIZE) / 2, on ? ACCENT : color);
         g.drawString(font, row.title(), leftX + 18, textY, color, false);
-        String n = Integer.toString(group == null ? 0 : group.items().size());
+        String n = Integer.toString(group == null ? 0 : group.size());
         g.drawString(font, n, leftX + leftW - 4 - font.width(n), textY, TEXT_FAINT, false);
         if (group != null) {
             if (row.category() != null && group.items().stream().anyMatch(d -> isNew(d.id()))) {
@@ -645,31 +711,42 @@ public final class CosmeticsScreen extends Screen {
         // Only the cards inside the grid are drawn and clickable; the rest is reached by scrolling.
         List<ThumbnailsRenderState.Thumb> thumbs = new ArrayList<>();
         List<ThumbnailsRenderState.PlayerThumb> players = new ArrayList<>();
+        List<OutfitsRenderState.Thumb> outfits = new ArrayList<>();
         float seconds = (System.currentTimeMillis() % 3_600_000L) / 1000.0F;
         int top = bodyY + 1;
         int bottom = bodyBottom - 1;
         int firstRegion = regions.size();
+        placeBanner(bottom);
+        int listMy = bannerH > 0 && my >= bannerY ? -1 : my; // the cards under the banner are not pointed at
         g.enableScissor(gridX + 1, top, gridX + gridW - 1, bottom);
         emotePointedAt = false;
         tryOn = null;
+        tryOnSet = null;
         for (Group group : groups) {
             int groupY = top + group.y() - Math.round(scroll);
             if (groupY + group.height() < top || groupY > bottom) continue;
             drawGroupTitle(g, group, groupY);
+            for (int i = 0; i < group.sets().size(); i++) {
+                int w = setCardW();
+                int x = gridX + GAP + (i % setsPerLine()) * (w + GAP);
+                int y = groupY + GROUP_TITLE + (i / setsPerLine()) * (cardH + GAP);
+                if (y + cardH < top || y > bottom) continue;
+                drawSetCard(g, group.sets().get(i), x, y, w, mx, listMy, thumbs, outfits, seconds);
+            }
             for (int i = 0; i < group.items().size(); i++) {
                 int x = gridX + GAP + (i % cols) * (cardW + GAP);
                 int y = groupY + GROUP_TITLE + (i / cols) * (cardH + GAP);
                 if (y + cardH < top || y > bottom) continue;
                 CosmeticDefinition def = group.items().get(i);
                 if (y >= top && y + cardH <= bottom && NewCosmetics.isNew(def.id())) shownNew.add(def.id());
-                if (def.category().isEmote()) drawEmoteCard(g, def, x, y, mx, my, players, seconds);
-                else drawCard(g, def, x, y, mx, my, thumbs, seconds);
-                drawStar(g, def, group.shelf(), x, y, mx, my);
-                drawHideButton(g, def, x, y, mx, my);
+                if (def.category().isEmote()) drawEmoteCard(g, def, x, y, mx, listMy, players, seconds);
+                else drawCard(g, def, x, y, mx, listMy, thumbs, seconds);
+                drawStar(g, def, group.shelf(), x, y, mx, listMy);
+                drawHideButton(g, def, x, y, mx, listMy);
             }
         }
-        if (!thumbs.isEmpty() || !players.isEmpty()) {
-            g.guiRenderState.submitPicturesInPictureState(ThumbnailsRenderState.of(thumbs, players, seconds, gridX + 1, top,
+        if (!thumbs.isEmpty() || !players.isEmpty() || !outfits.isEmpty()) {
+            g.guiRenderState.submitPicturesInPictureState(ThumbnailsRenderState.of(thumbs, players, outfits, seconds, gridX + 1, top,
                 gridX + gridW - 1, bottom, g.scissorStack.peek()));
         }
         g.disableScissor();
@@ -695,13 +772,252 @@ public final class CosmeticsScreen extends Screen {
             g.fill(trackX, barY, trackX + SCROLLBAR_W, barY + barH, CHIP);
             g.fill(trackX, barThumbY, trackX + SCROLLBAR_W, barThumbY + barThumbH, hover ? TEXT_DIM : TEXT_FAINT);
         }
+        if (bannerH > 0) drawBanner(g, mx, my);
+    }
+
+    // ------------------------------------------------------------------ sets of cosmetics
+
+    /**
+     * A set: the player wearing it, how much of it is worn, all its pieces and the button to put it on. A click on a
+     * piece puts on (or takes off) only that one; anywhere else, the whole set.
+     */
+    private void drawSetCard(GuiGraphics g, CosmeticSet set, int x, int y, int w, int mx, int my,
+                             List<ThumbnailsRenderState.Thumb> thumbs, List<OutfitsRenderState.Thumb> outfits, float seconds) {
+        List<CosmeticDefinition> pieces = pieces(set);
+        SetPlan plan = OwnCosmetics.plan(set, LOCKED);
+        boolean complete = plan.complete();
+        boolean hover = mx >= x && mx < x + w && my >= y && my < y + cardH;
+        Rarity best = Rarity.COMMON;
+        for (CosmeticDefinition def : pieces) if (def.rarity().compareTo(best) > 0) best = def.rarity();
+        int color = rarityColor(best);
+        int figureW = Math.min(cardW, w * 45 / 100);
+        g.fill(x, y, x + w, y + cardH, hover ? CARD_HOVER : CARD);
+        g.fillGradient(x + 1, y + 1, x + figureW, y + cardH - 1, THUMB_BG, mix(THUMB_BG, color, 0.3F));
+        g.fill(x, y + cardH - 1, x + w, y + cardH, color);
+        if (complete) GuiCompat.outline(g, x, y, w, cardH, WORN);
+        if (hover) tryOnSet = set;
+        if (skin != null) {
+            List<CosmeticRenderUtil.Worn> worn = new ArrayList<>();
+            java.util.EnumSet<Category> used = java.util.EnumSet.noneOf(Category.class);
+            for (CosmeticDefinition def : pieces) {
+                BakedCosmetic baked = CosmeticLibrary.get().baked(def.id());
+                if (baked != null && used.add(def.category())) worn.add(new CosmeticRenderUtil.Worn(baked, null, null, 0));
+            }
+            var playerSkin = skin.get();
+            float yawDegrees = hover ? seconds * 60 % 360 : 25 + (float) Math.sin(seconds * 0.8) * 20;
+            outfits.add(new OutfitsRenderState.Thumb(playerSkin.slim() ? slimModel : wideModel, playerSkin.texture(), worn,
+                x + figureW / 2, y + cardH / 2, figureSize(worn, figureW, cardH - 6), yawDegrees));
+        }
+
+        int tx = x + figureW + 4;
+        int tw = x + w - 4 - tx;
+        marquee(g, font, set.displayName(lang()), tx, y + 4, tw, complete ? WORN : TEXT);
+        regions.add(new Region(x, y, w, cardH, () -> wearSet(set, false), "set:" + set.id()));
+        int iconsY = y + 15;
+        if (!smallCards()) {
+            marquee(g, font, Component.translatable("htzcosmetics.set.progress", plan.worn().size(), plan.size()).getString(),
+                tx, y + 14, tw, TEXT_FAINT);
+            iconsY = y + 25;
+        }
+
+        // The button; what it does is also what a click on the card does.
+        int by = y + cardH - 16;
+        Component label = Component.translatable(complete ? "htzcosmetics.set.take_off" : "htzcosmetics.set.wear");
+        boolean onButton = hover && mx >= tx && mx < tx + tw && my >= by && my < by + 13;
+        g.fill(tx, by, tx + tw, by + 13, onButton ? CHIP_ON : CHIP);
+        marqueeCentered(g, font, label.getString(), tx + tw / 2, by + 3, tw - 4, complete ? 0xFFF08A8A : ACCENT);
+
+        // Every piece, as big as fits.
+        int room = by - 2 - iconsY;
+        int size = 0;
+        int perLine = 1;
+        for (int line = 1; line <= pieces.size(); line++) {
+            int s = Math.min((tw + 1) / line, (room + 1) / ((pieces.size() + line - 1) / line)) - 1;
+            if (s > size) {
+                size = s;
+                perLine = line;
+            }
+        }
+        size = Math.min(size, 26);
+        if (size < 6) return;
+        CosmeticDefinition pointed = null;
+        for (int i = 0; i < pieces.size(); i++) {
+            CosmeticDefinition def = pieces.get(i);
+            int px = tx + i % perLine * (size + 1);
+            int py = iconsY + i / perLine * (size + 1);
+            boolean worn = OwnCosmetics.isEquipped(def.id());
+            boolean over = mx >= px && mx < px + size && my >= py && my < py + size;
+            g.fill(px, py, px + size, py + size, over ? CHIP_ON : THUMB_BG);
+            if (worn) GuiCompat.outline(g, px, py, size, size, WORN);
+            BakedCosmetic baked = CosmeticLibrary.get().baked(def.id());
+            if (baked != null) {
+                thumbs.add(new ThumbnailsRenderState.Thumb(baked, worn ? OwnCosmetics.color(def.id()) : null, px + size / 2,
+                    py + size / 2, def.category() == Category.AURA ? size * 3 / 4 : size + 2, over ? seconds * 90 % 360 : 30));
+            }
+            regions.add(new Region(px, py, size, size, () -> {
+                if (OwnCosmetics.isEquipped(def.id())) OwnCosmetics.unequip(def.id());
+                else OwnCosmetics.equip(def);
+            }, "set:" + set.id() + ":" + def.id()));
+            if (over) pointed = def;
+        }
+        if (pointed != null) {
+            tryOnSet = null;
+            tryOn = pointed;
+            List<Component> lines = new ArrayList<>();
+            lines.add(Component.literal(pointed.displayName(lang())));
+            lines.add(categoryName(pointed.category()));
+            for (SetPlan.Blocked b : plan.blocked()) {
+                if (b.piece().equals(pointed)) {
+                    lines.add(Component.translatable("htzcosmetics.set.blocked_by", b.by().displayName(lang())));
+                }
+            }
+            g.setComponentTooltipForNextFrame(font, lines, mx, my);
+        }
+    }
+
+    /**
+     * How big the player of a set card is drawn: smaller with wide wings or something floating high above the head, so
+     * that the whole set stays inside its card. Sizes in model pixels, as {@link OutfitsRenderer} frames the player.
+     */
+    private static int figureSize(List<CosmeticRenderUtil.Worn> worn, int width, int height) {
+        float wide = 22;
+        float up = 17;
+        for (CosmeticRenderUtil.Worn w : worn) {
+            BakedCosmetic c = w.cosmetic();
+            // A third more: that size leaves out how the wings are turned.
+            if (c.definition().category() == Category.BACK) wide = Math.max(wide, (Math.abs(c.center()[0]) * 2 + c.size()) * 1.33F);
+            if (c.definition().category() == Category.HEAD) up = Math.max(up, 4 - c.center()[1]);
+        }
+        float fit = Math.min(height * Math.min(1, 17 / up), width * OutfitsRenderer.SHOWN / wide);
+        return Math.round(Math.max(fit, height * 0.55F));
+    }
+
+    /**
+     * Puts on what is left of a set, or takes a complete one off (its locked pieces stay). When something locked is in
+     * the way it stays too, and the banner says so and offers to replace it.
+     */
+    private void wearSet(CosmeticSet set, boolean replaceLocked) {
+        SetPlan plan = OwnCosmetics.plan(set, LOCKED);
+        String name = set.displayName(lang());
+        if (plan.complete()) {
+            List<String> ids = new ArrayList<>();
+            for (CosmeticDefinition def : plan.worn()) if (!LOCKED.contains(def.id())) ids.add(def.id());
+            OwnCosmetics.unequip(ids);
+            offeredSet = null;
+            showNotice(Component.translatable("htzcosmetics.set.taken_off", name));
+            return;
+        }
+        OwnCosmetics.wear(plan, replaceLocked);
+        if (replaceLocked) for (SetPlan.Blocked b : plan.blocked()) LOCKED.remove(b.by().id());
+        boolean kept = !replaceLocked && !plan.blocked().isEmpty();
+        offeredSet = kept ? set.id() : null;
+        showNotice(Component.translatable("htzcosmetics.set.worn", name));
+    }
+
+    /** After putting on a cosmetic by hand: offers the rest of its set. */
+    private void offerSet(CosmeticDefinition def) {
+        if (!ClientState.config().suggestSets) return;
+        CosmeticSet set = OwnCosmetics.suggestSet(def.id(), LOCKED);
+        offeredSet = set == null || declinedSets.contains(set.id()) ? null : set.id();
+    }
+
+    private CosmeticSet offered() {
+        for (CosmeticSet set : CosmeticLibrary.get().sets()) if (set.id().equals(offeredSet)) return set;
+        return null;
+    }
+
+    private record BannerButton(Component label, int color, Runnable action, String key) {
+    }
+
+    private List<BannerButton> bannerButtons(CosmeticSet set, SetPlan plan) {
+        List<BannerButton> out = new ArrayList<>();
+        int missing = plan.missing().size();
+        int blocked = plan.blocked().size();
+        if (missing > 0) {
+            out.add(new BannerButton(Component.translatable("htzcosmetics.set.wear_rest", missing), WORN,
+                () -> wearSet(set, false), "banner:wear"));
+        }
+        if (blocked > 0) {
+            out.add(new BannerButton(Component.translatable("htzcosmetics.set.replace_locked", blocked), 0xFFF0B070,
+                () -> wearSet(set, true), "banner:replace"));
+        }
+        return out;
+    }
+
+    /** Works out the banner's place, or closes it when there is nothing left to offer. */
+    private void placeBanner(int bottom) {
+        bannerH = 0;
+        CosmeticSet set = offered();
+        SetPlan plan = set == null ? null : OwnCosmetics.plan(set, LOCKED);
+        if (plan == null || plan.worn().isEmpty() && !plan.missing().isEmpty() || plan.missing().isEmpty() && plan.blocked().isEmpty()) {
+            offeredSet = null;
+            return;
+        }
+        int lines = 1;
+        int x = 0;
+        for (BannerButton b : bannerButtons(set, plan)) {
+            int w = font.width(b.label()) + 14;
+            if (x > 0 && x + w > gridW - 20) {
+                lines++;
+                x = 0;
+            }
+            x += w;
+        }
+        bannerH = 6 + (plan.blocked().isEmpty() ? 12 : 23) + lines * 17;
+        bannerY = bottom - bannerH;
+    }
+
+    /** Over the end of the list: the set the last cosmetic belongs to, what is locked, and the buttons. */
+    private void drawBanner(GuiGraphics g, int mx, int my) {
+        CosmeticSet set = offered();
+        if (set == null) return;
+        SetPlan plan = OwnCosmetics.plan(set, LOCKED);
+        g.nextStratum(); // over the 3D thumbnails
+        int x = gridX + 1;
+        int right = gridX + gridW - 1;
+        g.fill(x, bannerY, right, bannerY + bannerH, 0xF81C1F27);
+        g.fill(x, bannerY, right, bannerY + 1, ACCENT);
+        regions.add(new Region(x, bannerY, right - x, bannerH, () -> { }, "banner"));
+        Icons.draw(g, Icons.HANGER, x + 6, bannerY + 5, ACCENT);
+        String name = set.displayName(lang());
+        Component title = plan.missing().isEmpty() ? Component.translatable("htzcosmetics.set.kept", name)
+            : Component.translatable("htzcosmetics.set.offer", name, plan.worn().size(), plan.size());
+        marquee(g, font, title.getString(), x + 19, bannerY + 6, right - x - 36, TEXT);
+        int cx = right - 15;
+        boolean closeHover = mx >= cx && mx < cx + 13 && my >= bannerY + 2 && my < bannerY + 16;
+        g.drawString(font, "×", cx + 4, bannerY + 6, closeHover ? TEXT : TEXT_DIM, false);
+        regions.add(new Region(cx, bannerY + 2, 13, 14, () -> {
+            declinedSets.add(set.id());
+            offeredSet = null;
+        }, "banner:close"));
+        int y = bannerY + 18;
+        if (!plan.blocked().isEmpty()) {
+            StringBuilder names = new StringBuilder();
+            for (SetPlan.Blocked b : plan.blocked()) {
+                names.append(names.isEmpty() ? "" : ", ").append(b.by().displayName(lang()));
+            }
+            Icons.draw(g, Icons.LOCK, x + 6, y, 0xFFF0B070);
+            marquee(g, font, Component.translatable("htzcosmetics.set.locked", names.toString()).getString(), x + 19, y + 1,
+                right - x - 24, 0xFFF0B070);
+            y += 11;
+        }
+        y += 1;
+        int bx = x + 6;
+        for (BannerButton b : bannerButtons(set, plan)) {
+            int w = font.width(b.label()) + 10;
+            if (bx > x + 6 && bx + w + 4 > x + 6 + gridW - 20) {
+                bx = x + 6;
+                y += 17;
+            }
+            bx += chip(g, bx, y, b.label(), b.color(), false, mx, my, b.action(), b.key()) + 4;
+        }
     }
 
     /** A group's title: its name, how many cards it has, and a line up to the edge. */
     private void drawGroupTitle(GuiGraphics g, Group group, int y) {
         boolean on = group.shelf().equals(shelf);
         Component name = group.shelf().title();
-        String count = Integer.toString(group.items().size());
+        String count = Integer.toString(group.size());
         int x = gridX + GAP;
         int right = scrollBarX() - 2;
         g.fill(x, y + 3, x + 2, y + 13, on ? ACCENT : PANEL_EDGE);
@@ -771,7 +1087,10 @@ public final class CosmeticsScreen extends Screen {
         }
         regions.add(new Region(x, y, cardW, cardH, () -> {
             if (OwnCosmetics.isEquipped(def.id())) OwnCosmetics.unequip(def.id());
-            else OwnCosmetics.equip(def);
+            else {
+                OwnCosmetics.equip(def);
+                offerSet(def);
+            }
         }, "card:" + def.id()));
         if (worn && def.tint() != null) {
             // Colour square in the thumbnail's bottom-right corner: opens the colour window (added last: on top).
@@ -1022,6 +1341,12 @@ public final class CosmeticsScreen extends Screen {
             java.util.EnumSet<Category> used = java.util.EnumSet.noneOf(Category.class);
             BakedCosmetic trying = tryOn == null || OwnCosmetics.isEquipped(tryOn.id()) ? null
                 : CosmeticLibrary.get().baked(tryOn.id());
+            if (tryOnSet != null) { // as a click would leave it: what is locked stays
+                for (CosmeticDefinition def : OwnCosmetics.plan(tryOnSet, LOCKED).missing()) {
+                    BakedCosmetic b = CosmeticLibrary.get().baked(def.id());
+                    if (b != null && used.add(def.category())) worn.add(new CosmeticRenderUtil.Worn(b, null, null, 0));
+                }
+            }
             if (trying != null) { // instead of what is worn in its category
                 used.add(tryOn.category());
                 worn.add(new CosmeticRenderUtil.Worn(trying, null, null, 0));
@@ -1040,9 +1365,11 @@ public final class CosmeticsScreen extends Screen {
             g.guiRenderState.submitPicturesInPictureState(PlayerPreviewRenderState.of(model, playerSkin.texture(), worn,
                 yaw, pitch, seconds, zoom, panX, panY, previewX + 2, areaTop, previewX + previewW - 2, areaBottom,
                 g.scissorStack.peek()));
-            drawPreviewControls(g, mx, my, trying != null);
-            if (trying != null) {
-                String text = Component.translatable("htzcosmetics.screen.trying", tryOn.displayName(lang())).getString();
+            boolean tryingSet = tryOnSet != null && !OwnCosmetics.plan(tryOnSet, LOCKED).missing().isEmpty();
+            drawPreviewControls(g, mx, my, trying != null || tryingSet);
+            if (trying != null || tryingSet) {
+                String text = Component.translatable("htzcosmetics.screen.trying",
+                    (tryingSet ? tryOnSet.displayName(lang()) : tryOn.displayName(lang()))).getString();
                 marquee(g, font, text, previewX + 20, bodyY + 5, previewW - 25, ACCENT);
             }
         }

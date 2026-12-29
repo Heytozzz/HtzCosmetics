@@ -34,6 +34,7 @@ public final class CosmeticsOptionsScreen extends Screen {
         toggle("show_emotes", c -> c.showEmotes, (c, v) -> c.showEmotes = v);
         toggle("show_emote_props", c -> c.showEmoteProps, (c, v) -> c.showEmoteProps = v);
         toggle("emote_third_person", c -> c.emoteThirdPerson, (c, v) -> c.emoteThirdPerson = v);
+        toggle("suggest_sets", c -> c.suggestSets, (c, v) -> c.suggestSets = v);
         toggle("send_signal", c -> c.sendChangeSignal, (c, v) -> c.sendChangeSignal = v);
         toggle("receive_signal", c -> c.receiveChangeSignal, (c, v) -> c.receiveChangeSignal = v);
         toggle("always_show_armor", c -> c.alwaysShowArmor, (c, v) -> c.alwaysShowArmor = v);

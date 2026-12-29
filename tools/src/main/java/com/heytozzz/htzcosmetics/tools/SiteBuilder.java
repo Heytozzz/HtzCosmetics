@@ -12,6 +12,7 @@ import com.heytozzz.htzcosmetics.core.manifest.Glow;
 import com.heytozzz.htzcosmetics.core.manifest.Tint;
 import com.heytozzz.htzcosmetics.core.manifest.Category;
 import com.heytozzz.htzcosmetics.core.manifest.CosmeticDefinition;
+import com.heytozzz.htzcosmetics.core.manifest.CosmeticSet;
 import com.heytozzz.htzcosmetics.core.manifest.Manifest;
 import com.heytozzz.htzcosmetics.core.manifest.ManifestParser;
 import com.heytozzz.htzcosmetics.core.manifest.Rarity;
@@ -42,6 +43,7 @@ import java.util.stream.Stream;
  * cosmetics/top_hat/texture.png     optional if the texture is embedded in the .bbmodel
  * cosmetics/top_hat/tint_mask.png   optional: pixels that take the player's colour (any visible pixel = yes)
  * cosmetics/top_hat/texture.png.mcmeta  optional: animated texture (frames stacked top to bottom), as in Minecraft
+ * cosmetics/sets.json               optional: sets of cosmetics to add to those the mod brings, or to change them
  *   →
  * site/manifest.json, site/manifest.json.sig, site/a/&lt;sha256&gt;
  * </pre>
@@ -51,6 +53,8 @@ public final class SiteBuilder {
     private static final Pattern ID = Pattern.compile("[a-z0-9_]{1,32}");
     /** Optional mask of the texture pixels that take the player's colour (made with HtzCosmetics Studio). */
     public static final String TINT_MASK = "tint_mask.png";
+    /** Optional file with sets of cosmetics to add to those the mod brings, or to change them (see CosmeticSet). */
+    public static final String SETS = "sets.json";
 
     public record Options(Path cosmeticsDir, Path siteDir, SigningKey key, List<String> trustedKeys,
                           long nowEpochSeconds, int validDays) {
@@ -100,6 +104,8 @@ public final class SiteBuilder {
         manifest.put("manifestVersion", version);
         manifest.put("expiresAt", expiresAt);
         manifest.put("cosmetics", entries);
+        List<Object> sets = readSets(o.cosmeticsDir().resolve(SETS), entries, warnings);
+        if (!sets.isEmpty()) manifest.put("sets", sets);
         byte[] manifestBytes = JsonWriter.toBytes(manifest);
         if (manifestBytes.length > Limits.MAX_MANIFEST_BYTES) throw new ToolException("manifest.json is too large");
 
@@ -135,6 +141,27 @@ public final class SiteBuilder {
         }
 
         return new Summary(version, expiresAt, entries.size(), warnings);
+    }
+
+    /** The optional {@code cosmetics/sets.json}, checked with the mod's own rules. */
+    private static List<Object> readSets(Path file, List<Object> cosmetics, List<String> warnings) throws IOException {
+        if (!Files.exists(file)) return List.of();
+        List<Object> sets;
+        try {
+            sets = Json.asArray(StrictJsonParser.parse(Files.readAllBytes(file), 64 * 1024), SETS);
+            if (sets.size() > CosmeticSet.MAX_SETS) throw new ValidationException("too many sets (max " + CosmeticSet.MAX_SETS + ")");
+            List<Object> ids = new ArrayList<>();
+            for (Object c : cosmetics) ids.add(((Map<?, ?>) c).get("id"));
+            for (Object entry : sets) {
+                CosmeticSet set = CosmeticSet.parseOne(entry);
+                for (String piece : set.pieces()) {
+                    if (!ids.contains(piece)) warnings.add(SETS + ": set \"" + set.id() + "\" names \"" + piece + "\", which is not in cosmetics/");
+                }
+            }
+        } catch (ValidationException e) {
+            throw new ToolException("cosmetics/" + SETS + ": " + e.getMessage());
+        }
+        return sets;
     }
 
     /**

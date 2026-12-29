@@ -14,7 +14,7 @@ public final class HtzCosmetics {
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     // Stonecutter replaces these literals with the real values at build time.
-    public static final String VERSION = /*$ mod_version*/ "0.1.0";
+    public static final String VERSION = /*$ mod_version*/ "0.2.0";
     public static final String MINECRAFT = /*$ minecraft*/ "1.21.8";
 
     private HtzCosmetics() {

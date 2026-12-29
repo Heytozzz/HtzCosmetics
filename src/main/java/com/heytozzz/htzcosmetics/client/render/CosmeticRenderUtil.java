@@ -194,7 +194,8 @@ public final class CosmeticRenderUtil {
     }
 
     /**
-     * A soft glow around every cube of {@code piece}, faded with a round texture. Posed inside the (possibly deferred)
+     * A soft glow around every cube of {@code piece} (or, where the texture has see-through pixels, around the
+     * visible ones), faded with a round texture. Posed inside the (possibly deferred)
      * draw, like the model: the bone parts are shared.
      *
      * @param behind false: frames around each face of the cube, which follow its real shape (the cosmetic's own
@@ -211,6 +212,12 @@ public final class CosmeticRenderUtil {
             for (CosmeticBaker.CubeGlow g : glows) {
                 p.pushPose();
                 for (int b : g.chain()) bones[b].translateAndRotate(p);
+                if (g.faces() != null) { // see-through pixels: the glow follows the visible ones
+                    if (behind) AuraGlow.write(p.last(), vertices, g, width, gui, color);
+                    else for (FaceGlow face : g.faces()) face.write(p.last(), vertices, width, color);
+                    p.popPose();
+                    continue;
+                }
                 p.translate(g.center()[0] / 16.0F, g.center()[1] / 16.0F, g.center()[2] / 16.0F);
                 HALF[0] = g.half()[0] / 16.0F;
                 HALF[1] = g.half()[1] / 16.0F;

@@ -61,6 +61,9 @@ public final class ThumbnailsRenderer extends HtzPipRenderer<ThumbnailsRenderSta
                 OverlayTexture.NO_OVERLAY);
             pose.popPose();
         }
+        for (OutfitsRenderState.Thumb thumb : state.outfits()) {
+            OutfitsRenderer.drawThumb(thumb, midX, midY, state.seconds(), pose, drawer);
+        }
         for (ThumbnailsRenderState.PlayerThumb thumb : state.players()) {
             // A player is about 32 model pixels tall, from the top of the head (-8) to the feet (24).
             float pixelsPerModelPixel = thumb.size() * 0.8F / 34.0F;

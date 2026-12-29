@@ -14,6 +14,7 @@ import com.heytozzz.htzcosmetics.core.AssetCheck;
 import com.heytozzz.htzcosmetics.core.ValidationException;
 import com.heytozzz.htzcosmetics.core.crypto.TrustedKeys;
 import com.heytozzz.htzcosmetics.core.manifest.CosmeticDefinition;
+import com.heytozzz.htzcosmetics.core.manifest.CosmeticSet;
 import com.heytozzz.htzcosmetics.core.manifest.Manifest;
 import com.heytozzz.htzcosmetics.core.manifest.ManifestParser;
 import com.heytozzz.htzcosmetics.core.model.CosmeticModel;
@@ -46,6 +47,9 @@ public final class CosmeticLibrary {
         t.setDaemon(true);
         return t;
     });
+    private static final List<CosmeticSet> OWN_SETS = ownSets();
+    private List<CosmeticSet> sets; // render thread only, made from setsOf
+    private Manifest setsOf;
     private volatile Manifest manifest;
     private volatile Map<String, BakedCosmetic> baked = Map.of();
     private volatile long lastAcceptedVersion;
@@ -76,6 +80,25 @@ public final class CosmeticLibrary {
             if (ready.containsKey(def.id())) out.add(def);
         }
         return out;
+    }
+
+    /** The mod's own sets, with the changes and additions of the published manifest. */
+    public List<CosmeticSet> sets() {
+        Manifest m = manifest;
+        if (setsOf != m || sets == null) {
+            sets = CosmeticSet.merge(OWN_SETS, m == null ? List.of() : m.sets());
+            setsOf = m;
+        }
+        return sets;
+    }
+
+    private static List<CosmeticSet> ownSets() {
+        try (var in = CosmeticLibrary.class.getResourceAsStream("/assets/" + HtzCosmetics.MOD_ID + "/sets.json")) {
+            return in == null ? List.of() : CosmeticSet.parseFile(in.readAllBytes());
+        } catch (Exception e) {
+            HtzCosmetics.LOGGER.warn("Could not read the cosmetic sets: {}", e.toString());
+            return List.of();
+        }
     }
 
     public CosmeticDefinition definition(String id) {
@@ -181,7 +204,8 @@ public final class CosmeticLibrary {
                         new float[]{0, 8, 0}, 34, null, null, null));
                     continue;
                 }
-                CosmeticBaker.Baked model = CosmeticBaker.bake(p.model(), def.anchor());
+                CosmeticBaker.Baked model = CosmeticBaker.bake(p.model(), def.anchor(), p.image(),
+                    def.textureAnimation() != null ? def.textureAnimation().frameHeight() : p.image().height());
                 next.put(def.id(), new BakedCosmetic(def, model.main(), p.model().animations(), location,
                     translucentByTexture.get(location), model.center(), model.size(), aura,
                     def.tint() != null ? p.image() : null, def.tint() != null ? p.model().tintMask() : null));

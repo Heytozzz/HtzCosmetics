@@ -38,16 +38,19 @@ public final class OutfitsRenderer extends HtzPipRenderer<OutfitsRenderState> {
     protected void draw(OutfitsRenderState state, PoseStack pose, Drawer drawer) {
         float midX = (state.x0() + state.x1()) / 2.0F;
         float midY = (state.y0() + state.y1()) / 2.0F;
-        for (OutfitsRenderState.Thumb thumb : state.thumbs()) {
-            float scale = thumb.size() / SHOWN * 16.0F;
-            pose.pushPose();
-            pose.translate(thumb.cx() - midX, thumb.cy() - midY, 0.0F);
-            pose.scale(scale, scale, scale);
-            pose.mulPose(Axis.YP.rotationDegrees(thumb.yawDegrees()));
-            pose.translate(0.0F, -MIDDLE_DOWN / 16.0F, 0.0F); // from 17 above the neck to 25 below: the middle is at 4
-            PlayerPreviewRenderer.drawPlayer(thumb.model(), thumb.skin(), thumb.worn(), state.seconds(), pose, drawer);
-            pose.popPose();
-        }
+        for (OutfitsRenderState.Thumb thumb : state.thumbs()) drawThumb(thumb, midX, midY, state.seconds(), pose, drawer);
+    }
+
+    /** One player; (midX, midY) is the middle of the whole picture in screen coordinates. */
+    static void drawThumb(OutfitsRenderState.Thumb thumb, float midX, float midY, float seconds, PoseStack pose, Drawer drawer) {
+        float scale = thumb.size() / SHOWN * 16.0F;
+        pose.pushPose();
+        pose.translate(thumb.cx() - midX, thumb.cy() - midY, 0.0F);
+        pose.scale(scale, scale, scale);
+        pose.mulPose(Axis.YP.rotationDegrees(thumb.yawDegrees()));
+        pose.translate(0.0F, -MIDDLE_DOWN / 16.0F, 0.0F); // from 17 above the neck to 25 below: the middle is at 4
+        PlayerPreviewRenderer.drawPlayer(thumb.model(), thumb.skin(), thumb.worn(), seconds, pose, drawer);
+        pose.popPose();
     }
 
     @Override

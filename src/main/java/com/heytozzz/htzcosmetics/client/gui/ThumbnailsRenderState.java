@@ -11,9 +11,11 @@ import java.util.List;
 /**
  * All cosmetic thumbnails visible in the menu, drawn in ONE 3D pass (Minecraft keeps a single renderer per kind).
  *
- * @param thumbs thumbnails with their centers in screen (GUI) coordinates
+ * @param thumbs  thumbnails with their centers in screen (GUI) coordinates
+ * @param outfits the player wearing each listed set
  */
-public record ThumbnailsRenderState(List<Thumb> thumbs, List<PlayerThumb> players, float seconds, int x0, int y0, int x1,
+public record ThumbnailsRenderState(List<Thumb> thumbs, List<PlayerThumb> players,
+                                    List<OutfitsRenderState.Thumb> outfits, float seconds, int x0, int y0, int x1,
                                     int y1, ScreenRectangle scissorArea, ScreenRectangle bounds)
     implements PictureInPictureRenderState {
 
@@ -26,9 +28,10 @@ public record ThumbnailsRenderState(List<Thumb> thumbs, List<PlayerThumb> player
                               float yawDegrees) {
     }
 
-    public static ThumbnailsRenderState of(List<Thumb> thumbs, List<PlayerThumb> players, float seconds, int x0, int y0,
+    public static ThumbnailsRenderState of(List<Thumb> thumbs, List<PlayerThumb> players,
+                                           List<OutfitsRenderState.Thumb> outfits, float seconds, int x0, int y0,
                                            int x1, int y1, ScreenRectangle scissor) {
-        return new ThumbnailsRenderState(List.copyOf(thumbs), List.copyOf(players), seconds, x0, y0, x1, y1, scissor,
+        return new ThumbnailsRenderState(List.copyOf(thumbs), List.copyOf(players), List.copyOf(outfits), seconds, x0, y0, x1, y1, scissor,
             PictureInPictureRenderState.getBounds(x0, y0, x1, y1, scissor));
     }
 

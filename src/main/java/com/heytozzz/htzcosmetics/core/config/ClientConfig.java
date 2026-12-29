@@ -60,6 +60,8 @@ public final class ClientConfig {
     public List<String> favoriteCosmetics = new ArrayList<>();
     /** What you chose to hide while using a cosmetic, by its id; one that is not here hides what was published. */
     public Map<String, HideChoice> hideChoices = new java.util.LinkedHashMap<>();
+    /** Offer the rest of a set when you put on one of its cosmetics. */
+    public boolean suggestSets = true;
     /** Size of the wardrobe's cards: 0 small, 1 medium, 2 large. */
     public int cardSize = 1;
     /** Saved sets of cosmetics, at most {@link Outfit#MAX_OUTFITS}. */
@@ -90,6 +92,7 @@ public final class ClientConfig {
             config.receiveChangeSignal = Json.boolOr(root, "receiveChangeSignal", config.receiveChangeSignal);
             config.emoteThirdPerson = Json.boolOr(root, "emoteThirdPerson", config.emoteThirdPerson);
             config.showEmotes = Json.boolOr(root, "showEmotes", config.showEmotes);
+            config.suggestSets = Json.boolOr(root, "suggestSets", config.suggestSets);
             config.showEmoteProps = Json.boolOr(root, "showEmoteProps", config.showEmoteProps);
             if (root.get("hiddenArmor") instanceof Double d && d == Math.rint(d) && ArmorPieces.valid(d.longValue())) {
                 config.hiddenArmor = d.intValue();
@@ -195,6 +198,7 @@ public final class ClientConfig {
         sb.append("  \"sendChangeSignal\": ").append(sendChangeSignal).append(",\n");
         sb.append("  \"emoteThirdPerson\": ").append(emoteThirdPerson).append(",\n");
         sb.append("  \"showEmotes\": ").append(showEmotes).append(",\n");
+        sb.append("  \"suggestSets\": ").append(suggestSets).append(",\n");
         sb.append("  \"showEmoteProps\": ").append(showEmoteProps).append(",\n");
         // The first page apart: a build from before the pages rejects the whole file if "emoteWheel" is longer.
         writeWheel(sb, "emoteWheel", 0, Limits.EMOTE_SLOTS);

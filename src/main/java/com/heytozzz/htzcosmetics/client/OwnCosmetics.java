@@ -4,8 +4,10 @@ import com.heytozzz.htzcosmetics.HtzCosmetics;
 import com.heytozzz.htzcosmetics.core.config.ArmorPieces;
 import com.heytozzz.htzcosmetics.core.config.Outfit;
 import com.heytozzz.htzcosmetics.core.config.RandomOutfit;
+import com.heytozzz.htzcosmetics.core.config.SetPlan;
 
 import com.heytozzz.htzcosmetics.core.manifest.CosmeticDefinition;
+import com.heytozzz.htzcosmetics.core.manifest.CosmeticSet;
 import com.heytozzz.htzcosmetics.core.net.AuthClient;
 import com.heytozzz.htzcosmetics.core.net.BackendClient;
 import com.heytozzz.htzcosmetics.core.net.EquippedEntry;
@@ -157,6 +159,30 @@ public final class OwnCosmetics {
         EquippedCosmetics.set(ClientState.self(), entries);
         changed(before);
         return outfit.items().size() - entries.size();
+    }
+
+    /** What wearing {@code set} changes now. */
+    public static SetPlan plan(CosmeticSet set, java.util.Set<String> locked) {
+        return SetPlan.of(set, entries(), locked, CosmeticLibrary.get()::definition);
+    }
+
+    /** Puts on the pieces of a set that are not worn yet (one change, one save). */
+    public static void wear(SetPlan plan, boolean replaceLocked) {
+        List<String> before = entries();
+        EquippedCosmetics.set(ClientState.self(), plan.apply(before, replaceLocked, CosmeticLibrary.get()::definition));
+        changed(before);
+    }
+
+    /** Takes off several cosmetics at once. */
+    public static void unequip(java.util.Collection<String> ids) {
+        List<String> before = entries();
+        for (String id : ids) EquippedCosmetics.unequip(ClientState.self(), id);
+        changed(before);
+    }
+
+    /** The set to suggest after putting on {@code id}, or null. */
+    public static CosmeticSet suggestSet(String id, java.util.Set<String> locked) {
+        return SetPlan.suggest(id, CosmeticLibrary.get().sets(), entries(), locked, CosmeticLibrary.get()::definition);
     }
 
     /**

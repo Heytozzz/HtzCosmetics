@@ -22,6 +22,7 @@ class ClientConfigTest {
         c.showOthers = false;
         c.sendChangeSignal = false;
         c.hideElytra = false;
+        c.suggestSets = false;
         c.equipped = List.of("top_hat", "wings");
         c.save(file);
         ClientConfig back = ClientConfig.load(file);
@@ -30,6 +31,7 @@ class ClientConfigTest {
         assertTrue(back.showOwn);
         assertFalse(back.hideElytra);
         assertTrue(new ClientConfig().hideElytra);
+        assertFalse(back.suggestSets);
         assertEquals(List.of("top_hat", "wings"), back.equipped);
     }
 
