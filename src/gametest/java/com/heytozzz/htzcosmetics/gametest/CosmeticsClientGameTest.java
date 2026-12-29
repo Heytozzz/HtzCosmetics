@@ -136,7 +136,8 @@ public final class CosmeticsClientGameTest implements FabricClientGameTest {
                 context.runOnClient(mc -> OwnCosmetics.equip(CosmeticLibrary.get().definition("top_hat")));
             }
 
-            shaderShots(context, hasHalo);
+            auraShots(context, world, "plain"); // the same scene as with shaders, to compare
+            shaderShots(context, world, hasHalo);
 
             // -PhtzShot=<id>[,<id>...]: close shots of cosmetics (front and side), e.g. to check a new model in game.
             for (String shot : System.getProperty("htzcosmetics.test.shot", "").split(",")) {
@@ -815,7 +816,7 @@ public final class CosmeticsClientGameTest implements FabricClientGameTest {
      * takes screenshots of the cosmetics and turns them off again. Iris is reached by reflection because it is
      * not a compile dependency; this is test code and never ships in the mod.
      */
-    private static void shaderShots(ClientGameTestContext context, boolean hasHalo) {
+    private static void shaderShots(ClientGameTestContext context, TestSingleplayerContext world, boolean hasHalo) {
         String dir = System.getProperty("htzcosmetics.test.shaderpacks");
         if (dir == null || dir.isBlank() || !net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("iris")) return;
         String pack = context.computeOnClient(mc -> {
@@ -850,12 +851,50 @@ public final class CosmeticsClientGameTest implements FabricClientGameTest {
             context.takeScreenshot("htz_shaders_halo");
             context.runOnClient(mc -> OwnCosmetics.equip(CosmeticLibrary.get().definition("top_hat")));
         }
+        auraShots(context, world, "shaders");
         context.runOnClient(mc -> {
             try {
                 setShaders(pack, false);
             } catch (Exception e) {
                 throw new AssertionError("could not disable shaders", e);
             }
+        });
+        context.waitTicks(20);
+    }
+
+    /**
+     * Compatibility test only: a red aura with a hat and wings, at noon and with a low sun, from behind and from the
+     * front. Shader packs also draw players into their shadow map: no glow may end up away from the player.
+     */
+    private static void auraShots(ClientGameTestContext context, TestSingleplayerContext world, String name) {
+        String dir = System.getProperty("htzcosmetics.test.shaderpacks");
+        if (dir == null || dir.isBlank()) return;
+        List<String> ids = List.of("glow_aura", "wizard_hat", "demon_wings");
+        if (!context.computeOnClient(mc -> ids.stream().allMatch(id -> CosmeticLibrary.get().definition(id) != null))) return;
+        context.runOnClient(mc -> {
+            OwnCosmetics.unequipAll();
+            for (String id : ids) OwnCosmetics.equip(CosmeticLibrary.get().definition(id));
+            OwnCosmetics.setColor("glow_aura", 0xFF2020);
+            mc.player.setYRot(30);
+            mc.player.setXRot(5);
+        });
+        for (String time : List.of("noon", "12300")) {
+            world.getServer().runCommand("time set " + time);
+            for (CameraType camera : List.of(CameraType.THIRD_PERSON_BACK, CameraType.THIRD_PERSON_FRONT)) {
+                context.runOnClient(mc -> mc.options.setCameraType(camera));
+                context.waitTicks(20);
+                context.takeScreenshot("htz_aura_" + name + "_" + time + (camera == CameraType.THIRD_PERSON_BACK ? "_back" : "_front"));
+            }
+        }
+        world.getServer().runCommand("time set noon");
+        context.runOnClient(mc -> {
+            OwnCosmetics.setColor("glow_aura", null);
+            OwnCosmetics.unequipAll();
+            for (CosmeticDefinition def : CosmeticLibrary.get().available()) OwnCosmetics.equip(def);
+            OwnCosmetics.equip(CosmeticLibrary.get().definition("top_hat"));
+            mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+            mc.player.setYRot(0);
+            mc.player.setXRot(0);
         });
         context.waitTicks(20);
     }

@@ -38,6 +38,9 @@ fabricApi {
     }
 }
 
+// The part of Iris' public API the mod uses, to compile against (never shipped; see client/render/ShadowPass).
+val irisApi: SourceSet by sourceSets.creating { java.setSrcDirs(listOf(rootProject.file("compat/irisapi"))) }
+
 dependencies {
     /** Downloads only the Fabric API modules we actually use. */
     fun fapi(vararg modules: String) {
@@ -70,6 +73,7 @@ dependencies {
     val etfVersion = if (sc.current.parsed >= "26.4") "7.2.11" else "7.2.7"
     modCompileOnly("maven.modrinth:entity-model-features:$emfVersion-fabric-$emfSuffix")
     modCompileOnly("maven.modrinth:entitytexturefeatures:$etfVersion-fabric-$emfSuffix")
+    compileOnly(irisApi.output)
 
     fapi("fabric-api-base", "fabric-command-api-v2", "fabric-lifecycle-events-v1", resourceModule,
         "fabric-rendering-v1", "fabric-screen-api-v1", keyModule)

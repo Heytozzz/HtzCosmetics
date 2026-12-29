@@ -93,6 +93,9 @@ public final class HtzCosmeticsFabricClient implements ClientModInitializer {
         if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("entity_model_features")) {
             com.heytozzz.htzcosmetics.client.EmfCompat.init(); // Fresh Animations, Touch'n Motion...
         }
+        if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("iris")) {
+            com.heytozzz.htzcosmetics.client.render.ShadowPass.irisInstalled(); // shader packs
+        }
         KeyMapping openKey = KeyBindingHelper.registerKeyBinding(GuiCompat.keyMapping("key.htzcosmetics.open", InputConstants.KEY_J));
         KeyMapping wheelKey = KeyBindingHelper.registerKeyBinding(GuiCompat.keyMapping("key.htzcosmetics.emotes", InputConstants.KEY_B));
         KeyBindings.emoteWheelKey = () -> KeyBindingHelper.getBoundKeyOf(wheelKey).getValue();

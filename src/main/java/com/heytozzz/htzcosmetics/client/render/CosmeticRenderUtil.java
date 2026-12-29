@@ -304,7 +304,7 @@ public final class CosmeticRenderUtil {
                 AuraModel.Box b = s.box();
                 pose.translate(b.cx() / 16.0F, b.cy() / 16.0F, b.cz() / 16.0F);
                 if (silhouette) drawPart(sink, pose, cutout(WHITE), s.base(), SILHOUETTE);
-                if (aura.fill() > 0) drawPart(sink, pose, additive(), s.fill(), fill);
+                if (aura.fill() > 0 && !ShadowPass.active()) drawPart(sink, pose, additive(), s.fill(), fill);
                 float[] half = s.half();
                 // Smooth glow behind the part: the wide bloom, then the brighter edge on top of it.
                 if (glow.bloom() > 0) {
@@ -417,6 +417,7 @@ public final class CosmeticRenderUtil {
      */
     private static void glow(GeometrySink sink, PoseStack pose, ResourceLocation texture, boolean gui,
                              BiConsumer<PoseStack, GlowQueue.Out> body) {
+        if (ShadowPass.active()) return;
         if (gui || glowsRightAway) {
             sink.draw(pose, glowPanel(texture), (p, v) -> body.accept(p, GlowQueue.Out.of(v)));
             return;
@@ -443,7 +444,7 @@ public final class CosmeticRenderUtil {
         p.last().pose().set(pose.last().pose());
         p.last().normal().set(pose.last().normal());
         LATE.add(() -> sink.draw(p, type, body));
-        if (!gui && !glowsRightAway && !translucent) GlowQueue.after(p, type, body);
+        if (!gui && !glowsRightAway && !translucent && !ShadowPass.active()) GlowQueue.after(p, type, body);
     }
 
     private static void drawLate() {
