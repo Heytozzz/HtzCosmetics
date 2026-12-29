@@ -1,0 +1,37 @@
+{
+  "name": {
+    "en_us": "Hellfire",
+    "es_es": "Fuego infernal",
+    "es_mx": "Fuego infernal"
+  },
+  "category": "AURA",
+  "rarity": "LEGENDARY",
+  "tint": {
+    "default": "#FF6A2A",
+    "palette": [
+      "#FF6A2A",
+      "#FF3A4A",
+      "#FFC84A",
+      "#8FDCFF",
+      "#B06AFF",
+      "#FFFFFF"
+    ],
+    "free": true,
+    "glow": true
+  },
+  "glow": {
+    "colors": [
+      "#FF6A2A"
+    ],
+    "cycle": 4,
+    "emissive": true,
+    "bloom": 0.35,
+    "radius": 1.2,
+    "pulse": 2.5
+  },
+  "aura": {
+    "outline": 1.6,
+    "outlineStrength": 0.25,
+    "fill": 0.03
+  }
+}
