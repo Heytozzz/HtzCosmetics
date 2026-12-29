@@ -4,20 +4,22 @@ Free hats, wings, tails, clothes, pets, auras and emotes. Other players who have
 
 ![Outfits](outfits.jpg)
 
-Press **J** to open the wardrobe, pick something you like and you are wearing it. There are over 90 cosmetics and 35 emotes, and everything is free.
+Press **J** to open the wardrobe, pick something you like and you are wearing it. There are 140 cosmetics and 37 emotes, and everything is free.
 
 New cosmetics show up in the wardrobe on their own, so you don't have to update the mod to get them.
 
 ## What you can wear
 
-- **Head:** crowns, horns, animal ears, a wizard hat, headphones, mob hats and more.
-- **Back:** dragon, angel and fairy wings, capes, a jetpack and a backpack.
+- **Head:** crowns, halos, horns, animal ears, hoods, headphones, mob hats and more.
+- **Back:** dragon, angel and fairy wings, capes, a jetpack, a scythe and a magic staff.
 - **Tails:** fox, wolf, cat, dragon, shark, peacock and more, including a set of nine fox tails.
 - **Clothes:** shirts, dresses, coats, pants and shoes.
-- **Extras:** belts, a scarf, a katana, and small pets for your shoulder.
-- **Auras:** a glow around your character and what you are wearing.
+- **Extras:** belts, necklaces, a katana, and small pets for your shoulder.
+- **Auras:** flames, feathers, music notes, magic circles or a simple glow around your character.
 
 Most of them are animated.
+
+There are also full sets: Angelic, Demonic, Archmage, Soul reaper, Star idol and Comet guild. You can put on a whole set with one click, or mix pieces from different ones.
 
 ![Tails](tails.gif)
 
@@ -27,9 +29,9 @@ Most of them are animated.
 
 ## Change the colors
 
-More than 75 cosmetics can be recolored to any color you want, so you can match your skin or the rest of your outfit. Put one on, then click the small color square on its card.
+More than 120 cosmetics can be recolored to any color you want, so you can match your skin or the rest of your outfit. Put one on, then click the small color square on its card.
 
-You can save your favorite colors and apply the same one to several cosmetics at once. Other players with the mod see the colors you picked.
+Many of them also let you change their secondary colors. You can pick a color straight from your skin, use one color for a whole set, or save your favorites. Other players with the mod see the colors you picked.
 
 ![The same cape in six colors](colors.jpg)
 
@@ -40,15 +42,23 @@ You can save your favorite colors and apply the same one to several cosmetics at
 - Hover over a card to try it on before you equip it.
 - Rotate, zoom and move the preview to see your outfit from any side.
 - Save full outfits as sets and switch between them.
+- Wear several cosmetics of the same type at once.
+- Copy your outfit as a short code and send it to a friend.
 - Mark your favorites, search by name or filter by rarity.
 - Out of ideas? Get a random outfit. You can lock the pieces you want to keep.
 - Hide your helmet, chestplate, leggings or boots so they don't cover your outfit. Players without the mod still see your armor.
+
+## Change your skin
+
+You can keep your skins in the wardrobe and switch between them without leaving the game. Drop a skin file on the window to add it, then pick the one you want.
+
+This changes the skin of your Minecraft account, just like the launcher does. To do it, the mod sends the skin and your Minecraft access token to Mojang. That only happens when you choose a skin, and the token is never sent anywhere else.
 
 ## Emotes
 
 ![Emotes](emotes.gif)
 
-Press **B** to open the emote wheel. Ride a skateboard, play a guitar solo, turn into a crab or roll around in a hamster ball. You choose which emotes go on the wheel, and sneaking twice stops the one you are playing.
+Press **B** to open the emote wheel. Ride a skateboard, play a guitar solo, turn into a crab or roll around in a hamster ball. You choose which emotes go on the wheel, you can save whole pages of them, and sneaking twice stops the one you are playing.
 
 ![Emote wheel](emote_wheel.png)
 
@@ -83,7 +93,9 @@ Available in English and Spanish.
 
 The mod downloads its cosmetics from GitHub Pages and uses a small server to share what each player is wearing. Downloads are only models and images, never code, and each file is checked before it is used.
 
-The server saves your Minecraft UUID, the cosmetics and colors you have on, which armor pieces you hide, when you last changed them and the emote you are playing. It doesn't save your name, IP address, chat or the server you play on. Your Minecraft login token never leaves your computer.
+The server saves your Minecraft UUID, the cosmetics and colors you have on, which armor pieces you hide, when you last changed them and the emote you are playing. If you change your skin with the mod, it also keeps which skin you put on for 48 hours, so other players can see it right away. It doesn't save your name, IP address, chat or the server you play on.
+
+**About your Minecraft access token:** the mod only uses it if you change your skin from the wardrobe. It goes straight to Mojang, the same way the launcher does it, and never to my server or anyone else. If you don't use that feature, the token is not used at all. Version 0.1.0 doesn't have this feature.
 
 If you take everything off and show all your armor, your data is deleted. [Read the full privacy policy](https://github.com/Heytozzz/HtzCosmetics/blob/main/PRIVACY.md).
 
