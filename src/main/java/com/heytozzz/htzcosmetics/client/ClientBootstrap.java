@@ -1,6 +1,7 @@
 package com.heytozzz.htzcosmetics.client;
 
 import com.heytozzz.htzcosmetics.HtzCosmetics;
+import com.heytozzz.htzcosmetics.client.skin.Skins;
 import com.heytozzz.htzcosmetics.core.cache.AssetCache;
 import com.heytozzz.htzcosmetics.core.cache.ManifestStore;
 import com.heytozzz.htzcosmetics.core.net.AuthClient;
@@ -31,7 +32,10 @@ public final class ClientBootstrap {
     public static synchronized void init() {
         if (source != null) return;
         ClientState.load();
-        http = SecureHttp.production("HtzCosmetics/" + HtzCosmetics.VERSION + " (Minecraft " + HtzCosmetics.MINECRAFT + ")");
+        String userAgent = "HtzCosmetics/" + HtzCosmetics.VERSION + " (Minecraft " + HtzCosmetics.MINECRAFT + ")";
+        http = SecureHttp.production(userAgent);
+        Path base = Minecraft.getInstance().gameDirectory.toPath().resolve(HtzCosmetics.MOD_ID);
+        Skins.init(base, userAgent);
         backend = new BackendClient(http, Endpoints.BACKEND);
         OwnCosmetics.init(http, backend, new AuthClient(http, Endpoints.BACKEND));
 
@@ -40,7 +44,6 @@ public final class ClientBootstrap {
             // Still fully verified: signature, hashes and all limits apply to local files too.
             source = new LocalDirectorySource(Path.of(devSite));
         } else {
-            Path base = Minecraft.getInstance().gameDirectory.toPath().resolve(HtzCosmetics.MOD_ID);
             source = new CachingRemoteSource(http, Endpoints.SITE,
                 new AssetCache(base.resolve("cache"), AssetCache.DEFAULT_MAX_BYTES), new ManifestStore(base));
         }

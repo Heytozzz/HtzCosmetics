@@ -31,13 +31,14 @@ Forge and NeoForge (1.20.1 – 1.21.1) are planned.
 
 Cosmetics are **data only**: 3D models in our own JSON format and PNG textures. Nothing downloaded is ever
 run as code. The list of cosmetics is signed (Ed25519) and every file is checked by its SHA-256 hash before
-use; anything that fails a check is ignored. Network access is HTTPS-only, limited to two fixed addresses,
-with size limits and timeouts. Details (in Spanish): [SEGURIDAD.md](SEGURIDAD.md).
+use; anything that fails a check is ignored. Network access is HTTPS-only, limited to our two
+addresses and, for skins, Mojang's own, with size limits and timeouts. Details (in Spanish): [SEGURIDAD.md](SEGURIDAD.md).
 
 ## Privacy
 
-See [PRIVACY.md](PRIVACY.md). In short: the server stores only your Minecraft UUID and the ids of the
-cosmetics you wear. Your Minecraft login token never leaves your computer.
+See [PRIVACY.md](PRIVACY.md). In short: the server stores only your Minecraft UUID, the ids of the
+cosmetics you wear and, for two days, the skin you changed to with the mod. Your Minecraft login token is only used if you change your skin from the mod, and only goes to
+Mojang, as the launcher does.
 
 ## License
 

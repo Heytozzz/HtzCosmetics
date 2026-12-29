@@ -20,7 +20,7 @@ import java.util.Map;
  * unknown keys are ignored and anything invalid falls back to the default.
  */
 public final class ClientConfig {
-    private static final int MAX_FILE_BYTES = 64 * 1024;
+    private static final int MAX_FILE_BYTES = 256 * 1024;
     /** Most favourite colours a player can keep. */
     public static final int MAX_FAVORITE_COLORS = 16;
     /** Most cosmetics a player can mark with a star. */
@@ -38,8 +38,6 @@ public final class ClientConfig {
     public boolean showOwn = true;
     /** Draw your own cosmetics in first person too (only matters with first-person body mods). */
     public boolean showOwnFirstPerson = false;
-    /** Let cosmetics that ask for it (wings, capes...) hide the elytra and cape of whoever wears them. */
-    public boolean hideElytra = true;
     /** Tell nearby players right away when you change cosmetics. */
     public boolean sendChangeSignal = true;
     /** React right away when nearby players change cosmetics. */
@@ -60,10 +58,16 @@ public final class ClientConfig {
     public List<String> favoriteCosmetics = new ArrayList<>();
     /** What you chose to hide while using a cosmetic, by its id; one that is not here hides what was published. */
     public Map<String, HideChoice> hideChoices = new java.util.LinkedHashMap<>();
+    /** Worn cosmetics that random outfits, sets and other cosmetics of their type leave alone (ids, no duplicates). */
+    public List<String> lockedCosmetics = new ArrayList<>();
+    /** Offer the rest of a set when you put on one of its cosmetics. */
+    public boolean suggestSets = true;
     /** Size of the wardrobe's cards: 0 small, 1 medium, 2 large. */
     public int cardSize = 1;
     /** Saved sets of cosmetics, at most {@link Outfit#MAX_OUTFITS}. */
     public List<Outfit> outfits = new ArrayList<>();
+    /** Saved pages of the emote wheel, at most {@link EmotePage#MAX_PAGES}. */
+    public List<EmotePage> emotePages = new ArrayList<>();
     /** Pieces of your own armour you hide ({@link ArmorPieces} mask; synced: other players with the mod see it too). */
     public int hiddenArmor = 0;
     /** Always show other players' armour, even when they chose to hide it (e.g. for PvP). */
@@ -79,17 +83,26 @@ public final class ClientConfig {
         ClientConfig config = new ClientConfig();
         if (!Files.isRegularFile(file)) return config;
         try (InputStream in = Files.newInputStream(file)) {
-            byte[] data = in.readNBytes(MAX_FILE_BYTES + 1);
-            if (data.length > MAX_FILE_BYTES) return config;
+            return parse(in.readNBytes(MAX_FILE_BYTES + 1));
+        } catch (IOException e) {
+            return config;
+        }
+    }
+
+    /** Reads the text of the options file; a broken one gives the defaults. */
+    static ClientConfig parse(byte[] data) {
+        ClientConfig config = new ClientConfig();
+        if (data.length > MAX_FILE_BYTES) return config;
+        try {
             var root = Json.asObject(StrictJsonParser.parse(data, MAX_FILE_BYTES), "config");
             config.showOthers = Json.boolOr(root, "showOthers", config.showOthers);
             config.showOwn = Json.boolOr(root, "showOwn", config.showOwn);
             config.showOwnFirstPerson = Json.boolOr(root, "showOwnFirstPerson", config.showOwnFirstPerson);
-            config.hideElytra = Json.boolOr(root, "hideElytra", config.hideElytra);
             config.sendChangeSignal = Json.boolOr(root, "sendChangeSignal", config.sendChangeSignal);
             config.receiveChangeSignal = Json.boolOr(root, "receiveChangeSignal", config.receiveChangeSignal);
             config.emoteThirdPerson = Json.boolOr(root, "emoteThirdPerson", config.emoteThirdPerson);
             config.showEmotes = Json.boolOr(root, "showEmotes", config.showEmotes);
+            config.suggestSets = Json.boolOr(root, "suggestSets", config.suggestSets);
             config.showEmoteProps = Json.boolOr(root, "showEmoteProps", config.showEmoteProps);
             if (root.get("hiddenArmor") instanceof Double d && d == Math.rint(d) && ArmorPieces.valid(d.longValue())) {
                 config.hiddenArmor = d.intValue();
@@ -107,14 +120,8 @@ public final class ClientConfig {
                     }
                 }
             }
-            if (root.get("favoriteCosmetics") instanceof List<?> favorites) {
-                for (Object v : favorites) {
-                    if (config.favoriteCosmetics.size() == MAX_FAVORITE_COSMETICS) break;
-                    if (v instanceof String id && COSMETIC_ID.matcher(id).matches() && !config.favoriteCosmetics.contains(id)) {
-                        config.favoriteCosmetics.add(id);
-                    }
-                }
-            }
+            readIds(root.get("favoriteCosmetics"), config.favoriteCosmetics);
+            readIds(root.get("lockedCosmetics"), config.lockedCosmetics);
             if (root.get("hideChoices") instanceof Map<?, ?> choices) {
                 for (Map.Entry<?, ?> e : choices.entrySet()) {
                     if (config.hideChoices.size() == HideChoice.MAX) break;
@@ -140,19 +147,49 @@ public final class ClientConfig {
                     config.outfits.add(new Outfit(name, items));
                 }
             }
+            if (root.get("emotePages") instanceof List<?> pages) {
+                for (Object v : pages) {
+                    if (config.emotePages.size() == EmotePage.MAX_PAGES) break;
+                    if (!(v instanceof Map<?, ?> obj) || !(obj.get("slots") instanceof List<?> raw)) continue;
+                    String name = obj.get("name") instanceof String n ? Outfit.cleanName(n) : null;
+                    if (name == null) continue;
+                    List<String> slots = new ArrayList<>();
+                    for (Object id : raw) slots.add(id instanceof String text ? text : "");
+                    config.emotePages.add(new EmotePage(name, slots));
+                }
+            }
             readWheel(root, "emoteWheel", config.emoteWheel, 0, Limits.EMOTE_SLOTS);
             readWheel(root, "emoteWheelMore", config.emoteWheel, Limits.EMOTE_SLOTS, Limits.EMOTE_WHEEL);
-            if (Json.has(root, "equipped")) {
-                java.util.Set<String> seen = new java.util.HashSet<>();
-                for (Object v : Json.array(root, "equipped", com.heytozzz.htzcosmetics.core.net.BackendClient.MAX_EQUIPPED)) {
+            java.util.Set<String> seen = new java.util.HashSet<>();
+            for (String key : List.of("equipped", "equippedMore")) {
+                if (!Json.has(root, key)) continue;
+                for (Object v : Json.array(root, key, com.heytozzz.htzcosmetics.core.net.BackendClient.MAX_EQUIPPED)) {
                     var entry = v instanceof String text ? com.heytozzz.htzcosmetics.core.net.EquippedEntry.parse(text) : null;
                     if (entry != null && seen.add(entry.id())) config.equipped.add(entry.format());
                 }
             }
-        } catch (IOException | ValidationException | RuntimeException e) {
+        } catch (ValidationException | RuntimeException e) {
             return new ClientConfig(); // broken file: defaults
         }
         return config;
+    }
+
+    private static void readIds(Object list, List<String> out) {
+        if (!(list instanceof List<?> ids)) return;
+        for (Object v : ids) {
+            if (out.size() == MAX_FAVORITE_COSMETICS) break;
+            if (v instanceof String id && COSMETIC_ID.matcher(id).matches() && !out.contains(id)) out.add(id);
+        }
+    }
+
+    private static void writeIds(StringBuilder sb, String key, List<String> ids) {
+        sb.append("  \"").append(key).append("\": [");
+        int written = 0;
+        for (String id : ids) {
+            if (id == null || !COSMETIC_ID.matcher(id).matches() || written == MAX_FAVORITE_COSMETICS) continue;
+            sb.append(written++ == 0 ? "" : ", ").append('"').append(id).append('"');
+        }
+        sb.append("],\n");
     }
 
     private static void readWheel(Map<String, Object> root, String key, List<String> wheel, int from, int to)
@@ -186,15 +223,16 @@ public final class ClientConfig {
         return sb.append('"').toString();
     }
 
-    public void save(Path file) throws IOException {
+    /** The text of the options file: also a snapshot that can be written later, on another thread. */
+    public byte[] toBytes() {
         StringBuilder sb = new StringBuilder("{\n");
         sb.append("  \"showOthers\": ").append(showOthers).append(",\n");
         sb.append("  \"showOwn\": ").append(showOwn).append(",\n");
         sb.append("  \"showOwnFirstPerson\": ").append(showOwnFirstPerson).append(",\n");
-        sb.append("  \"hideElytra\": ").append(hideElytra).append(",\n");
         sb.append("  \"sendChangeSignal\": ").append(sendChangeSignal).append(",\n");
         sb.append("  \"emoteThirdPerson\": ").append(emoteThirdPerson).append(",\n");
         sb.append("  \"showEmotes\": ").append(showEmotes).append(",\n");
+        sb.append("  \"suggestSets\": ").append(suggestSets).append(",\n");
         sb.append("  \"showEmoteProps\": ").append(showEmoteProps).append(",\n");
         // The first page apart: a build from before the pages rejects the whole file if "emoteWheel" is longer.
         writeWheel(sb, "emoteWheel", 0, Limits.EMOTE_SLOTS);
@@ -211,13 +249,8 @@ public final class ClientConfig {
             sb.append(i == 0 ? "" : ", ").append('"').append(String.format(java.util.Locale.ROOT, "%06x", colors.get(i))).append('"');
         }
         sb.append("],\n");
-        sb.append("  \"favoriteCosmetics\": [");
-        int stars = 0;
-        for (String id : favoriteCosmetics) {
-            if (id == null || !COSMETIC_ID.matcher(id).matches() || stars == MAX_FAVORITE_COSMETICS) continue;
-            sb.append(stars++ == 0 ? "" : ", ").append('"').append(id).append('"');
-        }
-        sb.append("],\n");
+        writeIds(sb, "favoriteCosmetics", favoriteCosmetics);
+        writeIds(sb, "lockedCosmetics", lockedCosmetics);
         sb.append("  \"hideChoices\": {");
         int choices = 0;
         for (Map.Entry<String, HideChoice> e : hideChoices.entrySet()) {
@@ -241,18 +274,37 @@ public final class ClientConfig {
             sb.append("]}");
         }
         sb.append(sets == 0 ? "],\n" : "\n  ],\n");
-        sb.append("  \"equipped\": [");
-        int written = 0;
+        sb.append("  \"emotePages\": [");
+        int pages = 0;
+        for (EmotePage p : emotePages) {
+            String name = p == null ? null : Outfit.cleanName(p.name());
+            if (name == null || pages == EmotePage.MAX_PAGES) continue;
+            sb.append(pages++ == 0 ? "\n    " : ",\n    ").append("{\"name\": ").append(quote(name)).append(", \"slots\": [\"")
+                .append(String.join("\", \"", p.slots())).append("\"]}"); // [a-z0-9_] only: no escaping needed
+        }
+        sb.append(pages == 0 ? "],\n" : "\n  ],\n");
+        // The first ones apart: builds with one cosmetic per type reject the whole file if "equipped" is longer.
+        List<String> worn = new ArrayList<>();
         for (String id : equipped) {
             // "id" or "id:rrggbb" ([a-z0-9_:] only): no escaping needed
-            if (com.heytozzz.htzcosmetics.core.net.EquippedEntry.parse(id) == null
-                || written == com.heytozzz.htzcosmetics.core.net.BackendClient.MAX_EQUIPPED) continue;
-            sb.append(written++ == 0 ? "" : ", ").append('"').append(id).append('"');
+            if (com.heytozzz.htzcosmetics.core.net.EquippedEntry.parse(id) != null
+                && worn.size() < com.heytozzz.htzcosmetics.core.net.BackendClient.MAX_EQUIPPED) worn.add('"' + id + '"');
         }
-        sb.append("]\n}\n");
+        int first = Math.min(worn.size(), com.heytozzz.htzcosmetics.core.net.BackendClient.MAX_EQUIPPED_BEFORE);
+        sb.append("  \"equipped\": [").append(String.join(", ", worn.subList(0, first))).append("],\n");
+        sb.append("  \"equippedMore\": [").append(String.join(", ", worn.subList(first, worn.size()))).append("]\n}\n");
+        return sb.toString().getBytes(StandardCharsets.US_ASCII);
+    }
+
+    public void save(Path file) throws IOException {
+        write(file, toBytes());
+    }
+
+    /** Replaces the options file in one step. */
+    public static void write(Path file, byte[] data) throws IOException {
         Files.createDirectories(file.toAbsolutePath().getParent());
         Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
-        Files.write(tmp, sb.toString().getBytes(StandardCharsets.US_ASCII));
+        Files.write(tmp, data);
         Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
     }
 }

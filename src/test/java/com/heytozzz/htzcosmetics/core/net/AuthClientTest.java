@@ -93,6 +93,9 @@ class AuthClientTest {
             String[] req = server.lastRequest.get("/v1/me/equipped");
             assertEquals("PUT", req[0]);
             assertEquals("{\"ids\":[\"top_hat\",\"wings\"],\"hideArmor\":0}", req[1]);
+            backend.putEquipped(TOKEN, List.of("top_hat:ff0000:-:00ff00", "wings:-:010203", "cape"));
+            assertEquals("{\"ids\":[\"top_hat:ff0000\",\"wings\",\"cape\"],\"accents\":[\"top_hat:-:00ff00\",\"wings:010203\"],\"hideArmor\":0}",
+                server.lastRequest.get("/v1/me/equipped")[1]);
             backend.putEquipped(TOKEN, List.of(), 9);
             assertEquals("{\"ids\":[],\"hideArmor\":9}", server.lastRequest.get("/v1/me/equipped")[1]);
             assertThrows(IllegalArgumentException.class, () -> backend.putEquipped(TOKEN, List.of(), 16));
@@ -136,6 +139,24 @@ class AuthClientTest {
             backend.putEmote(TOKEN, null);
             assertEquals("{\"id\":null}", server.lastRequest.get("/v1/me/emote")[1]);
             assertThrows(IllegalArgumentException.class, () -> backend.putEmote(TOKEN, "\"}"));
+        }
+    }
+
+    @Test
+    void skinsOfOthers() throws Exception {
+        try (TestServer server = new TestServer()) {
+            BackendClient backend = new BackendClient(server.client(), server.base());
+            server.routes.put("/v1/equipped?u=" + U + "&fresh=1", TestServer.Reply.ok(json("{\"players\":{},\"skins\":{\"" + U
+                + "\":{\"hash\":\"abc123\",\"slim\":true,\"at\":1798000000000},\"" + "f".repeat(32) + "\":{\"hash\":\"a\",\"slim\":false,\"at\":1}}}")));
+            assertEquals(new com.heytozzz.htzcosmetics.core.skin.SkinChange("abc123", true, 1798000000000L),
+                backend.fetchEquippedFresh(PLAYER).skin());
+            server.routes.put("/v1/equipped?u=" + U + "&fresh=1", TestServer.Reply.ok(json("{\"players\":{},\"skins\":{\"" + U
+                + "\":{\"hash\":\"../x\",\"slim\":true,\"at\":5}}}")));
+            org.junit.jupiter.api.Assertions.assertNull(backend.fetchEquippedFresh(PLAYER).skin(), "not a texture's name");
+            server.routes.put("/v1/me/skin", TestServer.Reply.ok(json("{\"ok\":true}")));
+            backend.putSkin(TOKEN, "abc", false);
+            assertEquals("{\"hash\":\"abc\",\"slim\":false}", server.lastRequest.get("/v1/me/skin")[1]);
+            assertThrows(IllegalArgumentException.class, () -> backend.putSkin(TOKEN, "\"x", false));
         }
     }
 }

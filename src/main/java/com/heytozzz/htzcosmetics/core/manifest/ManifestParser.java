@@ -38,7 +38,8 @@ import java.util.regex.Pattern;
  *     }
  *     (AURA cosmetics, minFormat 2: "aura": { ... } and "glow" required, "model"/"texture" optional together)
  *     (EMOTE, minFormat 4: a model whose "emote" animation moves the player; played from the emote wheel)
- *   ]
+ *   ],
+ *   "sets": [ ... ]   (optional, see CosmeticSet; older builds ignore it)
  * }
  * }</pre>
  *
@@ -114,8 +115,10 @@ public final class ManifestParser {
             cosmetics.add(def);
             byId.put(def.id(), def);
         }
+        // Optional, and never a reason to reject the cosmetics.
+        List<CosmeticSet> sets = root.get("sets") instanceof List<?> list ? CosmeticSet.parse(new ArrayList<>(list)) : List.of();
         return new Manifest(format, version, expiresAt, Collections.unmodifiableList(cosmetics),
-            Collections.unmodifiableMap(byId), skipped);
+            Collections.unmodifiableMap(byId), skipped, sets);
     }
 
     /** Returns null (skip) if the entry is invalid or needs a newer mod. */
@@ -175,7 +178,12 @@ public final class ManifestParser {
         }
     }
 
-    private static Map<String, String> parseNames(Map<String, Object> obj) throws ValidationException {
+    /** True for a valid cosmetic (or set) id. */
+    static boolean isId(String text) {
+        return ID.matcher(text).matches();
+    }
+
+    static Map<String, String> parseNames(Map<String, Object> obj) throws ValidationException {
         if (obj.size() > Limits.MAX_NAME_LANGUAGES) throw new ValidationException("too many name languages");
         Map<String, String> names = new LinkedHashMap<>();
         for (Map.Entry<String, Object> e : obj.entrySet()) {

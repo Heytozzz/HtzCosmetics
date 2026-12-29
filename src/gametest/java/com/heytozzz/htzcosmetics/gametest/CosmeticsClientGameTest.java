@@ -12,6 +12,10 @@ import com.heytozzz.htzcosmetics.client.OwnCosmetics;
 import com.heytozzz.htzcosmetics.client.gui.EmoteWheelScreen;
 import com.heytozzz.htzcosmetics.client.gui.CosmeticsOptionsScreen;
 import com.heytozzz.htzcosmetics.client.gui.CosmeticsScreen;
+import com.heytozzz.htzcosmetics.client.gui.EmotePagesScreen;
+import com.heytozzz.htzcosmetics.client.gui.SkinsScreen;
+import com.heytozzz.htzcosmetics.client.skin.SkinOverrides;
+import com.heytozzz.htzcosmetics.client.skin.Skins;
 import com.heytozzz.htzcosmetics.client.render.AnimationTracker;
 import com.heytozzz.htzcosmetics.core.config.ArmorPieces;
 import com.heytozzz.htzcosmetics.core.manifest.CosmeticDefinition;
@@ -133,7 +137,8 @@ public final class CosmeticsClientGameTest implements FabricClientGameTest {
                 context.runOnClient(mc -> OwnCosmetics.equip(CosmeticLibrary.get().definition("top_hat")));
             }
 
-            shaderShots(context, hasHalo);
+            auraShots(context, world, "plain"); // the same scene as with shaders, to compare
+            shaderShots(context, world, hasHalo);
 
             // -PhtzShot=<id>[,<id>...]: close shots of cosmetics (front and side), e.g. to check a new model in game.
             for (String shot : System.getProperty("htzcosmetics.test.shot", "").split(",")) {
@@ -272,10 +277,10 @@ public final class CosmeticsClientGameTest implements FabricClientGameTest {
                 world.getServer().runCommand("item replace entity @a armor.chest with minecraft:elytra");
                 context.waitTicks(10);
                 context.takeScreenshot("htz_motion_elytra_hidden");
-                context.runOnClient(mc -> ClientState.config().hideElytra = false);
+                context.runOnClient(mc -> ClientState.config().showOwn = false);
                 context.waitTicks(2);
                 context.takeScreenshot("htz_motion_elytra_shown");
-                context.runOnClient(mc -> ClientState.config().hideElytra = true);
+                context.runOnClient(mc -> ClientState.config().showOwn = true);
 
                 context.getInput().holdKey(o -> o.keyJump);
                 context.waitTicks(4);
@@ -367,12 +372,35 @@ public final class CosmeticsClientGameTest implements FabricClientGameTest {
                 click(context, "slot:2");
                 check(context, mc -> Emotes.slotOf("test_emote") == 2 && Emotes.wheel().get(0).isEmpty(),
                     "choosing a slot moves the emote there");
+                // Saved pages: keep this one, empty it, put it back, undo that.
+                click(context, "card:test_emote");
+                click(context, "slot:saved_pages");
+                click(context, "pages:new");
+                context.getInput().typeChars("Baile día");
+                context.waitTicks(2);
+                context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN);
+                context.waitTicks(2);
+                check(context, mc -> Presets.emotePages().size() == 1 && Presets.emotePages().get(0).name().equals("Baile día")
+                    && Presets.emotePages().get(0).slots().equals(Emotes.page(0)), "Enter saves the page of emotes");
+                context.takeScreenshot("htz_emote_pages");
+                context.runOnClient(mc -> Emotes.setPage(0, List.of()));
+                context.waitTicks(2);
+                click(context, "pages:use:0");
+                check(context, mc -> Emotes.slotOf("test_emote") == 2, "Use puts the saved page back");
+                click(context, "pages:undo");
+                check(context, mc -> Emotes.slotOf("test_emote") == -1, "and Undo takes it away");
+                click(context, "pages:delete:0");
+                click(context, "pages:delete:0");
+                check(context, mc -> Presets.emotePages().isEmpty(), "a saved page is deleted with two clicks");
+                click(context, "pages:close");
+                check(context, mc -> mc.screen instanceof CosmeticsScreen, "closing goes back to the wardrobe");
                 context.setScreen(() -> null);
                 context.runOnClient(mc -> Emotes.unassign("test_emote"));
                 context.waitTicks(2);
             }
 
             hideArmor(context, world);
+            severalAndSkins(context);
 
             context.runOnClient(mc -> {
                 mc.player.setXRot(10);
@@ -419,15 +447,18 @@ public final class CosmeticsClientGameTest implements FabricClientGameTest {
             click(context, "equipped_button");
             check(context, mc -> ((CosmeticsScreen) mc.screen).isEquippedWindowOpen(), "Equipped button opens the window");
             context.takeScreenshot("htz_equipped_window");
-            click(context, "window:remove:top_hat");
+            clickInList(context, "window:remove:top_hat");
             check(context, mc -> !OwnCosmetics.isEquipped("top_hat"), "Remove takes the cosmetic off");
             clickAt(context, 3, 3);
             check(context, mc -> !((CosmeticsScreen) mc.screen).isEquippedWindowOpen(), "click outside closes the window");
             if (hasHalo) {
+                // The wardrobe opens at the sets: go to the hats first.
+                context.runOnClient(mc -> ((CosmeticsScreen) mc.screen).selectCategory(com.heytozzz.htzcosmetics.core.manifest.Category.HEAD));
+                context.waitTicks(2);
                 click(context, "card:angel_halo");
                 check(context, mc -> OwnCosmetics.isEquipped("angel_halo"), "clicking a card equips it");
                 click(context, "equipped_button");
-                click(context, "window:go:angel_halo");
+                clickInList(context, "window:go:angel_halo");
                 check(context, mc -> {
                     CosmeticsScreen s = (CosmeticsScreen) mc.screen;
                     return !s.isEquippedWindowOpen() && s.selectedCategory() == com.heytozzz.htzcosmetics.core.manifest.Category.HEAD;
@@ -520,6 +551,14 @@ public final class CosmeticsClientGameTest implements FabricClientGameTest {
         context.waitTicks(3);
         rightClick(context, "favorite:2");
         check(context, mc -> !Presets.isFavorite(0x123456), "right click removes a favourite");
+        // Secondary colours: the shirt's brown can change apart from its main colour.
+        click(context, "color:part:1");
+        click(context, "color:swatch:2");
+        check(context, mc -> OwnCosmetics.entries().contains("test_shirt:ff4040:3070ff"), "a secondary colour changes apart");
+        context.waitTicks(3);
+        context.takeScreenshot("htz_color_secondary");
+        click(context, "color:swatch:0");
+        check(context, mc -> OwnCosmetics.entries().contains("test_shirt:ff4040"), "and goes back to the texture's own");
         click(context, "color:close");
 
         // Sets: save what is worn, take everything off, wear the set again (one save), rename, delete.
@@ -567,6 +606,74 @@ public final class CosmeticsClientGameTest implements FabricClientGameTest {
     }
 
     /**
+     * Two hats at once, locks, share codes, and the skins window. Nothing is sent to Mojang: the test account has no
+     * session. The skin shown at the end is a public one, downloaded from Mojang's texture server.
+     */
+    private static void severalAndSkins(ClientGameTestContext context) {
+        List<String> before = context.computeOnClient(mc -> OwnCosmetics.entries());
+        context.runOnClient(mc -> {
+            OwnCosmetics.unequipAll();
+            OwnCosmetics.equip(CosmeticLibrary.get().definition("angel_halo"));
+            OwnCosmetics.add(CosmeticLibrary.get().definition("top_hat"));
+        });
+        check(context, mc -> OwnCosmetics.isEquipped("angel_halo") && OwnCosmetics.isEquipped("top_hat"), "two hats at once");
+        context.runOnClient(mc -> {
+            Presets.setLocked("top_hat", true);
+            OwnCosmetics.equip(CosmeticLibrary.get().definition("angel_halo"));
+        });
+        check(context, mc -> OwnCosmetics.isEquipped("top_hat"), "a locked hat stays");
+        context.setScreen(() -> new CosmeticsScreen(null));
+        context.waitTicks(3);
+        click(context, "sets_button");
+        click(context, "share:copy");
+        context.runOnClient(mc -> OwnCosmetics.unequipAll());
+        click(context, "share:paste");
+        check(context, mc -> OwnCosmetics.isEquipped("angel_halo") && OwnCosmetics.isEquipped("top_hat"), "a code brings the outfit back");
+        context.takeScreenshot("htz_share_code");
+        click(context, "sets:close");
+        click(context, "skins_button");
+        check(context, mc -> mc.screen instanceof SkinsScreen, "the Skins button opens its window");
+
+        int[] pixels = new int[64 * 64];
+        for (int i = 0; i < pixels.length; i++) pixels[i] = 0xFF000000 | i * 0x000703;
+        java.nio.file.Path file = context.computeOnClient(mc -> mc.gameDirectory.toPath().resolve("test skin.png"));
+        try {
+            java.nio.file.Files.write(file, new com.heytozzz.htzcosmetics.core.skin.SkinImage(pixels).toPng());
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        int saved = context.computeOnClient(mc -> Skins.saved().size());
+        context.runOnClient(mc -> mc.screen.onFilesDrop(List.of(file)));
+        context.waitFor(mc -> Skins.saved().size() == saved + 1, 200);
+        context.waitTicks(3);
+        String name = context.computeOnClient(mc -> Skins.saved().get(0).name());
+        int[] at = context.computeOnClient(mc -> ((SkinsScreen) mc.screen).regionCenter("skin:" + name));
+        clickAt(context, at[0], at[1]);
+        context.takeScreenshot("htz_skins");
+        check(context, mc -> ((SkinsScreen) mc.screen).regionCenter("skins:use") != null, "a dropped skin is saved and can be used");
+        context.runOnClient(mc -> Skins.delete(Skins.saved().get(0)));
+        context.waitFor(mc -> Skins.saved().size() == saved, 200);
+
+        // What other players see: the new skin instead of the one of the profile.
+        context.setScreen(() -> null);
+        context.runOnClient(mc -> {
+            SkinOverrides.set(ClientState.self(), new com.heytozzz.htzcosmetics.core.skin.SkinChange(
+                "292009a4925b58f02c77dadc3ecef07ea4c7472f64e0fdc32ce5522489362680", false, 1));
+            mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+        });
+        context.waitFor(mc -> SkinOverrides.skin(mc.player.getGameProfile()) != null, 600);
+        check(context, mc -> SkinOverrides.skin(mc.player.getGameProfile()).equals(mc.player.getSkin()), "the player shows the new skin");
+        context.waitTicks(5);
+        context.takeScreenshot("htz_new_skin");
+        context.runOnClient(mc -> {
+            SkinOverrides.forget(ClientState.self());
+            Presets.setLocked("top_hat", false);
+            OwnCosmetics.wear(new com.heytozzz.htzcosmetics.core.config.Outfit("before", before));
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+        });
+    }
+
+    /**
      * Hide your own armour: the tick box in the wardrobe empties the armour slots of your render state (elytra stay);
      * other players' choices come from the backend and can be overridden by the "always show armour" option.
      */
@@ -609,12 +716,12 @@ public final class CosmeticsClientGameTest implements FabricClientGameTest {
             == net.minecraft.world.item.Items.IRON_CHESTPLATE, "hiding is only visual: the armour is still worn");
         world.getServer().runCommand("item replace entity @a armor.chest with minecraft:elytra");
         context.runOnClient(mc -> {
-            ClientState.config().hideElytra = false;
+            ClientState.config().showOwn = false;
             mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         });
         context.waitTicks(5);
         context.takeScreenshot("htz_armor_hidden_elytra");
-        context.runOnClient(mc -> ClientState.config().hideElytra = true);
+        context.runOnClient(mc -> ClientState.config().showOwn = true);
 
         // Someone else's choice: hidden only if they hide it and you do not always show armour.
         UUID other = UUID.fromString("00000000-0000-4000-8000-0000000000aa");
@@ -637,7 +744,8 @@ public final class CosmeticsClientGameTest implements FabricClientGameTest {
     }
 
     private static void rightClick(ClientGameTestContext context, String key) {
-        int[] p = context.computeOnClient(mc -> ((CosmeticsScreen) mc.screen).regionCenter(key));
+        int[] p = context.computeOnClient(mc -> mc.screen instanceof EmotePagesScreen pages ? pages.regionCenter(key)
+            : ((CosmeticsScreen) mc.screen).regionCenter(key));
         if (p == null) throw new AssertionError("nothing clickable named " + key);
         double scale = context.computeOnClient(mc -> mc.getWindow().getGuiScale());
         context.getInput().setCursorPos(p[0] * scale + scale / 2, p[1] * scale + scale / 2);
@@ -701,9 +809,22 @@ public final class CosmeticsClientGameTest implements FabricClientGameTest {
     }
 
     private static void click(ClientGameTestContext context, String key) {
-        int[] p = context.computeOnClient(mc -> ((CosmeticsScreen) mc.screen).regionCenter(key));
+        int[] p = context.computeOnClient(mc -> mc.screen instanceof EmotePagesScreen pages ? pages.regionCenter(key)
+            : ((CosmeticsScreen) mc.screen).regionCenter(key));
         if (p == null) throw new AssertionError("nothing clickable named " + key);
         clickAt(context, p[0], p[1]);
+    }
+
+    /** Clicks something in the open window's list, scrolling down to it if needed. */
+    private static void clickInList(ClientGameTestContext context, String key) {
+        double scale = context.computeOnClient(mc -> mc.getWindow().getGuiScale());
+        int[] middle = context.computeOnClient(mc -> new int[]{mc.screen.width / 2, mc.screen.height / 2});
+        context.getInput().setCursorPos(middle[0] * scale, middle[1] * scale);
+        for (int i = 0; i < 20 && context.computeOnClient(mc -> ((CosmeticsScreen) mc.screen).regionCenter(key)) == null; i++) {
+            context.getInput().scroll(-1);
+            context.waitTicks(2);
+        }
+        click(context, key);
     }
 
     private static void clickAt(ClientGameTestContext context, int guiX, int guiY) {
@@ -728,7 +849,7 @@ public final class CosmeticsClientGameTest implements FabricClientGameTest {
      * takes screenshots of the cosmetics and turns them off again. Iris is reached by reflection because it is
      * not a compile dependency; this is test code and never ships in the mod.
      */
-    private static void shaderShots(ClientGameTestContext context, boolean hasHalo) {
+    private static void shaderShots(ClientGameTestContext context, TestSingleplayerContext world, boolean hasHalo) {
         String dir = System.getProperty("htzcosmetics.test.shaderpacks");
         if (dir == null || dir.isBlank() || !net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("iris")) return;
         String pack = context.computeOnClient(mc -> {
@@ -763,12 +884,50 @@ public final class CosmeticsClientGameTest implements FabricClientGameTest {
             context.takeScreenshot("htz_shaders_halo");
             context.runOnClient(mc -> OwnCosmetics.equip(CosmeticLibrary.get().definition("top_hat")));
         }
+        auraShots(context, world, "shaders");
         context.runOnClient(mc -> {
             try {
                 setShaders(pack, false);
             } catch (Exception e) {
                 throw new AssertionError("could not disable shaders", e);
             }
+        });
+        context.waitTicks(20);
+    }
+
+    /**
+     * Compatibility test only: a red aura with a hat and wings, at noon and with a low sun, from behind and from the
+     * front. Shader packs also draw players into their shadow map: no glow may end up away from the player.
+     */
+    private static void auraShots(ClientGameTestContext context, TestSingleplayerContext world, String name) {
+        String dir = System.getProperty("htzcosmetics.test.shaderpacks");
+        if (dir == null || dir.isBlank()) return;
+        List<String> ids = List.of("glow_aura", "wizard_hat", "demon_wings");
+        if (!context.computeOnClient(mc -> ids.stream().allMatch(id -> CosmeticLibrary.get().definition(id) != null))) return;
+        context.runOnClient(mc -> {
+            OwnCosmetics.unequipAll();
+            for (String id : ids) OwnCosmetics.equip(CosmeticLibrary.get().definition(id));
+            OwnCosmetics.setColor("glow_aura", 0xFF2020);
+            mc.player.setYRot(30);
+            mc.player.setXRot(5);
+        });
+        for (String time : List.of("noon", "12300")) {
+            world.getServer().runCommand("time set " + time);
+            for (CameraType camera : List.of(CameraType.THIRD_PERSON_BACK, CameraType.THIRD_PERSON_FRONT)) {
+                context.runOnClient(mc -> mc.options.setCameraType(camera));
+                context.waitTicks(20);
+                context.takeScreenshot("htz_aura_" + name + "_" + time + (camera == CameraType.THIRD_PERSON_BACK ? "_back" : "_front"));
+            }
+        }
+        world.getServer().runCommand("time set noon");
+        context.runOnClient(mc -> {
+            OwnCosmetics.setColor("glow_aura", null);
+            OwnCosmetics.unequipAll();
+            for (CosmeticDefinition def : CosmeticLibrary.get().available()) OwnCosmetics.equip(def);
+            OwnCosmetics.equip(CosmeticLibrary.get().definition("top_hat"));
+            mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+            mc.player.setYRot(0);
+            mc.player.setXRot(0);
         });
         context.waitTicks(20);
     }

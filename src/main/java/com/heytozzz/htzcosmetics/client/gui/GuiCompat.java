@@ -1,6 +1,7 @@
 package com.heytozzz.htzcosmetics.client.gui;
 
 import com.heytozzz.htzcosmetics.HtzCosmetics;
+import com.heytozzz.htzcosmetics.client.skin.SkinOverrides;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -36,20 +37,44 @@ public final class GuiCompat {
         //?}
     }
 
-    /** Skin of the logged-in account; the default skin until the real one has downloaded. */
+    /** Skin of the logged-in account (also one put on with the mod just now); the default skin until the real one has downloaded. */
     public static Supplier<SkinInfo> accountSkin(Minecraft mc) {
         //? if >=1.21.9 {
         /*var lookup = mc.getSkinManager().createLookup(mc.getGameProfile(), false);
         return () -> {
-            var skin = lookup.get();
+            var changed = SkinOverrides.skin(mc.getGameProfile());
+            var skin = changed != null ? changed : lookup.get();
             return new SkinInfo(skin.body().texturePath(), skin.model() == PlayerModelType.SLIM);
         };
         *///?} else {
         var lookup = mc.getSkinManager().lookupInsecure(mc.getGameProfile());
         return () -> {
-            var skin = lookup.get();
+            var changed = SkinOverrides.skin(mc.getGameProfile());
+            var skin = changed != null ? changed : lookup.get();
             return new SkinInfo(skin.texture(), skin.model() == PlayerSkin.Model.SLIM);
         };
+        //?}
+    }
+
+    /** Opens a page in the browser. */
+    public static void openUri(String uri) {
+        //? if >=26.3 {
+        /*com.mojang.blaze3d.Blaze3D.openUri(java.net.URI.create(uri));
+        *///?} else if >=1.21.11 {
+        /*net.minecraft.util.Util.getPlatform().openUri(uri);
+        *///?} else {
+        net.minecraft.Util.getPlatform().openUri(uri);
+        //?}
+    }
+
+    /** Opens a folder in the system's file browser. */
+    public static void openPath(java.nio.file.Path path) {
+        //? if >=26.3 {
+        /*com.mojang.blaze3d.Blaze3D.openPath(path);
+        *///?} else if >=1.21.11 {
+        /*net.minecraft.util.Util.getPlatform().openPath(path);
+        *///?} else {
+        net.minecraft.Util.getPlatform().openPath(path);
         //?}
     }
 

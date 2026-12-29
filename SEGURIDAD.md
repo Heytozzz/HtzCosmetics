@@ -34,7 +34,7 @@ política de código) y `cd backend && npm test`.
 | ✔ | Modelos: máx. 32 huesos, 256 cubos, coordenadas y tamaños acotados | `ModelParser`, `Limits` | `ModelParserTest` |
 | ✔ | Animaciones: máx. 8 clips, 64 keyframes por canal, 4096 en total, duración 0,05–60 s, valores acotados | `AnimationParser`, `Limits` | `AnimationParserTest` |
 | ✔ | Glow y aura: solo colores `#RRGGBB` (máx. 8) y números acotados (ciclo 0,25–60 s, bloom 0–1, radio ≤ 8 px, contorno ≤ 3 px, opacidad 0–1); van dentro del manifiesto firmado | `core/manifest/Glow`, `Aura` | `NewCosmeticTypesTest` |
-| ✔ | Colores elegidos: cada entrada guardada es `id` o `id:rrggbb` (exactamente 6 dígitos hexadecimales en minúscula), validada en el mod y en el servidor; un color no permitido por el cosmético se ignora y se usa el color por defecto | `EquippedEntry`, `Tint`, `backend/src/index.js` | `NewCosmeticTypesTest`, `backend/test` |
+| ✔ | Colores elegidos: cada entrada guardada es `id` o `id:rrggbb` (exactamente 6 dígitos hexadecimales en minúscula); los colores secundarios (máx. 3) van aparte, como `id:rrggbb:-:rrggbb`; todo validado en el mod y en el servidor; un color no permitido por el cosmético se ignora y se usa el color por defecto | `EquippedEntry`, `Tint`, `TintZones`, `backend/src/index.js` | `NewCosmeticTypesTest`, `backend/test` |
 | ✔ | Ropa: cada grupo solo puede seguir las partes del cuerpo que permite su categoría; el contenido nuevo lleva `minFormat` 2 para que versiones antiguas del mod lo ignoren en vez de leerlo mal | `ModelParser.checkAnchors`, `ManifestParser` | `NewCosmeticTypesTest`, `ClothingConverterTest` |
 | ✔ | Tamaños: manifiesto 512 KB, modelo 128 KB, textura 256 KB, firma 256 B; máx. 2000 cosméticos | `Limits` | varias |
 
@@ -46,7 +46,8 @@ política de código) y `cd backend && npm test`.
 | ✔ | No se siguen redirecciones; URLs con usuario, fragmento u otros puertos se bloquean | `SecureHttp` | `SecureHttpTest` |
 | ✔ | Timeouts de conexión y de petición; la respuesta se corta al pasar el límite (no se carga entera) | `SecureHttp.readCapped` | `SecureHttpTest` |
 | ✔ | Caché en disco limitada a 50 MB | `AssetCache` | `CacheTest` |
-| ✔ | El token de acceso de Minecraft y la clave privada del jugador nunca salen del PC; el backend solo recibe una firma del certificado de Mojang | `AuthClient` | `AuthClientTest`, `backend/test` |
+| ✔ | La clave privada del jugador nunca sale del PC; el backend solo recibe una firma del certificado de Mojang | `AuthClient` | `AuthClientTest`, `backend/test` |
+| ✔ | El token de acceso de Minecraft solo se usa al cambiar de skin y solo va a Mojang (`api.minecraftservices.com`), como hace el launcher: lo manda un cliente HTTP aparte que no puede hablar con nadie más, y el de nuestros servidores no puede hablar con ese | `MojangSkins`, `SecureHttp` | `MojangSkinsTest` |
 | ✔ | Backend: valida UUID e ids con expresiones estrictas, límites por IP (AUTH, READ, FRESH, WRITE), solo guarda UUID → lista de ids | `backend/src/index.js` | `backend/test/worker.test.js` (18) |
 | ✔ | Señal de cambio con cooldown: envío cada 5 s; recepción 10 s por jugador y 12 por minuto en total; backend 30/min por IP | `ChangeSignalPolicy`, backend | `ChangeSignalPolicyTest`, gametest |
 

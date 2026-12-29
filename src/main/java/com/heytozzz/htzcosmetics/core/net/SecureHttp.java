@@ -12,7 +12,7 @@ import java.util.OptionalLong;
 import java.util.Set;
 
 /**
- * The mod's only HTTP client.
+ * The mod's only HTTP client. Each instance reaches its own few hosts.
  * <ul>
  *   <li>HTTPS only, to a fixed whitelist of hosts, default port only, no user-info in URLs.</li>
  *   <li>Redirects are never followed (a redirect is treated as a failure).</li>
@@ -35,7 +35,7 @@ public final class SecureHttp {
         return new SecureHttp(Endpoints.ALLOWED_HOSTS, true, userAgent);
     }
 
-    /** Tests only (package-private): allows plain http to a local test server. */
+    /** Other hosts ({@link MojangSkins}), and plain http to a local server in tests. */
     SecureHttp(Set<String> allowedHosts, boolean requireHttps, String userAgent) {
         this.allowedHosts = Set.copyOf(allowedHosts);
         this.requireHttps = requireHttps;
@@ -69,6 +69,12 @@ public final class SecureHttp {
         if (jsonBody != null) b.header("Content-Type", "application/json");
         if (bearerToken != null) b.header("Authorization", "Bearer " + bearerToken);
         return send(b, uri, maxBytes);
+    }
+
+    /** POST with a body of any type and a bearer token. */
+    byte[] post(URI uri, byte[] body, String contentType, String bearerToken, int maxBytes) throws IOException {
+        return send(HttpRequest.newBuilder(uri).POST(HttpRequest.BodyPublishers.ofByteArray(body))
+            .header("Content-Type", contentType).header("Authorization", "Bearer " + bearerToken), uri, maxBytes);
     }
 
     private byte[] send(HttpRequest.Builder builder, URI uri, int maxBytes) throws IOException {

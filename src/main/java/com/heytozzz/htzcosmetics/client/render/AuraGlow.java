@@ -1,5 +1,6 @@
 package com.heytozzz.htzcosmetics.client.render;
 
+import com.heytozzz.htzcosmetics.core.model.GlowMesh;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.LightTexture;
@@ -38,6 +39,8 @@ final class AuraGlow {
      */
     static Vector3f playerCenter;
     private static final Vector3f CENTER = new Vector3f();
+    private static final Vector3f CAMERA = new Vector3f();
+    private static final float[] QUAD = new float[12];
 
     private AuraGlow() {
     }
@@ -117,6 +120,98 @@ final class AuraGlow {
                 }
             }
         }
+    }
+
+    /**
+     * The same glow for a cube with see-through pixels: each face looking at the camera casts the glow of its visible
+     * pixels backwards along the line of sight, onto the same panel behind the player. So it lines up with the pixels
+     * on screen. The pose is the cube's bone.
+     */
+    static void write(PoseStack.Pose pose, GlowQueue.Out vertices, CosmeticBaker.CubeGlow cube, float width, boolean gui,
+                      int color) {
+        INVERSE.set(pose.pose()).invert();
+        float cx = cube.center()[0] / 16.0F;
+        float cy = cube.center()[1] / 16.0F;
+        float cz = cube.center()[2] / 16.0F;
+        float distance = 0; // from the camera to the cube's centre (world only)
+        if (gui) {
+            INVERSE.transformDirection(TO_CAMERA.set(0, 0, 1));
+        } else {
+            INVERSE.transformPosition(CAMERA.set(0, 0, 0));
+            CAMERA.sub(cx, cy, cz, TO_CAMERA);
+            distance = TO_CAMERA.length();
+        }
+        if (TO_CAMERA.lengthSquared() < 1e-8F) return;
+        TO_CAMERA.normalize();
+
+        float back = -(Math.abs(TO_CAMERA.x) * cube.half()[0] + Math.abs(TO_CAMERA.y) * cube.half()[1]
+            + Math.abs(TO_CAMERA.z) * cube.half()[2]) / 16.0F;
+        float depth;
+        if (!gui && playerCenter != null) {
+            INVERSE.transformPosition(playerCenter, CENTER).sub(cx, cy, cz);
+            depth = Math.min(back - 0.02F, CENTER.dot(TO_CAMERA) - PLAYER_RADIUS);
+        } else {
+            depth = back - BEHIND_PLAYER;
+        }
+
+        for (FaceGlow face : cube.faces()) {
+            if (!faces(face, gui) && hasOpposite(cube, face, gui)) continue;
+            // A face seen almost from its side would leave a thin bright line sticking out: it fades instead.
+            int faded = fade(color, 1.6F * facing(face, gui));
+            if (faded >>> 24 == 0) continue;
+            float[] m = face.mesh(width);
+            for (int q = 0; q < m.length; q += GlowMesh.QUAD_FLOATS) {
+                for (int k = 0; k < 4; k++) {
+                    float a = FaceGlow.a(m, q, k);
+                    float b = FaceGlow.b(m, q, k);
+                    TMP.set(face.at(0, a, b), face.at(1, a, b), face.at(2, a, b));
+                    float d = (TMP.x - cx) * TO_CAMERA.x + (TMP.y - cy) * TO_CAMERA.y + (TMP.z - cz) * TO_CAMERA.z;
+                    if (gui) {
+                        TMP.fma(depth - d, TO_CAMERA);
+                    } else {
+                        if (distance - d < 1e-3F) return; // the camera is inside the cube
+                        TMP.sub(CAMERA).mul((distance - depth) / (distance - d)).add(CAMERA);
+                    }
+                    QUAD[k * 3] = TMP.x;
+                    QUAD[k * 3 + 1] = TMP.y;
+                    QUAD[k * 3 + 2] = TMP.z;
+                }
+                // Both windings: the render type culls back faces, and menus mirror the view.
+                for (int side = 0; side < 2; side++) {
+                    for (int k = 0; k < 4; k++) {
+                        int c = side == 0 ? k : 3 - k;
+                        vertices.vertex(pose, QUAD[c * 3], QUAD[c * 3 + 1], QUAD[c * 3 + 2], m[q + 4 + c * 2],
+                            m[q + 5 + c * 2], faded, TO_CAMERA.x, TO_CAMERA.y, TO_CAMERA.z);
+                    }
+                }
+            }
+        }
+    }
+
+    /** How much the face looks at the camera: 1 straight at it, 0 seen from its side, negative from behind. */
+    private static float facing(FaceGlow face, boolean gui) {
+        float[] n = face.normal;
+        if (gui) return n[0] * TO_CAMERA.x + n[1] * TO_CAMERA.y + n[2] * TO_CAMERA.z;
+        CAMERA.sub(face.middle(0), face.middle(1), face.middle(2), TMP).normalize();
+        return n[0] * TMP.x + n[1] * TMP.y + n[2] * TMP.z;
+    }
+
+    private static int fade(int color, float amount) {
+        return Math.round((color >>> 24) * Math.min(1, Math.abs(amount))) << 24 | color & 0xFFFFFF;
+    }
+
+    /** True if the camera sees the outside of this face. */
+    private static boolean faces(FaceGlow face, boolean gui) {
+        return facing(face, gui) > 0;
+    }
+
+    /** True if the face on the other side of the cube has something to see and looks at the camera instead. */
+    private static boolean hasOpposite(CosmeticBaker.CubeGlow cube, FaceGlow face, boolean gui) {
+        for (FaceGlow other : cube.faces()) {
+            float dot = other.normal[0] * face.normal[0] + other.normal[1] * face.normal[1] + other.normal[2] * face.normal[2];
+            if (dot < -0.5F && faces(other, gui)) return true;
+        }
+        return false;
     }
 
     private static void vertex(PoseStack.Pose pose, GlowQueue.Out vertices, float r, float u, float d,

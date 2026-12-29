@@ -3,6 +3,7 @@ package com.heytozzz.htzcosmetics.client;
 import com.heytozzz.htzcosmetics.core.manifest.CosmeticDefinition;
 import com.heytozzz.htzcosmetics.core.net.BackendClient;
 import com.heytozzz.htzcosmetics.core.net.EquippedEntry;
+import com.heytozzz.htzcosmetics.core.net.WornColors;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -13,22 +14,22 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Which cosmetics each player wears, and in which colour. Read every frame, so lookups are cheap and all lists are
- * immutable. The renderer draws at most one cosmetic per category (first one wins), whatever the list says.
+ * immutable.
  *
- * <p>Entries travel as {@code "id"} or {@code "id:rrggbb"} ({@link EquippedEntry}); a colour is only a request:
+ * <p>Entries are texts like {@code "id"} or {@code "id:rrggbb"} ({@link EquippedEntry}); a colour is only a request:
  * the renderer shows it only if the cosmetic allows it.
  */
 public final class EquippedCosmetics {
     /** One player's selection: ids in order, chosen colours by id, and the entries as saved/sent. */
-    private record Worn(List<String> ids, Map<String, Integer> colors, List<String> entries) {
+    private record Worn(List<String> ids, Map<String, WornColors> colors, List<String> entries) {
         static Worn of(List<EquippedEntry> list) {
             List<String> ids = new ArrayList<>();
-            Map<String, Integer> colors = new HashMap<>();
+            Map<String, WornColors> colors = new HashMap<>();
             List<String> entries = new ArrayList<>();
             for (EquippedEntry e : list) {
                 if (ids.contains(e.id()) || ids.size() >= BackendClient.MAX_EQUIPPED) continue;
                 ids.add(e.id());
-                if (e.color() != null) colors.put(e.id(), e.color());
+                if (!e.colors().equals(WornColors.NONE)) colors.put(e.id(), e.colors());
                 entries.add(e.format());
             }
             return new Worn(List.copyOf(ids), Map.copyOf(colors), List.copyOf(entries));
@@ -36,7 +37,7 @@ public final class EquippedCosmetics {
 
         List<EquippedEntry> list() {
             List<EquippedEntry> out = new ArrayList<>();
-            for (String id : ids) out.add(new EquippedEntry(id, colors.get(id)));
+            for (String id : ids) out.add(new EquippedEntry(id, colors.getOrDefault(id, WornColors.NONE)));
             return out;
         }
     }
@@ -52,10 +53,10 @@ public final class EquippedCosmetics {
         return w == null ? List.of() : w.ids();
     }
 
-    /** The colour the player chose for a cosmetic (0xRRGGBB), or null for its default colour. */
-    public static Integer color(UUID player, String id) {
+    /** The colours the player chose for a cosmetic. */
+    public static WornColors colors(UUID player, String id) {
         Worn w = BY_PLAYER.get(player);
-        return w == null ? null : w.colors().get(id);
+        return w == null ? WornColors.NONE : w.colors().getOrDefault(id, WornColors.NONE);
     }
 
     /** The selection as saved and sent: "id" or "id:rrggbb". */
@@ -75,28 +76,35 @@ public final class EquippedCosmetics {
         else BY_PLAYER.put(player, Worn.of(parsed));
     }
 
-    /** Equips a cosmetic in {@code color} (null = default), replacing whatever the player wore in its category. */
-    public static void equip(UUID player, CosmeticDefinition def, Integer color) {
-        BY_PLAYER.compute(player, (k, old) -> {
-            List<EquippedEntry> next = new ArrayList<>();
-            if (old != null) {
-                for (EquippedEntry e : old.list()) {
-                    CosmeticDefinition other = CosmeticLibrary.get().definition(e.id());
-                    if (!e.id().equals(def.id()) && (other == null || other.category() != def.category())) next.add(e);
-                }
-            }
-            next.add(new EquippedEntry(def.id(), color));
-            return Worn.of(next);
-        });
+    /**
+     * {@code entries} after putting on {@code def} in its default colour.
+     *
+     * @param keep which cosmetics of the same category stay on beside it
+     */
+    public static List<String> with(List<String> entries, CosmeticDefinition def, java.util.function.Predicate<String> keep) {
+        List<String> next = new ArrayList<>();
+        for (String text : entries) {
+            EquippedEntry e = EquippedEntry.parse(text);
+            CosmeticDefinition other = e == null ? null : CosmeticLibrary.get().definition(e.id());
+            if (other != null && (other.id().equals(def.id()) || other.category() == def.category() && !keep.test(e.id()))) continue;
+            next.add(text);
+        }
+        next.add(def.id());
+        return next;
     }
 
-    /** Changes the colour of a worn cosmetic (null = back to its default). @return false if it is not worn */
-    public static boolean setColor(UUID player, String id, Integer color) {
+    /**
+     * Changes a colour of a worn cosmetic (null = back to its default).
+     *
+     * @param part 0 = the main colour, 1 and up = the secondary ones
+     * @return false if it is not worn
+     */
+    public static boolean setColor(UUID player, String id, int part, Integer color) {
         boolean[] changed = {false};
         BY_PLAYER.computeIfPresent(player, (k, old) -> {
             if (!old.ids().contains(id)) return old;
             List<EquippedEntry> next = new ArrayList<>();
-            for (EquippedEntry e : old.list()) next.add(e.id().equals(id) ? new EquippedEntry(id, color) : e);
+            for (EquippedEntry e : old.list()) next.add(e.id().equals(id) ? new EquippedEntry(id, e.colors().with(part, color)) : e);
             changed[0] = true;
             return Worn.of(next);
         });

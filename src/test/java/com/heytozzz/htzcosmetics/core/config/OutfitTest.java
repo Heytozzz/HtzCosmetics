@@ -52,8 +52,8 @@ class OutfitTest {
     @Test
     void itemsAreValidatedAndCapped() {
         List<String> many = new ArrayList<>();
-        for (int i = 0; i < 15; i++) many.add("c" + i);
-        assertEquals(10, new Outfit("a", many).items().size());
+        for (int i = 0; i < 30; i++) many.add("c" + i);
+        assertEquals(24, new Outfit("a", many).items().size());
         assertEquals(List.of("top_hat:3070ff", "wings"),
             new Outfit("a", List.of("top_hat:3070ff", "BAD", "top_hat", "wings", "x:zzzzzz")).items());
     }
@@ -61,10 +61,10 @@ class OutfitTest {
     @Test
     void resolveSkipsMissingCosmeticsAndDisallowedColours() {
         Outfit set = new Outfit("party", List.of("gone", "top_hat:00ff00", "crown", "wings:00ff00", "wave"));
-        // "gone" no longer exists, "crown" is a second HEAD (first wins), "wave" is an emote (never worn),
+        // "gone" no longer exists, "wave" is an emote (never worn),
         // and wings only allow their palette: back to the default colour.
-        assertEquals(List.of("top_hat:00ff00", "wings"), set.resolve(DEFS::get));
-        assertEquals(3, set.missing(DEFS::get));
+        assertEquals(List.of("top_hat:00ff00", "crown", "wings"), set.resolve(DEFS::get));
+        assertEquals(2, set.missing(DEFS::get));
         assertEquals(List.of("wings:ff4040"), new Outfit("p", List.of("wings:ff4040")).resolve(DEFS::get));
     }
 

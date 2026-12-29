@@ -4,7 +4,7 @@ import java.util.EnumSet;
 import java.util.Set;
 
 /**
- * Equip slot. A player can wear at most one cosmetic per category.
+ * Equip slot. A player can wear several cosmetics of the same one.
  *
  * <p>Each category lists the body parts its pieces may follow. Multi-part cosmetics (clothing) attach each top-level
  * group of the model to its own body part; the first listed part is the default for groups that name none.

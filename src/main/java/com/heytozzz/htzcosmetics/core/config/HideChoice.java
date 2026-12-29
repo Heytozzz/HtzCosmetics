@@ -1,5 +1,6 @@
 package com.heytozzz.htzcosmetics.core.config;
 
+import com.heytozzz.htzcosmetics.core.manifest.Category;
 import com.heytozzz.htzcosmetics.core.manifest.CosmeticDefinition;
 
 /**
@@ -10,6 +11,11 @@ public record HideChoice(Boolean cape, Boolean elytra) {
     public static final HideChoice NONE = new HideChoice(null, null);
     /** Most cosmetics with a choice of their own. */
     public static final int MAX = 200;
+
+    /** Only what sits where the cape and the elytra are lets the player choose. */
+    public static boolean isFor(CosmeticDefinition def) {
+        return def.category() == Category.BACK || def.category() == Category.AURA;
+    }
 
     public boolean isEmpty() {
         return cape == null && elytra == null;

@@ -4,6 +4,8 @@ import com.heytozzz.htzcosmetics.core.manifest.Anchor;
 import com.heytozzz.htzcosmetics.core.model.Bone;
 import com.heytozzz.htzcosmetics.core.model.CosmeticModel;
 import com.heytozzz.htzcosmetics.core.model.Cube;
+import com.heytozzz.htzcosmetics.core.png.DecodedImage;
+import com.heytozzz.htzcosmetics.mixin.ModelPartAccessor;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.core.Direction;
 
@@ -58,8 +60,11 @@ public final class CosmeticBaker {
     /**
      * One cube, for the cosmetic's own glow: the bones from the top-level one down to the cube's bone (indices into
      * {@link Tree#bones()}), and the cube's centre and half size (with inflate) in that bone's space, in pixels.
+     *
+     * @param faces null when every face is fully visible: the glow goes around the cube. Otherwise the faces with
+     *              something to see, each with a glow that follows its visible pixels.
      */
-    public record CubeGlow(int[] chain, float[] center, float[] half) {
+    record CubeGlow(int[] chain, float[] center, float[] half, List<FaceGlow> faces) {
     }
 
     /** A complete copy of the model tree (pieces plus each bone's part, same order as the model's bones). */
@@ -75,13 +80,15 @@ public final class CosmeticBaker {
 
     /**
      * @param anchor      the cosmetic's own anchor (for top-level bones that name none)
+     * @param image       the texture (for an animated one, its frames stacked top to bottom)
+     * @param frameHeight height of one frame of {@code image}
      */
-    public static Baked bake(CosmeticModel model, Anchor anchor) {
-        Tree main = tree(model, anchor, 0);
+    public static Baked bake(CosmeticModel model, Anchor anchor, DecodedImage image, int frameHeight) {
+        Tree main = tree(model, anchor, 0, Shown.of(image, frameHeight));
         return new Baked(main, bounds(model, anchor, 0), bounds(model, anchor, 1)[0]);
     }
 
-    private static Tree tree(CosmeticModel model, Anchor anchor, float grow) {
+    private static Tree tree(CosmeticModel model, Anchor anchor, float grow, Shown shown) {
         List<Bone> bones = model.bones();
         int n = bones.size();
         ModelPart[] parts = new ModelPart[n];
@@ -147,13 +154,108 @@ public final class CosmeticBaker {
                     center[a] = (float) (c.origin()[a] + c.size()[a] / 2);
                     half[a] = (float) Math.max(0, c.size()[a] / 2 + c.inflate()) + grow;
                 }
-                glowsByPart.computeIfAbsent(part, x -> new ArrayList<>()).add(new CubeGlow(chainArray, center, half));
+                glowsByPart.computeIfAbsent(part, x -> new ArrayList<>()).add(new CubeGlow(chainArray, center, half,
+                    glowFaces(c, model.textureWidth(), model.textureHeight(), grow, shown)));
             }
         }
         List<Piece> pieces = new ArrayList<>();
         roots.forEach((a, r) -> pieces.add(new Piece(a, new ModelPart(List.of(), r),
             List.copyOf(glowsByPart.getOrDefault(a, List.of())), List.copyOf(facesByPart.getOrDefault(a, List.of())))));
         return new Tree(List.copyOf(pieces), parts);
+    }
+
+    /** Which pixels of a texture show; in an animated one, those that show in any frame. */
+    private record Shown(boolean[] pixels, int width, int height) {
+        /** Minecraft does not draw pixels with less alpha than this. */
+        private static final int MIN_ALPHA = 26;
+
+        static Shown of(DecodedImage image, int frameHeight) {
+            boolean[] pixels = new boolean[image.width() * frameHeight];
+            for (int y = 0; y < image.height(); y++) {
+                for (int x = 0; x < image.width(); x++) {
+                    if (image.pixel(x, y) >>> 24 >= MIN_ALPHA) pixels[y % frameHeight * image.width() + x] = true;
+                }
+            }
+            return new Shown(pixels, image.width(), frameHeight);
+        }
+
+        /** The pixel at texture coordinates 0-1. */
+        boolean at(float u, float v) {
+            int x = Math.max(0, Math.min(width - 1, (int) Math.floor(u * width)));
+            int y = Math.max(0, Math.min(height - 1, (int) Math.floor(v * height)));
+            return pixels[y * width + x];
+        }
+    }
+
+    /** See {@link CubeGlow#faces()}. */
+    private static List<FaceGlow> glowFaces(Cube c, int texWidth, int texHeight, float grow, Shown shown) {
+        // The faces exactly as they are drawn: corners in model units and texture coordinates.
+        List<Float> list = new ArrayList<>();
+        float[] move = new float[3];
+        float[] scale = {1, 1, 1};
+        boolean solid = true;
+        if (c.perFace()) {
+            for (Object face : c.faces()) solid &= face != null;
+            addFaces(perFace(c, texWidth, texHeight, grow), list);
+        } else if (c.wholeSize()) {
+            addFaces(toVanilla(c, texWidth, texHeight, grow), list);
+        } else {
+            ModelPart part = stretchedCube(c, texWidth, texHeight, grow);
+            move = new float[]{part.x / 16.0F, part.y / 16.0F, part.z / 16.0F};
+            scale = new float[]{part.xScale, part.yScale, part.zScale};
+            addFaces(((ModelPartAccessor) (Object) part).htzcosmetics$cubes().get(0), list);
+        }
+        List<FaceGlow> out = new ArrayList<>();
+        for (int i = 0; i + FaceQuads.FACE_FLOATS <= list.size(); i += FaceQuads.FACE_FLOATS) {
+            float[] origin = new float[3];
+            float[] alongA = new float[3];
+            float[] alongB = new float[3];
+            float lenA = 0;
+            float lenB = 0;
+            for (int a = 0; a < 3; a++) {
+                origin[a] = list.get(i + a) * scale[a] + move[a];
+                alongA[a] = list.get(i + 5 + a) * scale[a] + move[a] - origin[a];
+                alongB[a] = list.get(i + 15 + a) * scale[a] + move[a] - origin[a];
+                lenA += alongA[a] * alongA[a];
+                lenB += alongB[a] * alongB[a];
+            }
+            lenA = (float) Math.sqrt(lenA);
+            lenB = (float) Math.sqrt(lenB);
+            if (lenA < 1e-4F || lenB < 1e-4F) continue; // the sides of a flat cube
+            for (int a = 0; a < 3; a++) {
+                alongA[a] /= lenA;
+                alongB[a] /= lenB;
+            }
+            float u = list.get(i + 3);
+            float v = list.get(i + 4);
+            float ua = list.get(i + 8) - u;
+            float va = list.get(i + 9) - v;
+            float ub = list.get(i + 18) - u;
+            float vb = list.get(i + 19) - v;
+            int nx = pixels(ua, va, shown);
+            int ny = pixels(ub, vb, shown);
+            boolean[] visible = new boolean[nx * ny];
+            boolean any = false;
+            for (int y = 0; y < ny; y++) {
+                for (int x = 0; x < nx; x++) {
+                    float s = (x + 0.5F) / nx;
+                    float t = (y + 0.5F) / ny;
+                    boolean on = shown.at(u + ua * s + ub * t, v + va * s + vb * t);
+                    visible[y * nx + x] = on;
+                    any |= on;
+                    solid &= on;
+                }
+            }
+            if (!any) continue;
+            float[] normal = {list.get(i + 20), list.get(i + 21), list.get(i + 22)};
+            out.add(new FaceGlow(origin, alongA, alongB, normal, lenA, lenB, visible, nx, ny));
+        }
+        return solid ? null : List.copyOf(out);
+    }
+
+    /** How many pixels a side of a face covers in the texture (sides run along a row or a column of it). */
+    private static int pixels(float du, float dv, Shown shown) {
+        return Math.max(1, Math.round(Math.max(Math.abs(du) * shown.width(), Math.abs(dv) * shown.height())));
     }
 
     /**

@@ -109,6 +109,8 @@ Ejemplo de `cosmetic.json`:
   - `free`: `true` añade una rueda de colores para elegir cualquier color (por defecto `false`: solo los de la paleta).
   - `glow`: `true` (por defecto) hace que el brillo/aura también tome el color elegido. Para un aura, el `tint` sirve para que cada jugador elija el color de su aura.
 
+  Con `free: true`, el jugador también puede cambiar los **colores secundarios**: el mod agrupa solo los demás colores de la textura (hasta 3 grupos, por ejemplo dorado, marrón y azul) y ofrece cada uno en la ventana de color. No hay que marcar nada.
+
   En el juego, sobre la tarjeta de un cosmético equipado que admite color aparece un cuadradito con su color: al pulsarlo se abre la ventana de color (también desde «Equipados»). Si alguien manda un color que no está permitido, los demás le ven el color por defecto.
 - `name`: el nombre en inglés (`en_us`) es obligatorio. Cada nombre puede tener hasta 48 caracteres.
 

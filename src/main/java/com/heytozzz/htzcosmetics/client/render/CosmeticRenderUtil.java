@@ -6,6 +6,7 @@ import com.heytozzz.htzcosmetics.core.manifest.Aura;
 import com.heytozzz.htzcosmetics.core.manifest.Glow;
 import com.heytozzz.htzcosmetics.core.model.AnimationClip;
 import com.heytozzz.htzcosmetics.mixin.ModelPartAccessor;
+import com.heytozzz.htzcosmetics.core.net.WornColors;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.PlayerModel;
@@ -103,7 +104,7 @@ public final class CosmeticRenderUtil {
      * @param gui        true in menus (orthographic view), false in the world
      * @param silhouette draw a plain body under an aura (thumbnails, where no player is drawn)
      */
-    private static void draw(BakedCosmetic c, Integer color, PoseStack pose, AnchorPoser poser, GeometrySink sink,
+    private static void draw(BakedCosmetic c, WornColors color, PoseStack pose, AnchorPoser poser, GeometrySink sink,
                             float seconds, AnimationClip clip, float clipTime, int light, int overlay, boolean slim,
                             boolean gui, boolean silhouette) {
         if (c.definition().category().isEmote()
@@ -122,9 +123,9 @@ public final class CosmeticRenderUtil {
      * One worn cosmetic, the colour its wearer chose (null = default) and its animation: {@code clip} at
      * {@code clipTime} seconds (see {@link #draw}).
      */
-    public record Worn(BakedCosmetic cosmetic, Integer color, AnimationClip clip, float clipTime) {
+    public record Worn(BakedCosmetic cosmetic, WornColors color, AnimationClip clip, float clipTime) {
         /** In a menu: the idle clip (an emote's own clip), repeating on the menu clock so it can always be seen. */
-        public static Worn preview(BakedCosmetic cosmetic, Integer color, float seconds) {
+        public static Worn preview(BakedCosmetic cosmetic, WornColors color, float seconds) {
             if (cosmetic.definition().category().isEmote()) {
                 AnimationClip clip = com.heytozzz.htzcosmetics.client.Emotes.clip(cosmetic);
                 return new Worn(cosmetic, color, clip, clip == null ? -1 : com.heytozzz.htzcosmetics.client.Emotes.menuTime(clip, seconds));
@@ -134,7 +135,7 @@ public final class CosmeticRenderUtil {
         }
 
         /** In the world: the clip for what the player does, timed by the player's own tracker. */
-        public static Worn playing(BakedCosmetic cosmetic, Integer color, String id, AnimationClip.Trigger motion,
+        public static Worn playing(BakedCosmetic cosmetic, WornColors color, String id, AnimationClip.Trigger motion,
                                    AnimationTracker tracker, float now) {
             AnimationClip clip = CosmeticAnimator.choose(cosmetic, motion);
             if (clip == null) {
@@ -194,7 +195,8 @@ public final class CosmeticRenderUtil {
     }
 
     /**
-     * A soft glow around every cube of {@code piece}, faded with a round texture. Posed inside the (possibly deferred)
+     * A soft glow around every cube of {@code piece} (or, where the texture has see-through pixels, around the
+     * visible ones), faded with a round texture. Posed inside the (possibly deferred)
      * draw, like the model: the bone parts are shared.
      *
      * @param behind false: frames around each face of the cube, which follow its real shape (the cosmetic's own
@@ -211,6 +213,12 @@ public final class CosmeticRenderUtil {
             for (CosmeticBaker.CubeGlow g : glows) {
                 p.pushPose();
                 for (int b : g.chain()) bones[b].translateAndRotate(p);
+                if (g.faces() != null) { // see-through pixels: the glow follows the visible ones
+                    if (behind) AuraGlow.write(p.last(), vertices, g, width, gui, color);
+                    else for (FaceGlow face : g.faces()) face.write(p.last(), vertices, width, color);
+                    p.popPose();
+                    continue;
+                }
                 p.translate(g.center()[0] / 16.0F, g.center()[1] / 16.0F, g.center()[2] / 16.0F);
                 HALF[0] = g.half()[0] / 16.0F;
                 HALF[1] = g.half()[1] / 16.0F;
@@ -297,7 +305,7 @@ public final class CosmeticRenderUtil {
                 AuraModel.Box b = s.box();
                 pose.translate(b.cx() / 16.0F, b.cy() / 16.0F, b.cz() / 16.0F);
                 if (silhouette) drawPart(sink, pose, cutout(WHITE), s.base(), SILHOUETTE);
-                if (aura.fill() > 0) drawPart(sink, pose, additive(), s.fill(), fill);
+                if (aura.fill() > 0 && !ShadowPass.active()) drawPart(sink, pose, additive(), s.fill(), fill);
                 float[] half = s.half();
                 // Smooth glow behind the part: the wide bloom, then the brighter edge on top of it.
                 if (glow.bloom() > 0) {
@@ -322,7 +330,7 @@ public final class CosmeticRenderUtil {
     }
 
     /** Draws the cosmetic alone with its idle animation at {@code seconds}, pieces laid out like on a player. */
-    public static void drawIdle(BakedCosmetic c, Integer color, PoseStack pose, GeometrySink sink, float seconds,
+    public static void drawIdle(BakedCosmetic c, WornColors color, PoseStack pose, GeometrySink sink, float seconds,
                                 int light, int overlay) {
         var anchor = c.definition().anchor();
         Worn w = Worn.preview(c, color, seconds);
@@ -410,6 +418,7 @@ public final class CosmeticRenderUtil {
      */
     private static void glow(GeometrySink sink, PoseStack pose, ResourceLocation texture, boolean gui,
                              BiConsumer<PoseStack, GlowQueue.Out> body) {
+        if (ShadowPass.active()) return;
         if (gui || glowsRightAway) {
             sink.draw(pose, glowPanel(texture), (p, v) -> body.accept(p, GlowQueue.Out.of(v)));
             return;
@@ -436,7 +445,7 @@ public final class CosmeticRenderUtil {
         p.last().pose().set(pose.last().pose());
         p.last().normal().set(pose.last().normal());
         LATE.add(() -> sink.draw(p, type, body));
-        if (!gui && !glowsRightAway && !translucent) GlowQueue.after(p, type, body);
+        if (!gui && !glowsRightAway && !translucent && !ShadowPass.active()) GlowQueue.after(p, type, body);
     }
 
     private static void drawLate() {

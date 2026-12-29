@@ -7,7 +7,6 @@ import com.heytozzz.htzcosmetics.client.PlayerUuidAccess;
 import com.heytozzz.htzcosmetics.client.Presets;
 import com.heytozzz.htzcosmetics.core.config.ClientConfig;
 import com.heytozzz.htzcosmetics.core.config.HideChoice;
-import com.heytozzz.htzcosmetics.core.manifest.Category;
 import com.heytozzz.htzcosmetics.core.manifest.CosmeticDefinition;
 import com.heytozzz.htzcosmetics.core.model.AnimationClip;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -24,7 +23,6 @@ import net.minecraft.client.renderer.MultiBufferSource;
 //?}
 
 import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.UUID;
 
@@ -74,14 +72,12 @@ public final class CosmeticLayer extends RenderLayer<PlayerRenderState, PlayerMo
         AnimationTracker tracker = access.htzcosmetics$getTracker();
         CosmeticRenderUtil.AnchorPoser poser = CosmeticRenderUtil.onModel(model);
         boolean slim = CosmeticRenderUtil.slimArms(model);
-        EnumSet<Category> drawn = EnumSet.noneOf(Category.class);
         List<CosmeticRenderUtil.Worn> worn = new ArrayList<>(ids.size());
         for (String id : ids) {
             BakedCosmetic cosmetic = CosmeticLibrary.get().baked(id);
             if (cosmetic == null) continue; // not loaded yet, or rejected by validation
-            if (!drawn.add(cosmetic.definition().category())) continue; // one per category
             if (cosmetic.definition().category().isEmote()) continue; // emotes are played, not worn
-            worn.add(CosmeticRenderUtil.Worn.playing(cosmetic, EquippedCosmetics.color(uuid, id), id, motion, tracker,
+            worn.add(CosmeticRenderUtil.Worn.playing(cosmetic, EquippedCosmetics.colors(uuid, id), id, motion, tracker,
                 seconds));
         }
         if (emote != null) worn.add(emote);
@@ -106,7 +102,7 @@ public final class CosmeticLayer extends RenderLayer<PlayerRenderState, PlayerMo
 
     /**
      * True if this player wears (and the viewer sees) a cosmetic that hides the elytra, or plays an emote with props
-     * that does, and the viewer's options let cosmetics do that.
+     * that does.
      */
     public static boolean hidesElytra(PlayerRenderState state) {
         return hides(state, false);
@@ -118,7 +114,7 @@ public final class CosmeticLayer extends RenderLayer<PlayerRenderState, PlayerMo
     }
 
     private static boolean hides(PlayerRenderState state, boolean cape) {
-        if (!ClientState.config().hideElytra || state.isInvisible || state.isSpectator) return false;
+        if (state.isInvisible || state.isSpectator) return false;
         PlayerUuidAccess access = (PlayerUuidAccess) state;
         CosmeticRenderUtil.Worn emote = access.htzcosmetics$getEmote(); // null when its props are not drawn
         UUID uuid = access.htzcosmetics$getUuid();
@@ -134,7 +130,7 @@ public final class CosmeticLayer extends RenderLayer<PlayerRenderState, PlayerMo
 
     /** As the cosmetic was published or, for your own, as you chose in the wardrobe. */
     private static boolean hides(UUID uuid, CosmeticDefinition def, boolean cape) {
-        HideChoice choice = ClientState.self().equals(uuid) ? Presets.hideChoice(def.id()) : HideChoice.NONE;
+        HideChoice choice = HideChoice.isFor(def) && ClientState.self().equals(uuid) ? Presets.hideChoice(def.id()) : HideChoice.NONE;
         return cape ? choice.hidesCape(def) : choice.hidesElytra(def);
     }
 
