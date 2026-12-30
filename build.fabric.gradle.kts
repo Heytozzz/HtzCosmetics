@@ -128,6 +128,9 @@ loom {
     }
 }
 
+// Code for other loaders and for the Minecraft versions before 1.21.2 (see gradle/legacy.gradle.kts).
+sourceSets.main { java.exclude("**/legacy/**", "**/forge/**", "**/neoforge/**") }
+
 java {
     withSourcesJar()
     targetCompatibility = requiredJava
@@ -162,7 +165,7 @@ tasks {
         filesMatching("fabric.mod.json") { expand(props) }
 
         // Files that belong to other loaders are not packed into the Fabric jar.
-        exclude("META-INF/neoforge.mods.toml", "META-INF/mods.toml")
+        exclude("META-INF/neoforge.mods.toml", "META-INF/mods.toml", "pack.mcmeta", "htzcosmetics.legacy.mixins.json")
     }
 
     test {

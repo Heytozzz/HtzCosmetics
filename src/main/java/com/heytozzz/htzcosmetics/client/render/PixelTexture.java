@@ -61,7 +61,11 @@ public final class PixelTexture {
     private final DynamicTexture texture;
 
     public PixelTexture(String label, NativeImage pixels) {
+        //? if >=1.21.5 {
         this.texture = new DynamicTexture(() -> label, pixels); // also uploads
+        //?} else {
+        /*this.texture = new DynamicTexture(pixels); // also uploads
+        *///?}
     }
 
     /** Makes the texture usable as {@code id}; whatever had that name before is freed. */
@@ -82,4 +86,28 @@ public final class PixelTexture {
         texture.upload();
     }
     //?}
+
+    /** Sets a pixel, given as ARGB. */
+    public static void setPixel(NativeImage image, int x, int y, int argb) {
+        //? if >=1.21.2 {
+        image.setPixel(x, y, argb);
+        //?} else {
+        /*image.setPixelRGBA(x, y, swapRedAndBlue(argb));
+        *///?}
+    }
+
+    /** A pixel as ARGB. */
+    public static int getPixel(NativeImage image, int x, int y) {
+        //? if >=1.21.2 {
+        return image.getPixel(x, y);
+        //?} else {
+        /*return swapRedAndBlue(image.getPixelRGBA(x, y));
+        *///?}
+    }
+
+    //? if <1.21.2 {
+    /*private static int swapRedAndBlue(int color) { // these versions keep pixels as ABGR
+        return color & 0xFF00FF00 | (color & 0xFF) << 16 | color >> 16 & 0xFF;
+    }
+    *///?}
 }

@@ -47,13 +47,24 @@ public final class GuiCompat {
             return new SkinInfo(skin.body().texturePath(), skin.model() == PlayerModelType.SLIM);
         };
         *///?} else {
-        var lookup = mc.getSkinManager().lookupInsecure(mc.getGameProfile());
+        //? if >=1.20.2 {
+        var lookup = mc.getSkinManager().lookupInsecure(profile(mc));
+        //?} else
+        /*var lookup = PlayerSkin.lookup(profile(mc));*/
         return () -> {
-            var changed = SkinOverrides.skin(mc.getGameProfile());
+            var changed = SkinOverrides.skin(profile(mc));
             var skin = changed != null ? changed : lookup.get();
             return new SkinInfo(skin.texture(), skin.model() == PlayerSkin.Model.SLIM);
         };
         //?}
+    }
+
+    /** The profile of the logged-in account. */
+    public static com.mojang.authlib.GameProfile profile(Minecraft mc) {
+        //? if >=1.20.2 {
+        return mc.getGameProfile();
+        //?} else
+        /*return PlayerSkin.ownProfile();*/
     }
 
     /** Opens a page in the browser. */
@@ -73,6 +84,8 @@ public final class GuiCompat {
         /*com.mojang.blaze3d.Blaze3D.openPath(path);
         *///?} else if >=1.21.11 {
         /*net.minecraft.util.Util.getPlatform().openPath(path);
+        *///?} else if <1.20.5 {
+        /*net.minecraft.Util.getPlatform().openFile(path.toFile());
         *///?} else {
         net.minecraft.Util.getPlatform().openPath(path);
         //?}

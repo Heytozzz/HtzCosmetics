@@ -13,6 +13,7 @@ import com.heytozzz.htzcosmetics.core.skin.SkinImage;
 import com.heytozzz.htzcosmetics.core.skin.SkinLibrary;
 import com.heytozzz.htzcosmetics.core.skin.SkinTextures;
 import com.mojang.blaze3d.platform.NativeImage;
+//? if fabric
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -88,7 +89,7 @@ public final class Skins {
     /** The name of your skin's texture, or null (a default skin). */
     public static String ownHash() {
         SkinChange change = SkinOverrides.get(ClientState.self());
-        return change != null ? change.hash() : SkinOverrides.textures(Minecraft.getInstance().getGameProfile()).skin();
+        return change != null ? change.hash() : SkinOverrides.textures(GuiCompat.profile(Minecraft.getInstance())).skin();
     }
 
     // ------------------------------------------------------------------ saved skins
@@ -146,7 +147,7 @@ public final class Skins {
     private static ResourceLocation upload(SkinImage image) {
         NativeImage copy = new NativeImage(SkinImage.SIZE, SkinImage.SIZE, false);
         for (int y = 0; y < SkinImage.SIZE; y++) {
-            for (int x = 0; x < SkinImage.SIZE; x++) copy.setPixel(x, y, image.pixel(x, y));
+            for (int x = 0; x < SkinImage.SIZE; x++) PixelTexture.setPixel(copy, x, y, image.pixel(x, y));
         }
         ResourceLocation id = ResourceLocation.fromNamespaceAndPath(HtzCosmetics.MOD_ID, "saved_skin/" + nextTexture++);
         new PixelTexture(id.toString(), copy).register(id);
@@ -159,7 +160,7 @@ public final class Skins {
         try (NativeImage image = NativeImage.read(png)) {
             int[] argb = new int[SkinImage.SIZE * image.getHeight()];
             for (int y = 0; y < image.getHeight(); y++) {
-                for (int x = 0; x < SkinImage.SIZE; x++) argb[y * SkinImage.SIZE + x] = image.getPixel(x, y);
+                for (int x = 0; x < SkinImage.SIZE; x++) argb[y * SkinImage.SIZE + x] = PixelTexture.getPixel(image, x, y);
             }
             return SkinImage.of(argb, image.getHeight());
         } catch (IOException | RuntimeException e) {
@@ -325,11 +326,16 @@ public final class Skins {
 
     /** The folder given to the game with --assetsDir, or the one it uses without it. */
     private static Path assets() {
+        //? if !fabric {
+        /*Path skins = com.heytozzz.htzcosmetics.client.legacy.SkinFolder.path;
+        if (skins != null && skins.getParent() != null) return skins.getParent();
+        *///?} else {
         String[] args = FabricLoader.getInstance().getLaunchArguments(true);
         for (int i = 0; i < args.length; i++) {
             if (args[i].equals("--assetsDir") && i + 1 < args.length) return Path.of(args[i + 1]);
             if (args[i].startsWith("--assetsDir=")) return Path.of(args[i].substring("--assetsDir=".length()));
         }
+        //?}
         return Minecraft.getInstance().gameDirectory.toPath().resolve("assets");
     }
 

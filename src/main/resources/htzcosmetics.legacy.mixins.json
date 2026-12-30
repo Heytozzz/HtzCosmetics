@@ -1,0 +1,25 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.heytozzz.htzcosmetics.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "htzcosmetics.refmap.json",
+  "client": [
+    "ModelPartAccessor",
+    "OptionsMixin",
+    "PlayerInfoMixin",
+    "PlayerModelAccessor",
+    "SkinPartsAccessor",
+    "UserApiAccessor",
+    "legacy.CapeLayerMixin",
+    "legacy.ElytraLayerMixin",
+    "legacy.HumanoidArmorLayerMixin",
+    "legacy.HumanoidModelMixin",
+    "legacy.InventoryScreenMixin",
+    "legacy.PlayerRendererMixin",
+    "legacy.SkinManagerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

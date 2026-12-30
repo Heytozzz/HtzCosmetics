@@ -154,6 +154,8 @@ public final class EmotePagesScreen extends Screen {
     *///?} else {
     public void render(GuiGraphics g, int mx, int my, float partialTick) {
     //?}
+        //? if <1.21.6
+        /*com.heytozzz.htzcosmetics.client.legacy.LegacyGui.background(this, g);*/
         regions.clear();
         List<EmotePage> pages = Presets.emotePages();
         List<String> now = Emotes.page(page);
@@ -353,6 +355,8 @@ public final class EmotePagesScreen extends Screen {
     @Override
     //? if >=26.4 {
     /*public void extractBackground(GuiGraphicsExtractor g) {
+    *///?} else if <1.20.2 {
+    /*public void renderBackground(GuiGraphics g) {
     *///?} else {
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
     //?}

@@ -149,7 +149,22 @@ public final class PlayerPose {
     /** Moves the body parts of {@code model} (already posed by vanilla for this frame). */
     public void applyTo(HumanoidModel<?> model) {
         applyToParts(model.head, model.body, model.rightArm, model.leftArm, model.rightLeg, model.leftLeg);
+        //? if <1.21.2 {
+        /*int b = PlayerPart.BODY.ordinal();
+        if (any && MOVED[b]) bodyMoved.set(DELTA[b]);
+        else bodyMoved.identity();
+        com.heytozzz.htzcosmetics.client.legacy.LegacyModels.followParts(model);
+        *///?}
     }
+
+    //? if <1.21.2 {
+    /*private final Matrix4f bodyMoved = new Matrix4f();
+
+    // Capes and elytra are not part of the body in these versions: moves them with it.
+    public void followBody(PoseStack pose) {
+        if (any) CosmeticRenderUtil.transform(pose, bodyMoved);
+    }
+    *///?}
 
     /** Same as {@link #applyTo}, for the parts an animation mod draws instead (any may be null: left alone). */
     public void applyToParts(ModelPart head, ModelPart body, ModelPart rightArm, ModelPart leftArm, ModelPart rightLeg,
@@ -192,9 +207,15 @@ public final class PlayerPose {
                 pz = pivot[i][2];
             } else {
                 var rest = part.getInitialPose();
+                //? if >=1.21.2 {
                 px = rest.x();
                 py = rest.y();
                 pz = rest.z();
+                //?} else {
+                /*px = rest.x;
+                py = rest.y;
+                pz = rest.z;
+                *///?}
             }
             delta.translate((px + pos[i * 3]) / 16.0F, (py + pos[i * 3 + 1]) / 16.0F, (pz + pos[i * 3 + 2]) / 16.0F)
                 .rotateZYX(rot[i * 3 + 2], rot[i * 3 + 1], rot[i * 3])
@@ -244,7 +265,7 @@ public final class PlayerPose {
             float tilt = (float) Math.sqrt(reactForward * reactForward + reactLeft * reactLeft);
             if (tilt > 1e-4F) FINAL.rotate(tilt, reactForward / tilt, 0, reactLeft / tilt);
             FINAL.translate(0, reactHeight / 16.0F, 0);
-            pose.mulPose(FINAL);
+            CosmeticRenderUtil.transform(pose, FINAL);
         }
         if (!used[ROOT]) return;
         float px = pivot[ROOT] != null ? pivot[ROOT][0] : 0;
@@ -254,7 +275,7 @@ public final class PlayerPose {
             .rotateZYX(rot[2], rot[1], rot[0])
             .scale(scale[0], scale[1], scale[2])
             .translate(-px / 16.0F, -py / 16.0F, -pz / 16.0F);
-        pose.mulPose(FINAL);
+        CosmeticRenderUtil.transform(pose, FINAL);
     }
 
     /** Same as {@link #applyRootAtFeet}, for a pose at the model origin (menus). */

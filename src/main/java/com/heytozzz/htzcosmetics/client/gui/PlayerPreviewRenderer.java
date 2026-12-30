@@ -85,7 +85,10 @@ public final class PlayerPreviewRenderer extends HtzPipRenderer<PlayerPreviewRen
         drawer.draw(pose, CosmeticRenderUtil.translucent(skin), (p, vertices) -> {
             model.resetPose(); // posed here: the drawing may happen later, after other previews used the model
             body.applyTo(model);
+            //? if >=1.21.2 {
             model.root().render(p, vertices, light, OverlayTexture.NO_OVERLAY);
+            //?} else
+            /*com.heytozzz.htzcosmetics.client.legacy.LegacyModels.render(model, p, vertices, light, OverlayTexture.NO_OVERLAY);*/
         });
         model.resetPose(); // cosmetic anchors read the posed parts right now
         body.applyTo(model);

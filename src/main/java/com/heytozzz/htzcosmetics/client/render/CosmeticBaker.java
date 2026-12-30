@@ -333,7 +333,8 @@ public final class CosmeticBaker {
      * A per-face UV cube: a vanilla cube with only the faces that have a texture, each given its own corners
      * (including Blockbench's face rotation).
      */
-    /** Appends the faces of a built cube to {@code out} in {@link FaceQuads} layout. */
+    //? if >=1.21.2 {
+    // Appends the faces of a built cube to "out" in FaceQuads layout.
     private static void addFaces(ModelPart.Cube cube, List<Float> out) {
         for (ModelPart.Polygon polygon : cube.polygons) {
             for (ModelPart.Vertex v : polygon.vertices()) {
@@ -380,10 +381,60 @@ public final class CosmeticBaker {
         }
         return cube;
     }
+    //?} else {
+    /*// The faces of a cube are private in these versions: they are read by drawing it.
+    private static void addFaces(ModelPart.Cube cube, List<Float> out) {
+        List<float[]> corners = com.heytozzz.htzcosmetics.client.legacy.LegacyModels.corners(cube);
+        for (int i = 0; i < corners.size(); i++) {
+            float[] v = corners.get(i);
+            for (int k : new int[]{0, 1, 2, 6, 7}) out.add(v[k]);
+            if (i % 4 == 3) for (int k = 3; k < 6; k++) out.add(v[k]);
+        }
+    }
+
+    private static void addFaces(PerFace cube, List<Float> out) {
+        List<float[]> corners = com.heytozzz.htzcosmetics.client.legacy.LegacyModels.corners(cube.cube());
+        for (int i = 0; i + 4 <= corners.size(); i += 4) {
+            float[] normal = corners.get(i); // x, y, z, normal x, y, z, u, v
+            int face = faceIndex(normal[3], normal[4], normal[5]);
+            double[][] uvs = Cube.corners(cube.source().faces()[face]);
+            int[] map = face >= 4 ? TOP_BOTTOM_CORNERS : SIDE_CORNERS;
+            for (int k = 0; k < 4; k++) {
+                float[] v = corners.get(i + k);
+                out.add(v[0]);
+                out.add(v[1]);
+                out.add(v[2]);
+                out.add((float) (uvs[map[k]][0] / cube.texWidth()));
+                out.add((float) (uvs[map[k]][1] / cube.texHeight()));
+            }
+            out.add(normal[3]);
+            out.add(normal[4]);
+            out.add(normal[5]);
+        }
+    }
+
+    private record PerFace(ModelPart.Cube cube, Cube source, int texWidth, int texHeight) {
+    }
+
+    private static PerFace perFace(Cube c, int texWidth, int texHeight, float extraGrow) {
+        Set<Direction> visible = EnumSet.noneOf(Direction.class);
+        for (int i = 0; i < VANILLA_FACE.length; i++) {
+            if (c.faces()[i] != null) visible.add(VANILLA_FACE[i]);
+        }
+        float grow = (float) c.inflate() + extraGrow;
+        return new PerFace(new ModelPart.Cube(0, 0,
+            (float) c.origin()[0], (float) c.origin()[1], (float) c.origin()[2],
+            (float) c.size()[0], (float) c.size()[1], (float) c.size()[2],
+            grow, grow, grow, false, texWidth, texHeight, visible), c, texWidth, texHeight);
+    }
+    *///?}
 
     /** Index in {@link Cube#FACE_NAMES} of the vanilla face with this normal. */
     private static int faceIndex(float x, float y, float z) {
+        //? if >=1.21.2 {
         Direction d = Direction.getApproximateNearest(x, y, z);
+        //?} else
+        /*Direction d = Direction.getNearest(x, y, z);*/
         for (int i = 0; i < VANILLA_FACE.length; i++) {
             if (VANILLA_FACE[i] == d) return i;
         }

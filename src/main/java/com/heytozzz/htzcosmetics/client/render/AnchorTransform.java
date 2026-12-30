@@ -67,7 +67,7 @@ final class AnchorTransform {
         Matrix4f animated = localMatrix(SCRATCH);
         if (animated.equals(REST, 1e-5f)) return;
         DELTA.set(animated).mul(REST.invert());
-        pose.mulPose(DELTA);
+        CosmeticRenderUtil.transform(pose, DELTA);
     }
 
     private static Matrix4f localMatrix(ModelPart part) {

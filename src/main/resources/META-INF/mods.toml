@@ -1,0 +1,28 @@
+modLoader = "javafml"
+loaderVersion = "${loader_range}"
+license = "MIT (code), All Rights Reserved (assets)"
+issueTrackerURL = "https://github.com/Heytozzz/HtzCosmetics/issues"
+
+[[mods]]
+modId = "${id}"
+version = "${version}"
+displayName = "${name}"
+displayTest = "IGNORE_ALL_VERSION"
+displayURL = "https://github.com/Heytozzz/HtzCosmetics"
+logoFile = "assets/htzcosmetics/icon.png"
+authors = "heytozzz"
+description = "Free client-side cosmetics, visible to every player who has the mod."
+
+[[dependencies.${id}]]
+modId = "forge"
+mandatory = true
+versionRange = "${forge}"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.${id}]]
+modId = "minecraft"
+mandatory = true
+versionRange = "${minecraft}"
+ordering = "NONE"
+side = "CLIENT"

@@ -22,9 +22,23 @@ public class PlayerInfoMixin {
     @Final
     private GameProfile profile;
 
+    //? if >=1.20.2 {
     @Inject(method = "getSkin", at = @At("RETURN"), cancellable = true)
     private void htzcosmetics$newSkin(CallbackInfoReturnable<PlayerSkin> cir) {
         PlayerSkin skin = SkinOverrides.skin(profile);
         if (skin != null) cir.setReturnValue(skin);
     }
+    //?} else {
+    /*@Inject(method = "getSkinLocation", at = @At("RETURN"), cancellable = true)
+    private void htzcosmetics$newSkin(CallbackInfoReturnable<net.minecraft.resources.ResourceLocation> cir) {
+        PlayerSkin skin = SkinOverrides.skin(profile);
+        if (skin != null) cir.setReturnValue(skin.texture());
+    }
+
+    @Inject(method = "getModelName", at = @At("RETURN"), cancellable = true)
+    private void htzcosmetics$newModel(CallbackInfoReturnable<String> cir) {
+        PlayerSkin skin = SkinOverrides.skin(profile);
+        if (skin != null) cir.setReturnValue(skin.model() == PlayerSkin.Model.SLIM ? "slim" : "default");
+    }
+    *///?}
 }

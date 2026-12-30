@@ -1,6 +1,6 @@
 # HtzCosmetics
 
-Free, client-side cosmetics for Minecraft (Fabric). Hats, halos and more, visible to every player who also
+Free, client-side cosmetics for Minecraft (Fabric, Forge and NeoForge). Hats, halos and more, visible to every player who also
 has the mod. It works on any server, including vanilla ones: the server does not need the mod.
 
 ## Features
@@ -25,7 +25,12 @@ has the mod. It works on any server, including vanilla ones: the server does not
 | 26.3 | 0.19.3+ | 0.160.5+ |
 | 26.4, 26.4.1 | 0.20.0+ | 0.169.2+ |
 
-Forge and NeoForge (1.20.1 – 1.21.1) are planned.
+| Minecraft | Forge | NeoForge |
+|---|---|---|
+| 1.20.1 | 47.1.3+ | 47.1.106 (use the Forge file) |
+| 1.21.1 | 52.0.16+ | 21.1.1+ |
+
+On Forge and NeoForge there is no support for Entity Model Features yet.
 
 ## Security
 

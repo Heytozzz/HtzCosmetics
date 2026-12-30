@@ -72,6 +72,8 @@ public final class EmoteWheelScreen extends Screen {
     *///?} else {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
     //?}
+        //? if <1.21.6
+        /*com.heytozzz.htzcosmetics.client.legacy.LegacyGui.background(this, g);*/
         hovered = onBar(mouseX, mouseY) ? -2 : ring.slotAt(mouseX, mouseY);
         String lang = Minecraft.getInstance().getLanguageManager().getSelected();
         var playerSkin = skin == null ? null : skin.get();
@@ -116,6 +118,8 @@ public final class EmoteWheelScreen extends Screen {
     @Override
     //? if >=26.4 {
     /*public void extractBackground(GuiGraphicsExtractor g) {
+    *///?} else if <1.20.2 {
+    /*public void renderBackground(GuiGraphics g) {
     *///?} else {
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
     //?}

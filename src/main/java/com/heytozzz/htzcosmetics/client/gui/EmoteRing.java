@@ -165,8 +165,13 @@ final class EmoteRing {
         float size = Math.min(1, room / font.width(text));
         var pose = g.pose();
         pose.pushMatrix();
+        //? if >=1.21.6 {
         pose.translate(centerX, y + 4);
         pose.scale(size, size);
+        //?} else {
+        /*pose.translate(centerX, y + 4, 0);
+        pose.scale(size, size, 1);
+        *///?}
         g.drawString(font, text, -font.width(text) / 2, -4, color, true);
         pose.popMatrix();
     }

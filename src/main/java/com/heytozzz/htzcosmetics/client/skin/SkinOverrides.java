@@ -101,7 +101,12 @@ public final class SkinOverrides {
         *///?} else {
         PropertyMap properties = profile.getProperties();
         //?}
-        for (Property p : properties.get("textures")) return p.value();
+        for (Property p : properties.get("textures")) {
+            //? if >=1.20.2 {
+            return p.value();
+            //?} else
+            /*return p.getValue();*/
+        }
         return null;
     }
 
@@ -121,6 +126,8 @@ public final class SkinOverrides {
     private static Supplier<PlayerSkin> lookup(GameProfile profile) {
         //? if >=1.21.9 {
         /*return Minecraft.getInstance().getSkinManager().createLookup(profile, false);
+        *///?} else if <1.20.2 {
+        /*return PlayerSkin.lookup(profile);
         *///?} else {
         return Minecraft.getInstance().getSkinManager().lookupInsecure(profile);
         //?}

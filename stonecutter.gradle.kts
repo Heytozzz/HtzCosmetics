@@ -40,7 +40,9 @@ stonecutter parameters {
         string(current.parsed >= "26.1") { replace("public void render(", "public void extractRenderState(") }
         string(current.parsed >= "26.1") { replace("public void renderBackground(", "public void extractBackground(") }
         // Fabric API 26.x adopted Mojang names.
-        string(current.parsed >= "26.1") { replace("ClientCommandManager", "ClientCommands") }
+        // Two rules, so that Forge's RegisterClientCommandsEvent is left alone.
+        string(current.parsed >= "26.1") { replace("ClientCommandManager.", "ClientCommands.") }
+        string(current.parsed >= "26.1") { replace("v2.ClientCommandManager;", "v2.ClientCommands;") }
         string(current.parsed >= "26.1") { replace("keybinding.v1.KeyBindingHelper", "keymapping.v1.KeyMappingHelper") }
         string(current.parsed >= "26.1") { replace("KeyBindingHelper.registerKeyBinding", "KeyMappingHelper.registerKeyMapping") }
         string(current.parsed >= "26.1") { replace("KeyBindingHelper.getBoundKeyOf", "KeyMappingHelper.getBoundKeyOf") }
@@ -77,6 +79,42 @@ stonecutter parameters {
         string(current.parsed >= "1.21.9") {
             replace("collector.submitCustomGeometry(p, type,",
                 "com.heytozzz.htzcosmetics.client.render.CosmeticRenderUtil.inOrder(collector, type).submitCustomGeometry(p, type,")
+        }
+        // --- Older versions (Forge / NeoForge) ---
+        // Before 1.21.2 there were no render states, and before 1.21.6 no "picture in picture" 3D in menus: small
+        // classes with the same names stand in for them (client/legacy).
+        // Only registered for those versions: some of them search for longer versions of the texts above, and would
+        // otherwise get in their way. So 1.20.1 and 1.21.1 can be built, but not made the active version.
+        if (current.parsed < "1.21.6") {
+            val legacy = "com.heytozzz.htzcosmetics.client.legacy"
+            string(current.parsed < "1.21.2") {
+                replace("net.minecraft.client.renderer.entity.state.PlayerRenderState", "$legacy.PlayerRenderState")
+            }
+            string(current.parsed < "1.21.6") {
+                replace("net.minecraft.client.gui.render.state.pip.PictureInPictureRenderState", "$legacy.PictureInPictureRenderState")
+            }
+            string(current.parsed < "1.21.6") {
+                replace("net.minecraft.client.gui.render.pip.PictureInPictureRenderer", "$legacy.PictureInPictureRenderer")
+            }
+            string(current.parsed < "1.21.6") { replace("com.mojang.blaze3d.platform.Lighting;", "$legacy.Lighting;") }
+            string(current.parsed < "1.21.6") { replace("g.guiRenderState.submitPicturesInPictureState(", "$legacy.LegacyGui.picture(g, ") }
+            string(current.parsed < "1.21.6") { replace("g.scissorStack.peek()", "$legacy.LegacyGui.scissor(g)") }
+            string(current.parsed < "1.21.6") { replace("g.nextStratum()", "$legacy.LegacyGui.nextStratum(g)") }
+            string(current.parsed < "1.21.6") { replace("g.setTooltipForNextFrame(font,", "$legacy.LegacyGui.tooltip(font,") }
+            string(current.parsed < "1.21.6") { replace("g.setComponentTooltipForNextFrame(font,", "$legacy.LegacyGui.tooltips(font,") }
+            string(current.parsed < "1.21.6") { replace("pose.pushMatrix()", "pose.pushPose()") }
+            string(current.parsed < "1.21.6") { replace("pose.popMatrix()", "pose.popPose()") }
+            string(current.parsed < "1.21.2") { replace("model.resetPose()", "$legacy.LegacyModels.resetPose(model)") }
+            // 1.20.1
+            string(current.parsed < "1.21") { replace("ResourceLocation.fromNamespaceAndPath(", "new ResourceLocation(") }
+            string(current.parsed < "1.20.2") { replace("net.minecraft.client.resources.PlayerSkin", "$legacy.PlayerSkin") }
+            string(current.parsed < "1.20.2") {
+                replace("mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {",
+                    "mouseScrolled(double mouseX, double mouseY, double scrollY) {")
+            }
+            string(current.parsed < "1.20.2") {
+                replace("super.mouseScrolled(mouseX, mouseY, scrollX, scrollY)", "super.mouseScrolled(mouseX, mouseY, scrollY)")
+            }
         }
         // Mojang renamed ResourceLocation -> Identifier in 1.21.11.
         string(current.parsed >= "1.21.11") {

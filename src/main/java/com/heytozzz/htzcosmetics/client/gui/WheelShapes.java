@@ -7,7 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 //? if >=26.4 {
 /*import net.minecraft.client.gui.GuiPipeline;
-*///?} else {
+*///?} else if >=1.21.6 {
 import net.minecraft.client.renderer.RenderPipelines;
 //?}
 import net.minecraft.resources.ResourceLocation;
@@ -113,7 +113,7 @@ final class WheelShapes {
         for (int j = 0; j < h; j++) {
             for (int i = 0; i < w; i++) {
                 float a = coverage.at((x + i + 0.5F) * zoom, (y + j + 0.5F) * zoom);
-                image.setPixel(i, j, Math.round(255 * a) << 24 | 0xFFFFFF);
+                PixelTexture.setPixel(image, i, j, Math.round(255 * a) << 24 | 0xFFFFFF);
             }
         }
         ResourceLocation id = ResourceLocation.fromNamespaceAndPath(HtzCosmetics.MOD_ID, "gui/wheel/" + name);
@@ -128,15 +128,24 @@ final class WheelShapes {
         if (color >>> 24 == 0) return;
         var pose = g.pose();
         pose.pushMatrix();
+        //? if >=1.21.6 {
         pose.scale(1.0F / scale, 1.0F / scale);
         pose.translate(Math.round(cx * scale), Math.round(cy * scale));
         if (quarters != 0) pose.rotate((float) (quarters * Math.PI / 2));
         if (s.zoom() != 1) pose.scale(s.zoom(), s.zoom());
+        //?} else {
+        /*pose.scale(1.0F / scale, 1.0F / scale, 1);
+        pose.translate(Math.round(cx * scale), Math.round(cy * scale), 0);
+        if (quarters != 0) pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(quarters * 90));
+        if (s.zoom() != 1) pose.scale(s.zoom(), s.zoom(), 1);
+        *///?}
         //? if >=26.4 {
         /*g.blit(GuiPipeline.TEXTURED, s.id(), s.x(), s.y(), 0, 0, s.w(), s.h(), s.w(), s.h(), color);
-        *///?} else {
+        *///?} else if >=1.21.6 {
         g.blit(RenderPipelines.GUI_TEXTURED, s.id(), s.x(), s.y(), 0, 0, s.w(), s.h(), s.w(), s.h(), color);
-        //?}
+        //?} else {
+        /*com.heytozzz.htzcosmetics.client.legacy.LegacyGui.blit(g, s.id(), s.x(), s.y(), s.w(), s.h(), color);
+        *///?}
         pose.popMatrix();
     }
 

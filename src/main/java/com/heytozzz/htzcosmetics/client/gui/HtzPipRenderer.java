@@ -69,6 +69,8 @@ public abstract class HtzPipRenderer<T extends PictureInPictureRenderState> exte
     private static void setupLighting(Lighting.Entry entry) {
         //? if >=26.2 {
         /*Minecraft.getInstance().gameRenderer.lighting().setupFor(entry);
+        *///?} else if <1.21.6 {
+        /*entry.setup();
         *///?} else {
         Minecraft.getInstance().gameRenderer.getLighting().setupFor(entry);
         //?}

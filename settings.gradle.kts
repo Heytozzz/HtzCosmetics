@@ -6,8 +6,8 @@ pluginManagement {
         mavenCentral()
         gradlePluginPortal()
         maven("https://maven.fabricmc.net/") { name = "FabricMC" }
-        // Added later for the NeoForge port:
-        // maven("https://maven.neoforged.net/releases/") { name = "NeoForged" }
+        maven("https://maven.neoforged.net/releases/") { name = "NeoForged" }
+        maven("https://maven.minecraftforge.net/") { name = "MinecraftForge" }
         maven("https://maven.kikugie.dev/releases") { name = "KikuGie Releases" }
     }
 }
@@ -28,13 +28,16 @@ stonecutter {
         /**
          * Creates one node per (Minecraft version, loader): `versions/{version}-{loader}`.
          * Each loader has its own build script: `build.{loader}.gradle.kts`.
-         * To add NeoForge/Forge later we only add entries here plus a new build script.
          */
         fun match(version: String, vararg loaders: String) {
             for (loader in loaders) version("$version-$loader", version).buildscript("build.$loader.gradle.kts")
         }
 
-        // 1.21.9 is intentionally not supported. Later: 1.20.1 / 1.21.1 (forge, neoforge).
+        // Forge and NeoForge. The 1.20.1 Forge jar also runs on NeoForge, which was the same thing back then.
+        version("1.20.1-forge", "1.20.1").buildscript("build.forge-1.20.1.gradle.kts") // its own build plugin
+        match("1.21.1", "forge", "neoforge")
+
+        // 1.21.9 is intentionally not supported.
         match("1.21.8", "fabric")
         match("1.21.10", "fabric")
         match("1.21.11", "fabric")

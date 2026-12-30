@@ -30,12 +30,8 @@ public final class GlowQueue {
         void vertex(PoseStack.Pose pose, float x, float y, float z, float u, float v, int color, float nx, float ny, float nz);
 
         static Out of(VertexConsumer vertices) {
-            return (pose, x, y, z, u, v, color, nx, ny, nz) -> vertices.addVertex(pose, x, y, z)
-                .setColor(color)
-                .setUv(u, v)
-                .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(LightTexture.FULL_BRIGHT)
-                .setNormal(pose, nx, ny, nz);
+            return (pose, x, y, z, u, v, color, nx, ny, nz) -> CosmeticRenderUtil.vertex(vertices, pose, x, y, z,
+                color, u, v, OverlayTexture.NO_OVERLAY, LightTexture.FULL_BRIGHT, nx, ny, nz);
         }
     }
 
@@ -104,12 +100,9 @@ public final class GlowQueue {
             sink.draw(new PoseStack(), types.apply(texture), (p, vertices) -> {
                 PoseStack.Pose identity = new PoseStack().last();
                 for (int i = 0; i < d.length; i += STRIDE) {
-                    vertices.addVertex(identity, d[i], d[i + 1], d[i + 2])
-                        .setColor(Float.floatToRawIntBits(d[i + 5]))
-                        .setUv(d[i + 3], d[i + 4])
-                        .setOverlay(OverlayTexture.NO_OVERLAY)
-                        .setLight(LightTexture.FULL_BRIGHT)
-                        .setNormal(identity, d[i + 6], d[i + 7], d[i + 8]);
+                    CosmeticRenderUtil.vertex(vertices, identity, d[i], d[i + 1], d[i + 2],
+                        Float.floatToRawIntBits(d[i + 5]), d[i + 3], d[i + 4], OverlayTexture.NO_OVERLAY,
+                        LightTexture.FULL_BRIGHT, d[i + 6], d[i + 7], d[i + 8]);
                 }
             });
         }
