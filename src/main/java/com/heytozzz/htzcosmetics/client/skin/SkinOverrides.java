@@ -2,6 +2,7 @@ package com.heytozzz.htzcosmetics.client.skin;
 
 import com.google.common.collect.LinkedHashMultimap;
 import com.google.common.collect.Multimap;
+import com.heytozzz.htzcosmetics.client.Accounts;
 import com.heytozzz.htzcosmetics.client.ClientState;
 import com.heytozzz.htzcosmetics.core.skin.SkinChange;
 import com.heytozzz.htzcosmetics.core.skin.SkinTextures;
@@ -64,7 +65,7 @@ public final class SkinOverrides {
      */
     public static PlayerSkin skin(GameProfile profile) {
         if (CHANGES.isEmpty() || profile == null) return null;
-        UUID player = id(profile);
+        UUID player = Accounts.of(id(profile));
         SkinChange change = player == null ? null : CHANGES.get(player);
         if (change == null) return null;
         String property = property(profile);

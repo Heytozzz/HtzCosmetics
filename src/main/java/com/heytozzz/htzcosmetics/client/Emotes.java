@@ -201,7 +201,7 @@ public final class Emotes {
 
     private static AbstractClientPlayer findPlayer(Minecraft mc, UUID id) {
         for (AbstractClientPlayer p : mc.level.players()) {
-            if (p.getUUID().equals(id)) return p;
+            if (Accounts.of(p.getUUID()).equals(id)) return p;
         }
         return null;
     }

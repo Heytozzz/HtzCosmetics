@@ -11,6 +11,7 @@ import java.util.UUID;
  * doing (which animation plays) and when each cosmetic's current animation started.
  */
 public interface PlayerUuidAccess {
+    /** The UUID of the player's account ({@link Accounts}). */
     UUID htzcosmetics$getUuid();
 
     void htzcosmetics$setUuid(UUID uuid);

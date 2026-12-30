@@ -47,9 +47,8 @@ public final class ClientState {
         });
     }
 
-    /** The local player's account UUID (also valid on the title screen). */
+    /** The local player's account UUID: on servers in offline mode not the one the server gave (see {@link Accounts}). */
     public static UUID self() {
-        Minecraft mc = Minecraft.getInstance();
-        return mc.player != null ? mc.player.getUUID() : mc.getUser().getProfileId();
+        return Minecraft.getInstance().getUser().getProfileId();
     }
 }

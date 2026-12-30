@@ -1,5 +1,6 @@
 package com.heytozzz.htzcosmetics.client.render;
 
+import com.heytozzz.htzcosmetics.client.Accounts;
 import com.heytozzz.htzcosmetics.client.ClientState;
 import com.heytozzz.htzcosmetics.client.CosmeticLibrary;
 import com.heytozzz.htzcosmetics.client.Emotes;
@@ -25,7 +26,7 @@ public final class PlayerAnimator {
 
     public static void extract(LivingEntity player, PlayerRenderState state) {
         PlayerUuidAccess access = (PlayerUuidAccess) state;
-        UUID uuid = player.getUUID();
+        UUID uuid = Accounts.of(player.getUUID());
         AnimationClip.Trigger motion = AnimationTracker.motion(player, state.walkAnimationSpeed);
         AnimationTracker tracker = AnimationTracker.of(player);
         access.htzcosmetics$setUuid(uuid);

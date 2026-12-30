@@ -35,7 +35,7 @@ public final class SecureHttp {
         return new SecureHttp(Endpoints.ALLOWED_HOSTS, true, userAgent);
     }
 
-    /** Other hosts ({@link MojangSkins}), and plain http to a local server in tests. */
+    /** Other hosts ({@link MojangSkins}, {@link AccountNames}), and plain http to a local server in tests. */
     SecureHttp(Set<String> allowedHosts, boolean requireHttps, String userAgent) {
         this.allowedHosts = Set.copyOf(allowedHosts);
         this.requireHttps = requireHttps;

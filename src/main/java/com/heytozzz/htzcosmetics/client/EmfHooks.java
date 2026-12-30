@@ -36,7 +36,7 @@ final class EmfHooks {
     }
 
     private static Boolean playsEmote(EMFEntity entity) {
-        UUID id = entity == null ? null : entity.etf$getUuid();
+        UUID id = entity == null ? null : Accounts.of(entity.etf$getUuid());
         return id != null && Emotes.current(id) != null;
     }
 
@@ -46,7 +46,7 @@ final class EmfHooks {
         public void onAnimationEnd(AnimationContext context, boolean firstPerson) {
             if (context.error() != null || context.activeState() == null) return;
             if (!(context.activeState().emfEntity() instanceof net.minecraft.world.entity.player.Player living)) return;
-            if (Emotes.current(living.getUUID()) != null) return; // EMF is paused: vanilla's step adds the emote
+            if (Emotes.current(Accounts.of(living.getUUID())) != null) return; // EMF is paused: vanilla's step adds the emote
             PlayerPose pose = AnimationTracker.of(living).pose();
             if (!pose.any()) return;
             ModelPart root = context.animatingModelRoot();

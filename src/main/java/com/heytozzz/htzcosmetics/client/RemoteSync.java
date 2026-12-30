@@ -60,6 +60,7 @@ public final class RemoteSync {
                 ArmorVisibility.clearAllExcept(ClientState.self());
                 SkinOverrides.clearAllExcept(ClientState.self());
                 for (UUID id : lastSeen.keySet()) SIGNALS.forget(id);
+                Accounts.clear();
                 lastFetched.clear();
                 lastSeen.clear();
                 wasInWorld = false;
@@ -70,16 +71,17 @@ public final class RemoteSync {
         BackendClient backend = ClientBootstrap.backend();
         if (backend == null) return;
 
-        UUID self = mc.player.getUUID();
         boolean listenToSignals = ClientState.config().receiveChangeSignal;
         boolean periodic = now >= nextCheck;
         if (periodic) nextCheck = now + CHECK_EVERY_MS;
 
         List<UUID> due = new ArrayList<>();
+        List<String> unknownNames = new ArrayList<>();
         for (AbstractClientPlayer p : mc.level.players()) {
-            UUID id = p.getUUID();
-            // Only real online accounts (version 4 UUIDs); offline-mode players and NPCs cannot have cosmetics.
-            if (id.equals(self) || id.version() != 4) continue;
+            if (p == mc.player) continue;
+            // Only players with a real account: NPCs cannot have cosmetics.
+            UUID id = Accounts.find(p, unknownNames);
+            if (id == null) continue;
             if (listenToSignals) {
                 byte parts = p.getEntityData().get(SkinPartsAccessor.htzcosmetics$skinPartsData());
                 boolean bit = (parts & ChangeSignalPolicy.SIGNAL_BIT) != 0;
@@ -94,6 +96,7 @@ public final class RemoteSync {
             for (UUID id : SIGNALS.pollDeferred(now)) fetchFresh(backend, id);
         }
         if (!periodic) return;
+        Accounts.lookUp(unknownNames);
 
         lastSeen.entrySet().removeIf(e -> {
             boolean gone = now - e.getValue() > FORGET_AFTER_MS;

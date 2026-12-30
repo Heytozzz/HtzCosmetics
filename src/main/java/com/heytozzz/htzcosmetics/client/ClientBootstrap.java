@@ -36,6 +36,7 @@ public final class ClientBootstrap {
         http = SecureHttp.production(userAgent);
         Path base = Minecraft.getInstance().gameDirectory.toPath().resolve(HtzCosmetics.MOD_ID);
         Skins.init(base, userAgent);
+        Accounts.init(userAgent);
         backend = new BackendClient(http, Endpoints.BACKEND);
         OwnCosmetics.init(http, backend, new AuthClient(http, Endpoints.BACKEND));
 
