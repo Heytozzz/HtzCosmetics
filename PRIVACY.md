@@ -16,6 +16,9 @@ Only if you use the skins window, or someone near you changed their skin with th
 - `api.minecraftservices.com`: puts the skin you choose on your Minecraft account, as the launcher does.
 - `textures.minecraft.net`: downloads skins.
 
+Only on servers in offline mode (`online-mode=false`), it also asks `api.minecraftservices.com` which Minecraft account has
+the name of each player near you, because those servers do not say it. Only the names are sent, without your access token.
+
 **What we store:** your Minecraft UUID, the ids of the cosmetics you have equipped (with the colours you chose),
 which pieces of your armour you chose to hide, and when you last changed them; while you play an emote, its id and when it started (deleted when it stops, or replaced by your next emote if the game closes first). If you change your skin with the mod, the name of its texture on Mojang's server, the type of arms and when you changed it, for 48 hours, so that others see it without you rejoining. Nothing else: no name, no email, no IP address, no chat, no server address.
 
@@ -54,6 +57,9 @@ Solo si usas la ventana de skins, o si alguien cerca cambió la suya con el mod,
 
 - `api.minecraftservices.com`: pone la skin que elijas en tu cuenta de Minecraft, como hace el launcher.
 - `textures.minecraft.net`: descarga skins.
+
+Solo en servidores en modo offline (`online-mode=false`), pregunta también a `api.minecraftservices.com` qué cuenta de
+Minecraft tiene el nombre de cada jugador cercano, porque esos servidores no lo dicen. Solo se envían los nombres, sin tu token de acceso.
 
 **Qué guardamos:** tu UUID de Minecraft, los ids de los cosméticos equipados (con los colores que elegiste), qué piezas de
 tu armadura decidiste ocultar y cuándo los cambiaste por última vez; mientras haces un emote, su id y cuándo empezó (se borra al terminar, o lo sustituye tu siguiente emote si el juego se cierra antes). Si cambias de skin con el mod, el nombre de su textura en el servidor de Mojang, el tipo de brazos y cuándo la cambiaste, durante 48 horas, para que los demás la vean sin que vuelvas a entrar. Nada más: ni nombre, ni email, ni IP, ni chat, ni servidor.

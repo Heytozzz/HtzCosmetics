@@ -1,5 +1,6 @@
 package com.heytozzz.htzcosmetics.mixin;
 
+import com.heytozzz.htzcosmetics.client.Accounts;
 import com.heytozzz.htzcosmetics.client.ArmorVisibility;
 import com.heytozzz.htzcosmetics.client.PlayerUuidAccess;
 import com.heytozzz.htzcosmetics.client.render.AnimationTracker;
@@ -36,7 +37,7 @@ public class RendererUuidMixin {
                                           CallbackInfo ci) {
     //?}
         PlayerAnimator.extract(player, state);
-        ArmorVisibility.apply(player.getUUID(), state); // players may hide their own armour
+        ArmorVisibility.apply(Accounts.of(player.getUUID()), state); // players may hide their own armour
         if (CosmeticLayer.hidesCape(state)) state.showCape = false; // a cosmetic cape or wings take its place
     }
 

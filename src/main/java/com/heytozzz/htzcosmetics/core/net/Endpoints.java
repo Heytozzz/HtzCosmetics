@@ -4,7 +4,7 @@ import java.net.URI;
 import java.util.Set;
 
 /**
- * Our own servers. The mod talks to these and to Mojang's skin services ({@link MojangSkins}); {@link SecureHttp} refuses
+ * Our own servers. The mod talks to these and to Mojang's services ({@link MojangSkins}, {@link AccountNames}); {@link SecureHttp} refuses
  * anything else.
  */
 public final class Endpoints {
