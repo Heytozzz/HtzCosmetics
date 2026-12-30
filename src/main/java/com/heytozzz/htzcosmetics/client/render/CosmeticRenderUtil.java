@@ -83,8 +83,8 @@ public final class CosmeticRenderUtil {
         return (pose, anchor) -> {
             ModelPart part = anchorPart(model, anchor);
             if (!part.visible) return false;
-            if (anchor.fixed()) model.root().translateAndRotate(pose); // the player as a whole, not its parts
-            else AnchorTransform.apply(pose, model.root(), part);
+            if (anchor.fixed()) root(model).translateAndRotate(pose); // the player as a whole, not its parts
+            else AnchorTransform.apply(pose, root(model), part);
             return true;
         };
     }
@@ -260,6 +260,39 @@ public final class CosmeticRenderUtil {
         }
     }
 
+    /** Writes one corner; {@code color} is ARGB. */
+    static void vertex(VertexConsumer vertices, PoseStack.Pose pose, float x, float y, float z, int color, float u,
+                       float v, int overlay, int light, float nx, float ny, float nz) {
+        //? if >=1.21 {
+        vertices.addVertex(pose, x, y, z).setColor(color).setUv(u, v).setOverlay(overlay).setLight(light)
+            .setNormal(pose, nx, ny, nz);
+        //?} else {
+        /*vertices.vertex(pose.pose(), x, y, z).color(color).uv(u, v).overlayCoords(overlay).uv2(light)
+            .normal(pose.normal(), nx, ny, nz).endVertex();
+        *///?}
+    }
+
+    /** Applies {@code m} to the pose, normals included. */
+    static void transform(PoseStack pose, org.joml.Matrix4f m) {
+        //? if >=1.20.5 {
+        pose.mulPose(m);
+        //?} else {
+        /*pose.mulPoseMatrix(m);
+        pose.last().normal().mul(m.normal(new org.joml.Matrix3f()));
+        *///?}
+    }
+
+    /** The part that holds the whole player: vanilla never moves it, animation packs may. */
+    private static ModelPart root(PlayerModel model) {
+        //? if >=1.21.2 {
+        return model.root();
+        //?} else
+        /*return NO_ROOT;*/
+    }
+
+    //? if <1.21.2
+    /*private static final ModelPart NO_ROOT = new ModelPart(List.of(), Map.of());*/
+
     /** Draws per-face-UV cubes (see {@link CosmeticBaker.FaceQuads}) at their animated bone. */
     private static void drawFaces(CosmeticBaker.FaceQuads f, ModelPart[] bones, PoseStack p, VertexConsumer vertices,
                                   int light, int overlay) {
@@ -279,12 +312,7 @@ public final class CosmeticRenderUtil {
             float nz = d[i + 22];
             for (int k = 0; k < 4; k++) {
                 int o = i + k * 5;
-                vertices.addVertex(pose, d[o], d[o + 1], d[o + 2])
-                    .setColor(-1)
-                    .setUv(d[o + 3], d[o + 4])
-                    .setOverlay(overlay)
-                    .setLight(light)
-                    .setNormal(pose, nx, ny, nz);
+                vertex(vertices, pose, d[o], d[o + 1], d[o + 2], -1, d[o + 3], d[o + 4], overlay, light, nx, ny, nz);
             }
         }
         p.popPose();
@@ -320,7 +348,12 @@ public final class CosmeticRenderUtil {
     }
 
     private static void drawPart(GeometrySink sink, PoseStack pose, RenderType type, ModelPart part, int color) {
+        //? if >=1.21 {
         sink.draw(pose, type, (p, vertices) -> part.render(p, vertices, FULL_BRIGHT, OverlayTexture.NO_OVERLAY, color));
+        //?} else {
+        /*sink.draw(pose, type, (p, vertices) -> part.render(p, vertices, FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
+            (color >> 16 & 0xFF) / 255.0F, (color >> 8 & 0xFF) / 255.0F, (color & 0xFF) / 255.0F, (color >>> 24) / 255.0F));
+        *///?}
     }
 
     /** Glow colour at {@code seconds}, with the breathing pulse and {@code strength} as its opacity. */
@@ -404,6 +437,8 @@ public final class CosmeticRenderUtil {
         if (additive == null) {
             //? if >=1.21.11 {
             /*additive = net.minecraft.client.renderer.rendertype.RenderTypes.eyes(WHITE);
+            *///?} else if <1.21.2 {
+            /*additive = com.heytozzz.htzcosmetics.client.legacy.LegacyRenderTypes.glow(WHITE);
             *///?} else {
             additive = RenderType.eyes(WHITE);
             //?}
@@ -469,6 +504,8 @@ public final class CosmeticRenderUtil {
         if (cached == null) {
             //? if >=1.21.11 {
             /*cached = net.minecraft.client.renderer.rendertype.RenderTypes.eyes(texture);
+            *///?} else if <1.21.2 {
+            /*cached = com.heytozzz.htzcosmetics.client.legacy.LegacyRenderTypes.glow(texture);
             *///?} else {
             cached = RenderType.eyes(texture);
             //?}

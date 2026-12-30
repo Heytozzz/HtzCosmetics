@@ -86,7 +86,7 @@ public final class AnimatedTextures {
                 int i = y * e.width + x;
                 int px = e.sheet[a + i];
                 if (blend > 0) px = mix(px, e.sheet[b + i], blend);
-                image.setPixel(x, y, px);
+                PixelTexture.setPixel(image, x, y, px);
             }
         }
         e.texture.upload();

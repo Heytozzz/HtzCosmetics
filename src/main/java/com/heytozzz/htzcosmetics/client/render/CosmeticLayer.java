@@ -33,10 +33,19 @@ import java.util.UUID;
  * <p>Since 1.21.9 layers SUBMIT their geometry and Minecraft draws it later. Baked cosmetic parts are shared by all
  * players, so the animation pose is applied inside the deferred draw callback, right before each cosmetic is drawn.
  */
+//? if >=1.21.2 {
 public final class CosmeticLayer extends RenderLayer<PlayerRenderState, PlayerModel> {
     public CosmeticLayer(RenderLayerParent<PlayerRenderState, PlayerModel> parent) {
         super(parent);
     }
+//?} else {
+/*public final class CosmeticLayer extends RenderLayer<net.minecraft.client.player.AbstractClientPlayer,
+    PlayerModel<net.minecraft.client.player.AbstractClientPlayer>> {
+    public CosmeticLayer(RenderLayerParent<net.minecraft.client.player.AbstractClientPlayer,
+        PlayerModel<net.minecraft.client.player.AbstractClientPlayer>> parent) {
+        super(parent);
+    }
+*///?}
 
     //? if >=1.21.9 {
     /*@Override
@@ -47,6 +56,14 @@ public final class CosmeticLayer extends RenderLayer<PlayerRenderState, PlayerMo
             drawPose.last().set(entry);
             body.accept(drawPose, vertices);
         }));
+    }
+    *///?} else if <1.21.2 {
+    /*@Override
+    public void render(PoseStack pose, MultiBufferSource buffers, int packedLight,
+                       net.minecraft.client.player.AbstractClientPlayer player, float limbSwing, float limbSwingAmount,
+                       float partialTick, float ageInTicks, float yRot, float xRot) {
+        PlayerRenderState state = PlayerRenderState.drawing(player);
+        if (state != null) forEachCosmetic(pose, state, packedLight, (p, type, body) -> body.accept(p, buffers.getBuffer(type)));
     }
     *///?} else {
     @Override
@@ -66,7 +83,10 @@ public final class CosmeticLayer extends RenderLayer<PlayerRenderState, PlayerMo
         if (ids.isEmpty() && emote == null) return;
 
         PlayerModel model = getParentModel();
+        //? if >=1.21.2 {
         int overlay = LivingEntityRenderer.getOverlayCoords(state, 0.0F);
+        //?} else
+        /*int overlay = LivingEntityRenderer.getOverlayCoords(state.player, 0.0F);*/
         float seconds = state.ageInTicks / 20.0F;
         AnimationClip.Trigger motion = access.htzcosmetics$getMotion();
         AnimationTracker tracker = access.htzcosmetics$getTracker();

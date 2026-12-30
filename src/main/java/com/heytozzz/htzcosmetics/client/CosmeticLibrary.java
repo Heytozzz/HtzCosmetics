@@ -235,7 +235,7 @@ public final class CosmeticLibrary {
     private static NativeImage toNativeImage(DecodedImage image) {
         NativeImage nativeImage = new NativeImage(image.width(), image.height(), false);
         for (int y = 0; y < image.height(); y++) {
-            for (int x = 0; x < image.width(); x++) nativeImage.setPixel(x, y, image.pixel(x, y));
+            for (int x = 0; x < image.width(); x++) com.heytozzz.htzcosmetics.client.render.PixelTexture.setPixel(nativeImage, x, y, image.pixel(x, y));
         }
         return nativeImage;
     }

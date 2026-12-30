@@ -63,6 +63,8 @@ public final class CosmeticsOptionsScreen extends Screen {
         super.extractRenderState(g);
     *///?} else {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        //? if <1.20.2
+        /*renderBackground(g);*/
         super.render(g, mouseX, mouseY, partialTick);
     //?}
         g.drawCenteredString(font, title, width / 2, 15, 0xFFFFFFFF);

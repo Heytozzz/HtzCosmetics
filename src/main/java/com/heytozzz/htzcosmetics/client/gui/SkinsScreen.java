@@ -121,6 +121,8 @@ public final class SkinsScreen extends Screen {
     @Override
     //? if >=26.4 {
     /*public void extractBackground(GuiGraphicsExtractor g) {
+    *///?} else if <1.20.2 {
+    /*public void renderBackground(GuiGraphics g) {
     *///?} else {
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
     //?}

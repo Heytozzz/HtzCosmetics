@@ -1,9 +1,11 @@
 package com.heytozzz.htzcosmetics.client;
 
 import com.heytozzz.htzcosmetics.core.config.ArmorPieces;
+//? if >=1.21.2 {
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
+//?}
 
 import java.util.Map;
 import java.util.UUID;
@@ -46,6 +48,7 @@ public final class ArmorVisibility {
         return ClientState.config().alwaysShowArmor ? 0 : HIDDEN.getOrDefault(player, 0);
     }
 
+    //? if >=1.21.2 {
     /** Render thread, after the player's render state was filled: empties the slots of hidden pieces. */
     public static void apply(UUID player, HumanoidRenderState state) {
         int mask = hidden(player);
@@ -57,4 +60,5 @@ public final class ArmorVisibility {
         if ((mask & ArmorPieces.LEGS) != 0) state.legsEquipment = ItemStack.EMPTY;
         if ((mask & ArmorPieces.FEET) != 0) state.feetEquipment = ItemStack.EMPTY;
     }
+    //?}
 }

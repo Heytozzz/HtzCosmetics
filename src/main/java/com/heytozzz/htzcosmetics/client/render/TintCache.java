@@ -69,7 +69,7 @@ public final class TintCache {
             } else {
                 NativeImage image = new NativeImage(source.width(), source.height(), false);
                 for (int y = 0; y < source.height(); y++) {
-                    for (int x = 0; x < source.width(); x++) image.setPixel(x, y, tinted[y * source.width() + x]);
+                    for (int x = 0; x < source.width(); x++) PixelTexture.setPixel(image, x, y, tinted[y * source.width() + x]);
                 }
                 new PixelTexture(label, image).register(location);
             }
