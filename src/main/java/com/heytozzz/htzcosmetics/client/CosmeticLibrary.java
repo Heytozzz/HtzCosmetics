@@ -13,6 +13,7 @@ import com.heytozzz.htzcosmetics.core.source.CosmeticSource;
 import com.heytozzz.htzcosmetics.core.AssetCheck;
 import com.heytozzz.htzcosmetics.core.ValidationException;
 import com.heytozzz.htzcosmetics.core.crypto.TrustedKeys;
+import com.heytozzz.htzcosmetics.core.manifest.AssetRef;
 import com.heytozzz.htzcosmetics.core.manifest.CosmeticDefinition;
 import com.heytozzz.htzcosmetics.core.manifest.CosmeticSet;
 import com.heytozzz.htzcosmetics.core.manifest.Manifest;
@@ -136,6 +137,13 @@ public final class CosmeticLibrary {
                 if (m.skippedEntries() > 0) {
                     HtzCosmetics.LOGGER.warn("Ignored {} invalid or unsupported cosmetic entries", m.skippedEntries());
                 }
+                List<AssetRef> assets = new ArrayList<>();
+                for (CosmeticDefinition def : m.cosmetics()) {
+                    if (!def.hasModel()) continue;
+                    assets.add(def.model());
+                    assets.add(def.texture());
+                }
+                source.prefetch(assets);
                 List<Prepared> prepared = new ArrayList<>();
                 for (CosmeticDefinition def : m.cosmetics()) {
                     try {

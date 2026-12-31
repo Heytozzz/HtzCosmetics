@@ -46,17 +46,24 @@ public final class AssetCache {
         return data;
     }
 
-    /** Stores data only if it really has this hash. */
+    /** True if there is a file for this hash. Its contents are only checked by {@link #get}. */
+    public boolean has(String sha256) {
+        return Hashes.isSha256Hex(sha256) && Files.isRegularFile(dir.resolve(sha256));
+    }
+
+    /**
+     * Stores data only if it really has this hash. Safe to call from several threads for DIFFERENT hashes.
+     * Call {@link #trim} once afterwards: it reads the whole folder, so not after every file.
+     */
     public void put(String sha256, byte[] data) throws IOException {
         if (!Hashes.isSha256Hex(sha256) || !Hashes.matches(data, sha256)) return;
         Files.createDirectories(dir);
         Path tmp = dir.resolve(sha256 + ".tmp");
         Files.write(tmp, data);
         Files.move(tmp, dir.resolve(sha256), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-        trim();
     }
 
-    /** Deletes leftovers and the oldest entries until the cache is below 80% of its cap. */
+    /** Deletes leftovers and the oldest entries until the cache is below 80% of its cap. Not while {@link #put} runs elsewhere. */
     public void trim() throws IOException {
         if (!Files.isDirectory(dir)) return;
         List<Path> entries = new ArrayList<>();
