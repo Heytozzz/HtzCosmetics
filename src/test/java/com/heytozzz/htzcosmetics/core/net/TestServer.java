@@ -9,6 +9,8 @@ import java.net.URI;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /** Local HTTP server for tests, plus a SecureHttp that is allowed to reach it (plain http, 127.0.0.1 only). */
@@ -25,6 +27,13 @@ public final class TestServer implements AutoCloseable {
     /** Last request per path: method, body and Authorization header. */
     public final Map<String, String[]> lastRequest = new ConcurrentHashMap<>();
 
+    /** Pause before every answer, like a real network. */
+    public volatile int delayMs;
+    /** Most requests being answered at the same moment. */
+    public final AtomicInteger mostAtOnce = new AtomicInteger();
+    private final AtomicInteger atOnce = new AtomicInteger();
+    private final ExecutorService threads = Executors.newCachedThreadPool();
+
     public TestServer() throws IOException {
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/", exchange -> {
@@ -34,6 +43,14 @@ public final class TestServer implements AutoCloseable {
             lastRequest.put(key, new String[]{exchange.getRequestMethod(),
                 new String(exchange.getRequestBody().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8),
                 String.valueOf(exchange.getRequestHeaders().getFirst("Authorization"))});
+            mostAtOnce.accumulateAndGet(atOnce.incrementAndGet(), Math::max);
+            try {
+                Thread.sleep(delayMs);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            } finally {
+                atOnce.decrementAndGet();
+            }
             Reply reply = routes.getOrDefault(key, new Reply(404, new byte[0], Map.of(), false));
             reply.headers().forEach((k, v) -> exchange.getResponseHeaders().add(k, v));
             exchange.sendResponseHeaders(reply.status(), reply.chunked() ? 0 : (reply.body().length == 0 ? -1 : reply.body().length));
@@ -41,6 +58,7 @@ public final class TestServer implements AutoCloseable {
                 out.write(reply.body());
             }
         });
+        server.setExecutor(threads);
         server.start();
     }
 
@@ -61,5 +79,6 @@ public final class TestServer implements AutoCloseable {
     @Override
     public void close() {
         server.stop(0);
+        threads.shutdownNow();
     }
 }
